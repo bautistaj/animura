@@ -1,14 +1,18 @@
-# Override para pruebas locales con Docker (sin Traefik).
+# Override para probar la imagen localmente (sin Traefik).
 # Uso:
 #   docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 #
 # URLs:
-#   http://localhost:3000/ar/
-#   http://localhost:3000/ar/la-ofrenda-que-regresa/
-#   http://localhost:3000/artworks.json
+#   http://localhost:3000/
+#   http://localhost:3000/btaj
+#   http://localhost:3000/m/la-ofrenda-que-regresa
+#   http://localhost:3000/m/la-ofrenda-que-regresa/vivo   (AR: requiere HTTPS en el celular)
 
 services:
   animura:
+    build:
+      args:
+        PUBLIC_BASE_URL: http://localhost:3000
     ports:
       - "3000:3000"
     networks:

@@ -1,27 +1,32 @@
-# ── Imagen de producción para BTAJ MX AR ─────────────────────
-# Stack: Nginx Alpine sirviendo archivos estáticos.
-# Assets de obras (videos, targets) se montan desde el host para
-# poder agregar obra nueva sin reconstruir la imagen.
+# ── Animura: imagen de producción ─────────────────────────────
+# Etapa 1: valida data/*.json, genera imágenes y prerenderiza Angular.
+# Etapa 2: Nginx Alpine sirve el build de Angular y el visor AR.
+
+FROM node:22-alpine AS build
+WORKDIR /repo
+
+COPY package.json package-lock.json .npmrc ./
+COPY apps/web/package.json apps/web/
+COPY apps/api/package.json apps/api/
+COPY libs/shared/package.json libs/shared/
+RUN npm ci --no-audit --no-fund
+
+COPY . .
+ARG PUBLIC_BASE_URL=https://animura.bautistaj.dev
+ENV PUBLIC_BASE_URL=${PUBLIC_BASE_URL}
+RUN npm run data \
+ && npm run images \
+ && npm exec -w apps/web -- ng build --define "PUBLIC_BASE_URL='${PUBLIC_BASE_URL}'"
 
 FROM nginx:alpine
-
-# Eliminar config por defecto
 RUN rm /etc/nginx/conf.d/default.conf
-
-# ── Código estático (se reconstruye con cada release) ─────────
-COPY ar/           /app/ar/
-COPY assets/css/   /app/assets/css/
-COPY assets/js/    /app/assets/js/
-COPY assets/lib/   /app/assets/lib/
-COPY assets/brand/ /app/assets/brand/
-COPY 404.html      /app/404.html
-
-# artworks.json y assets/artworks/ se montan como bind-mount
-# desde el host (ver docker-compose.yml → volumes) para poder
-# publicar obra nueva haciendo rsync + docker compose restart,
-# sin necesidad de reconstruir la imagen.
-
-# ── Nginx sin SSL (Traefik termina TLS) ───────────────────────
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+
+# Angular prerenderizado (/, /:artista, /m/:slug, /media/**)
+COPY --from=build /repo/apps/web/dist/web/browser/ /app/
+# Visor AR (sin build step)
+COPY apps/ar/index.html apps/ar/viewer.html /app/ar/
+COPY apps/ar/assets/ /app/assets/
+COPY --from=build /repo/apps/ar/artworks.json /app/artworks.json
 
 EXPOSE 3000

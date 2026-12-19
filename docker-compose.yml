@@ -1,46 +1,40 @@
-# Producción: buildea la imagen y la publica bajo
-# https://bautistaj.dev/ar/  vía Traefik.
+# Producción: https://animura.bautistaj.dev vía Traefik.
 #
-# Rutas que Traefik redirige a este contenedor (sin StripPrefix):
-#   /ar            → galería y viewer por obra
-#   /assets        → CSS, JS, libs, videos, targets (.mind)
-#   /artworks.json → configuración de obras
+# Requisitos en el host: Traefik corriendo, red externa `traefik-public`,
+# y un registro DNS para animura.bautistaj.dev apuntando al VPS.
 #
-# Las rutas /assets y /artworks.json son absolutas en el código
-# (no llevan prefijo /ar) — por eso se enrutan aquí directamente
-# sin quitar prefijo.  Nginx dentro del contenedor las sirve desde /app.
-#
-# Requisitos en el host: Traefik corriendo, red externa `traefik-public`.
-#
-# Deploy inicial / actualización de código:
+# Deploy / actualización (código y obras):
 #   git pull && sudo docker compose up -d --build
 #
-# Agregar obra nueva sin reconstruir imagen:
-#   rsync -av assets/artworks/mi-obra/ usuario@host:/opt/animura/assets/artworks/mi-obra/
-#   scp artworks.json usuario@host:/opt/animura/artworks.json
-#   sudo docker compose restart animura
+# Las obras viven en data/obras.json y se integran al construir la imagen.
 
 services:
   animura:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        PUBLIC_BASE_URL: https://animura.bautistaj.dev
     image: animura:latest
     container_name: animura
     restart: unless-stopped
-    volumes:
-      # Bind-mount de obras: permite agregar artwork nuevo con rsync
-      # sin necesidad de reconstruir la imagen.
-      - ./artworks.json:/app/artworks.json:ro
-      - ./assets/artworks:/app/assets/artworks:ro
     labels:
       - "traefik.enable=true"
-      # Las tres rutas que este servicio necesita — sin StripPrefix
-      # porque el código usa rutas absolutas desde la raíz del dominio.
-      - "traefik.http.routers.animura.rule=Host(`bautistaj.dev`) && (PathPrefix(`/ar`) || PathPrefix(`/assets`) || Path(`/artworks.json`))"
+      - "traefik.http.services.animura.loadbalancer.server.port=3000"
+
+      # Sitio nuevo
+      - "traefik.http.routers.animura.rule=Host(`animura.bautistaj.dev`)"
       - "traefik.http.routers.animura.entrypoints=websecure"
       - "traefik.http.routers.animura.tls.certresolver=letsencrypt"
-      - "traefik.http.services.animura.loadbalancer.server.port=3000"
+
+      # URLs anteriores: bautistaj.dev/ar/{slug}/ → animura.bautistaj.dev/m/{slug}/vivo
+      - "traefik.http.routers.animura-legacy.rule=Host(`bautistaj.dev`) && PathPrefix(`/ar`)"
+      - "traefik.http.routers.animura-legacy.entrypoints=websecure"
+      - "traefik.http.routers.animura-legacy.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.animura-legacy.middlewares=animura-legacy-redirect"
+      - "traefik.http.middlewares.animura-legacy-redirect.redirectregex.regex=^https://bautistaj\\.dev/ar/([^/]+)/?$$"
+      - "traefik.http.middlewares.animura-legacy-redirect.redirectregex.replacement=https://animura.bautistaj.dev/m/$${1}/vivo"
+      - "traefik.http.middlewares.animura-legacy-redirect.redirectregex.permanent=true"
     networks:
       - traefik-public
 

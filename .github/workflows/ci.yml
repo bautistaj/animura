@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Validar datos y generar artworks.json
+        run: npm run data
+      - name: Tests
+        run: npm test
+      - name: Generar imágenes y compilar
+        run: npm run images && npm run build
+      - name: Imagen Docker
+        run: docker build -t animura:ci .
+
+  deploy:
+    # Requiere los secrets VPS_HOST, VPS_USER, VPS_SSH_KEY y VPS_PATH en GitHub.
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy en el VPS
+        uses: appleboy/ssh-action@v1
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            cd ${{ secrets.VPS_PATH }}
+            git pull --ff-only
+            sudo docker compose up -d --build
