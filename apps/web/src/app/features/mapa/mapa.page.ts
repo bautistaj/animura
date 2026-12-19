@@ -1,43 +1,133 @@
-import { Component, computed, effect, inject, input } from '@angular/core';
+import { Component, DOCUMENT, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { imageUrl, type Obra } from '@animura/shared';
 import { SeoService } from '../../core/seo/seo.service';
+import { TemaService } from '../../core/tema/tema.service';
 import type { DatosMapa } from '../../core/data/resolvers';
+import { Icono } from '../../shared/ui/icono';
 import { MapaMurales } from '../../shared/ui/mapa-murales';
-import { ObraCard } from '../../shared/ui/obra-card';
+import { normalizar, portadaDe, unirNombres } from '../../shared/texto';
 
-/** Rutas / y /:artista/mapa */
+/** Rutas / y /:artista/mapa — mapa a pantalla completa con hoja inferior (lienzo, artboard 01). */
 @Component({
   selector: 'app-mapa-page',
-  imports: [MapaMurales, ObraCard, RouterLink],
+  imports: [MapaMurales, RouterLink, Icono],
   template: `
-    <header class="barra">
-      <a routerLink="/" class="barra__marca">Animura</a>
-      @if (datos().artista; as a) {
-        <a [routerLink]="['/', a.handle]">← {{ a.nombre }}</a>
-      }
-    </header>
-    <main class="pagina">
-      <h1 class="titulo-pagina">{{ titulo() }}</h1>
-      <p class="intro">{{ datos().obras.length }} murales en la calle. Toca un pin para ver su historia.</p>
-      <app-mapa-murales [obras]="datos().obras" />
-      <section class="rejilla" aria-label="Lista de murales">
-        @for (obra of datos().obras; track obra.slug) {
-          <app-obra-card [obra]="obra" [artistas]="datos().artistas" />
+    @let a = datos().artista;
+    <div class="m-pantalla">
+      <div class="m-mapa">
+        <app-mapa-murales [obras]="visibles()" [colores]="colores()" [seleccionada]="seleccionada()" (seleccion)="elegir($event)" />
+      </div>
+
+      <header class="m-cabeza">
+        <div class="m-buscador">
+          @if (a) {
+            <a class="m-volver" [routerLink]="['/', a.handle]" [attr.aria-label]="'Volver al portafolio de ' + a.nombre"><app-icono nombre="volver" /></a>
+          }
+          <a class="marca" routerLink="/">Ani<em>mura</em></a>
+          <label for="buscar" class="solo-lector">Buscar mural, artista o municipio</label>
+          <input id="buscar" type="search" placeholder="Busca mural, artista o municipio" autocomplete="off"
+            [value]="busqueda()" (input)="busqueda.set($any($event.target).value)" />
+        </div>
+        @if (conPortafolio().length > 1) {
+          <nav class="m-filtros" aria-label="Filtrar por artista">
+            <a routerLink="/" [attr.aria-current]="a ? null : 'page'">Todos</a>
+            @for (x of conPortafolio(); track x.handle) {
+              <a [routerLink]="['/', x.handle, 'mapa']" [attr.aria-current]="a?.handle === x.handle ? 'page' : null">{{ x.nombre }}</a>
+            }
+          </nav>
+        }
+      </header>
+
+      <section class="m-hoja" aria-labelledby="t-mapa">
+        <div class="m-hoja__asa" aria-hidden="true"></div>
+        <h1 id="t-mapa">{{ titulo() }}</h1>
+        <p class="m-hoja__resumen" aria-live="polite">{{ resumen() }}</p>
+        @if (visibles().length) {
+          <ul class="m-lista" role="list">
+            @for (o of visibles(); track o.slug) {
+              @let p = portada(o);
+              <li [id]="'mural-' + o.slug">
+                <a class="m-tarjeta" [class.m-tarjeta--activa]="seleccionada() === o.slug" [routerLink]="['/m', o.slug]">
+                  <img [src]="img(p.id)" alt="" loading="lazy" />
+                  <div>
+                    <strong>{{ o.titulo }}</strong>
+                    <span>{{ autoresDe(o) }}@if (o.ubicacion; as u) { · {{ u.municipio }} }</span>
+                    @if (o.ar) { <span class="chip chip--acento"><app-icono nombre="vivo" [tamano]="14" /> Cobra vida con Animura</span> }
+                  </div>
+                </a>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="m-vacio">Nada con «{{ busqueda() }}». Prueba con otro nombre o municipio.</p>
         }
       </section>
-    </main>
+    </div>
   `,
 })
 export class MapaPage {
   readonly datos = input.required<DatosMapa>();
-  protected readonly titulo = computed(() =>
-    this.datos().artista ? `Los murales de ${this.datos().artista!.nombre}` : 'Murales de Hidalgo',
-  );
   private readonly seo = inject(SeoService);
+  private readonly tema = inject(TemaService);
+  private readonly doc = inject(DOCUMENT);
+
+  protected readonly portada = portadaDe;
+  protected readonly busqueda = signal('');
+  protected readonly seleccionada = signal<string | null>(null);
+
+  protected readonly conPortafolio = computed(() => this.datos().artistas.filter((a) => a.tienePortafolio));
+
+  protected readonly titulo = computed(() => {
+    const a = this.datos().artista;
+    return a ? `Los murales de ${a.nombre}` : 'Murales de Hidalgo';
+  });
+
+  protected readonly visibles = computed(() => {
+    const q = normalizar(this.busqueda().trim());
+    if (!q) return this.datos().obras;
+    return this.datos().obras.filter((o) =>
+      normalizar([o.titulo, o.categoria, o.ubicacion?.lugar, o.ubicacion?.municipio, this.autoresDe(o)].join(' ')).includes(q),
+    );
+  });
+
+  protected readonly resumen = computed(() => {
+    const n = this.visibles().length;
+    const total = this.datos().obras.length;
+    if (this.busqueda().trim()) return `${n} de ${total} murales`;
+    const municipios = [...new Set(this.datos().obras.map((o) => o.ubicacion?.municipio).filter((m): m is string => !!m))];
+    return `${n} ${n === 1 ? 'mural' : 'murales'} en ${unirNombres(municipios)}. Toca un pin para encontrarlo en la lista.`;
+  });
+
+  /** Cada pin con el acento de su autor principal. */
+  protected readonly colores = computed(() => {
+    const { obras, artistas } = this.datos();
+    return Object.fromEntries(
+      obras.map((o) => {
+        const autor = o.autores.map((au) => artistas.find((a) => a.handle === au.handle)).find((a) => a?.tema);
+        return [o.slug, autor?.tema?.acento ?? ''];
+      }),
+    );
+  });
+
+  protected autoresDe(o: Obra): string {
+    return unirNombres(o.autores.map((au) => this.datos().artistas.find((a) => a.handle === au.handle)?.nombre ?? au.handle));
+  }
+
+  protected img(id: string): string {
+    return imageUrl(id, 480);
+  }
+
+  /** Viene del click en un pin: solo corre en el navegador. */
+  protected elegir(slug: string): void {
+    this.seleccionada.set(slug);
+    this.doc.getElementById(`mural-${slug}`)?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
 
   constructor() {
     effect(() => {
       const a = this.datos().artista;
+      this.tema.aplicar(a);
       this.seo.aplicar({
         titulo: this.titulo(),
         descripcion: a

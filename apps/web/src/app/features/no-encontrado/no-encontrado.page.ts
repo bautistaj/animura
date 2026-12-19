@@ -1,20 +1,23 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { SeoService } from '../../core/seo/seo.service';
+import { TemaService } from '../../core/tema/tema.service';
 
 @Component({
   selector: 'app-no-encontrado',
   imports: [RouterLink],
   template: `
-    <main class="pagina">
-      <h1 class="titulo-pagina">Esta barda está vacía</h1>
-      <p class="intro">No encontramos esa página.</p>
-      <a class="btn btn--primario" routerLink="/">Ver el mapa de murales</a>
+    <main class="vacia">
+      <p class="kicker">Error 404</p>
+      <h1>Esta barda está vacía</h1>
+      <p>No encontramos esa página. Puede que la obra haya cambiado de dirección.</p>
+      <a class="btn btn--acento" routerLink="/">Ver el mapa de murales</a>
     </main>
   `,
 })
 export class NoEncontradoPage {
   constructor() {
+    inject(TemaService).aplicar(null);
     inject(SeoService).aplicar({ titulo: 'No encontrado', descripcion: 'Página no encontrada.', ruta: '/404' });
   }
 }

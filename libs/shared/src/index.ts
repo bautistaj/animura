@@ -22,6 +22,8 @@ export interface Artista {
   pasosEncargo?: string[]; // "¿Tienes una barda?"
   enlaces?: { etiqueta: string; url: string }[];
   tema?: { preset: PresetTema; acento: string };
+  /** Obra de la portada del perfil; si falta, el primer mural */
+  destacada?: Slug;
 }
 
 export type TipoObra = 'mural' | 'ilustracion' | 'lienzo';

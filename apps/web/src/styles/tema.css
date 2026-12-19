@@ -1,0 +1,106 @@
+/*
+ * Tema por artista. Los cuatro presets vienen del lienzo de diseño (artboard 08 · Tema):
+ * Noche, Barda, Cempasúchil y Maguey. El acento lo elige cada artista (artistas.json → tema.acento)
+ * y TemaService lo pone en <html> junto con data-tema.
+ *
+ * --banda es el bloque de contraste del portafolio v2 (portada, proceso, pie).
+ * --acento-texto es el acento cuando va como texto: en los temas claros se oscurece para leerse (4.5:1).
+ */
+:root {
+  color-scheme: light;
+  --bg: #f5f1e8;
+  --superficie: #e6d3bc;
+  --tarjeta: #ffffff;
+  --texto: #2a1f1c;
+  --texto-suave: #5e4e47;
+  --linea: rgba(42, 31, 28, 0.16);
+  --borde: #3a2925;
+  --banda: #2a1f1c;
+  --banda-2: #3a2e2a;
+  --sobre-banda: #f5f1e8;
+  --sobre-banda-suave: #d9cfc4;
+  --acento: #e8892b;
+  --sobre-acento: #1c1200;
+  --acento-texto: color-mix(in oklab, var(--acento) 58%, #000);
+  --acento-en-banda: var(--acento);
+
+  --fuente-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --fuente-texto: 'Archivo', system-ui, sans-serif;
+  --radio: 18px;
+  --radio-chico: 12px;
+}
+
+/* El mapa general sigue el modo del celular (lienzo, nota del artboard 08). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema]) {
+    color-scheme: dark;
+    --bg: #17110f;
+    --superficie: #3a2e2a;
+    --tarjeta: #241b18;
+    --texto: #f5f1e8;
+    --texto-suave: #cdbfb3;
+    --linea: rgba(245, 241, 232, 0.16);
+    --borde: #cdbfb3;
+    --banda: #221915;
+    --banda-2: #3a2e2a;
+    --acento-texto: var(--acento);
+  }
+}
+
+[data-tema='noche'] {
+  color-scheme: dark;
+  --bg: #17110f;
+  --superficie: #3a2e2a;
+  --tarjeta: #241b18;
+  --texto: #f5f1e8;
+  --texto-suave: #cdbfb3;
+  --linea: rgba(245, 241, 232, 0.16);
+  --borde: #cdbfb3;
+  --banda: #221915;
+  --banda-2: #3a2e2a;
+  --acento-texto: var(--acento);
+}
+
+[data-tema='barda'] {
+  color-scheme: light;
+  --bg: #f5f1e8;
+  --superficie: #e6d3bc;
+  --tarjeta: #ffffff;
+  --texto: #2a1f1c;
+  --texto-suave: #5e4e47;
+  --linea: rgba(42, 31, 28, 0.16);
+  --borde: #3a2925;
+  --banda: #2a1f1c;
+  --banda-2: #3a2e2a;
+  --acento-texto: color-mix(in oklab, var(--acento) 58%, #000);
+}
+
+[data-tema='cempasuchil'] {
+  color-scheme: light;
+  --bg: #fff1de;
+  --superficie: #f6cfa0;
+  --tarjeta: #fffaf2;
+  --texto: #2a1f1c;
+  --texto-suave: #6b4a2f;
+  --linea: rgba(42, 31, 28, 0.16);
+  --borde: #3a2925;
+  --banda: #3a2414;
+  --banda-2: #533520;
+  --acento-texto: color-mix(in oklab, var(--acento) 55%, #000);
+}
+
+[data-tema='maguey'] {
+  color-scheme: dark;
+  --bg: #13302d;
+  --superficie: #24524c;
+  --tarjeta: #1a3d39;
+  --texto: #f2f7f5;
+  --texto-suave: #bfd6d1;
+  --linea: rgba(242, 247, 245, 0.18);
+  --borde: #bfd6d1;
+  --banda: #0c2421;
+  --banda-2: #24524c;
+  --sobre-banda: #f2f7f5;
+  --sobre-banda-suave: #bfd6d1;
+  --acento-texto: var(--acento);
+}
