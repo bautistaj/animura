@@ -1,0 +1,139 @@
+/**
+ * Tipos compartidos de Animura.
+ * Fase 1: describen data/*.json. Fase 2: son también los DTO de la API.
+ * Sin dependencias de Angular ni de Nest.
+ */
+
+export type Handle = string; // 'btaj', 'lacalledelcafe', 'eva'
+export type Slug = string; // estable para siempre, sin acentos: 'ixchel'
+
+export type PresetTema = 'noche' | 'barda' | 'cempasuchil' | 'maguey';
+
+export interface Artista {
+  handle: Handle;
+  nombre: string; // 'BTAJ MX'
+  ciudad?: string; // 'Pachuca, Hidalgo'
+  instagram?: string; // 'btaj_mx' (sin @)
+  bioCorta?: string;
+  bioLarga?: string; // sección "Detrás de la firma"
+  fotoId?: string; // id de Media, ej. 'artistas/btaj'
+  /** false = solo aparece como coautor o colaborador, sin página propia */
+  tienePortafolio: boolean;
+  pasosEncargo?: string[]; // "¿Tienes una barda?"
+  enlaces?: { etiqueta: string; url: string }[];
+  tema?: { preset: PresetTema; acento: string };
+}
+
+export type TipoObra = 'mural' | 'ilustracion' | 'lienzo';
+export type EstadoObra = 'borrador' | 'publicado' | 'ya_no_existe';
+
+export interface PuntoGeo {
+  type: 'Point';
+  coordinates: [number, number]; // [lng, lat], como PostGIS y MapLibre
+}
+
+export interface Ubicacion {
+  punto: PuntoGeo | null;
+  lugar: string; // 'Parque Maestranza'
+  direccion?: string;
+  municipio: string; // 'Pachuca'
+  estado: string; // 'Hidalgo'
+  /** false = no sale en el mapa (por ejemplo, casas particulares) */
+  publica: boolean;
+  porConfirmar?: boolean;
+}
+
+export type RolAutoria = 'autor' | 'coautor' | 'colaborador';
+
+export interface Autoria {
+  handle: Handle;
+  rol: RolAutoria;
+}
+
+export type EtapaMedia = 'boceto' | 'trazo' | 'proceso' | 'terminado' | 'detalle' | 'artista';
+
+export interface Media {
+  /** Ruta sin extensión dentro de data/media-src, ej. 'ixchel/terminado' */
+  id: string;
+  etapa: EtapaMedia;
+  alt: string;
+  esPortada?: boolean;
+}
+
+/** Configuración del visor AR. Misma forma que cada entrada de apps/ar/artworks.json. */
+export interface ConfigAR {
+  target: string;
+  targetIndex: number;
+  poster: string;
+  aspectRatio: number;
+  transparent: boolean;
+  muted: boolean;
+  videos: { stackedMp4: string; webm: string | null; hevc: string | null };
+  animation: { from: string; to: string; duration: number; easing: string };
+  tracking: { filterMinCF: number; filterBeta: number };
+}
+
+export interface Obra {
+  slug: Slug;
+  tipo: TipoObra;
+  titulo: string;
+  anio?: number;
+  categoria: string; // 'Box', 'Lucha libre', 'Día de Muertos', 'Identidad'
+  acento?: string; // color; si falta se usa el de la categoría
+  tema?: string; // 'Boxeo femenil'
+  evento?: string; // 'Festival Calaveras y Trucos XI'
+  tecnica?: string;
+  descripcion: string; // una línea
+  historia: string;
+  cita?: string;
+  autores: Autoria[];
+  ubicacion?: Ubicacion; // solo murales
+  /** Se muestra la etiqueta "Fotomontaje" */
+  esFotomontaje?: boolean;
+  media: Media[];
+  instagramUrl?: string;
+  enlaceProceso?: string;
+  /** Si existe, la ficha muestra "Verlo cobrar vida" */
+  ar?: ConfigAR;
+  estado: EstadoObra;
+  orden: number;
+}
+
+export interface FiltroObras {
+  artista?: Handle;
+  tipo?: TipoObra;
+  soloConUbicacion?: boolean;
+}
+
+/** Los componentes solo hablan con esta interfaz: hoy JSON, mañana la API. */
+export interface ObrasRepository {
+  listar(filtro?: FiltroObras): Promise<Obra[]>;
+  porSlug(slug: Slug): Promise<Obra | null>;
+  artista(handle: Handle): Promise<Artista | null>;
+  artistas(): Promise<Artista[]>;
+}
+
+export const ACENTO_POR_CATEGORIA: Record<string, string> = {
+  Box: '#D92B20',
+  'Lucha libre': '#F2C230',
+  Rap: '#7136D9',
+  Identidad: '#178F82',
+  'Día de Muertos': '#E87820',
+};
+
+/** Handles que no pueden usarse porque chocan con rutas de la app. */
+export const HANDLES_RESERVADOS = ['m', 'ar', 'api', 'assets', 'media', 'panel'] as const;
+
+export const TAMANOS_IMAGEN = [480, 960, 1600] as const;
+export type TamanoImagen = (typeof TAMANOS_IMAGEN)[number];
+
+/** Única forma de construir la URL de una imagen. */
+export function imageUrl(id: string, tamano: TamanoImagen = 960): string {
+  return `/media/${id}-${tamano}.webp`;
+}
+
+export function autoresConPortafolio(obra: Obra, artistas: Artista[]): Artista[] {
+  return obra.autores
+    .map((a) => artistas.find((x) => x.handle === a.handle))
+    .filter((a): a is Artista => !!a);
+}
