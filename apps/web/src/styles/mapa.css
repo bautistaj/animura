@@ -85,3 +85,4 @@
 .maplibregl-marker:has(.mapa__pin[aria-pressed='true']) { z-index: 1; }
 .maplibregl-ctrl-group { border-radius: 12px !important; border: 2px solid #3a2925; box-shadow: none !important; }
 .maplibregl-ctrl-group button { width: 44px !important; height: 44px !important; }
+.m-tarjeta span.m-tarjeta__nota { font-size: 0.8rem; font-style: italic; }
