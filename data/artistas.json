@@ -1,0 +1,43 @@
+{
+  "artistas": [
+    {
+      "handle": "btaj",
+      "nombre": "BTAJ MX",
+      "ciudad": "Pachuca, Hidalgo",
+      "instagram": "btaj_mx",
+      "bioCorta": "Murales e ilustración de deportes de combate e identidad mexicana. Del digital al muro: las piezas nacen como ilustración y las que encuentran barda terminan pintadas en la calle.",
+      "bioLarga": "Pinto murales e ilustración de deportes de combate e identidad mexicana desde Pachuca, Hidalgo. Lucha libre, box y Día de Muertos son mis temas de siempre: personajes que la gente reconoce en la calle y que merecen una barda. Los murales los pinto junto a mi esposa Eva (@bta.eva), hombro con hombro. Cada semana sale una pieza nueva —ilustración, lienzo o muro— y la siguiente puede ser la tuya.",
+      "fotoId": "artistas/btaj",
+      "tienePortafolio": true,
+      "pasosEncargo": [
+        "Escríbeme por DM en Instagram",
+        "Cuéntame la idea, el lugar y el tamaño del muro",
+        "Te muestro el boceto digital y lo ajustamos",
+        "Lo pintamos en tu barda"
+      ],
+      "enlaces": [
+        { "etiqueta": "Tour virtual 3D", "url": "https://bautistaj.dev/btaj-tour/" }
+      ],
+      "tema": { "preset": "noche", "acento": "#E8892B" }
+    },
+    {
+      "handle": "lacalledelcafe",
+      "nombre": "La Calle del Café",
+      "ciudad": "Hidalgo",
+      "instagram": "lacalledelcafe1205",
+      "tienePortafolio": true,
+      "tema": { "preset": "barda", "acento": "#5B8DB8" }
+    },
+    {
+      "handle": "eva",
+      "nombre": "Eva",
+      "instagram": "bta.eva",
+      "tienePortafolio": false
+    },
+    {
+      "handle": "laura-campos",
+      "nombre": "Laura Campos",
+      "tienePortafolio": false
+    }
+  ]
+}

@@ -1,0 +1,376 @@
+{
+  "obras": [
+    {
+      "slug": "dra-hnahnu",
+      "tipo": "mural",
+      "titulo": "Drä Hñähñu",
+      "anio": 2026,
+      "categoria": "Box",
+      "tema": "Boxeo femenil",
+      "tecnica": "Acrílico sobre barda",
+      "descripcion": "La boxeadora Mayelli Flores, “La Dura”, entre dos aves doradas.",
+      "historia": "Retrato a gran escala de la boxeadora Mayelli Flores, “La Dura”, flanqueada por dos aves doradas. El mural más grande que hemos pintado hasta ahora, en la entrada de la unidad deportiva.",
+      "autores": [
+        {
+          "handle": "btaj",
+          "rol": "autor"
+        },
+        {
+          "handle": "eva",
+          "rol": "coautor"
+        }
+      ],
+      "ubicacion": {
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -99.22388,
+            20.48062
+          ]
+        },
+        "lugar": "Unidad Deportiva",
+        "municipio": "Ixmiquilpan",
+        "estado": "Hidalgo",
+        "publica": true
+      },
+      "media": [
+        {
+          "id": "dra-hnahnu/terminado",
+          "etapa": "terminado",
+          "alt": "Mural Drä Hñähñu en Ixmiquilpan: la boxeadora Mayelli Flores entre dos aves doradas sobre fondo azul",
+          "esPortada": true
+        }
+      ],
+      "instagramUrl": "https://www.instagram.com/p/DgtMkxpEU-q/",
+      "estado": "publicado",
+      "orden": 1
+    },
+    {
+      "slug": "luchador-frente-a-la-catrina",
+      "tipo": "mural",
+      "titulo": "Luchador frente a la catrina",
+      "anio": 2026,
+      "categoria": "Lucha libre",
+      "evento": "Festival Calaveras y Trucos XI",
+      "tecnica": "Acrílico sobre barda",
+      "descripcion": "Un luchador enmascarado frente a frente con la catrina, entre veladoras y cempasúchil.",
+      "historia": "En Día de Muertos la muerte regresa y se convive con ella, no se le huye: el luchador se le planta de frente, entre veladoras y cempasúchil. Pintado para el festival Calaveras y Trucos XI, de La Casa del Movimiento.",
+      "cita": "Cada vez que un luchador sube al ring, se enfrenta a la muerte.",
+      "autores": [
+        {
+          "handle": "btaj",
+          "rol": "autor"
+        },
+        {
+          "handle": "eva",
+          "rol": "coautor"
+        }
+      ],
+      "ubicacion": {
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -98.96771,
+            19.87337
+          ]
+        },
+        "lugar": "Parque Central “Octavio Paz”",
+        "municipio": "Haciendas de Tizayuca",
+        "estado": "Hidalgo",
+        "publica": true
+      },
+      "media": [
+        {
+          "id": "luchador-frente-a-la-catrina/terminado",
+          "etapa": "terminado",
+          "alt": "Mural en Tizayuca: un luchador enmascarado frente a frente con la catrina, entre flores de cempasúchil",
+          "esPortada": true
+        },
+        {
+          "id": "luchador-frente-a-la-catrina/boceto",
+          "etapa": "boceto",
+          "alt": "Ilustración digital del luchador frente a la catrina, boceto original del mural de Tizayuca"
+        },
+        {
+          "id": "luchador-frente-a-la-catrina/trazo",
+          "etapa": "trazo",
+          "alt": "Trazo con gis sobre la barda amarilla de Tizayuca antes de aplicar el color"
+        },
+        {
+          "id": "luchador-frente-a-la-catrina/pintando",
+          "etapa": "proceso",
+          "alt": "Luis pintando el mural de Tizayuca: el luchador y la catrina frente a frente sobre fondo azul"
+        },
+        {
+          "id": "luchador-frente-a-la-catrina/artistas",
+          "etapa": "artista",
+          "alt": "Luis y Eva frente al mural terminado de Tizayuca, el luchador y la catrina a gran escala"
+        }
+      ],
+      "instagramUrl": "https://www.instagram.com/p/Dg8ujgDEWJP/",
+      "estado": "publicado",
+      "orden": 2
+    },
+    {
+      "slug": "la-ofrenda-que-regresa",
+      "tipo": "mural",
+      "titulo": "La ofrenda que regresa",
+      "anio": 2026,
+      "categoria": "Día de Muertos",
+      "acento": "#E87820",
+      "tecnica": "Acrílico sobre barda",
+      "descripcion": "Una familia pone su ofrenda bajo el maguey y el papel picado, en la barda del panteón.",
+      "historia": "Una familia pone su ofrenda bajo el maguey y el papel picado, en la barda del panteón. Cinco días de trabajo para que la ofrenda se quede todo el año, no solo el 2 de noviembre.",
+      "cita": "No ganamos el concurso… pero la ofrenda se queda.",
+      "autores": [
+        {
+          "handle": "btaj",
+          "rol": "autor"
+        },
+        {
+          "handle": "eva",
+          "rol": "coautor"
+        }
+      ],
+      "ubicacion": {
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -98.45081,
+            19.70294
+          ]
+        },
+        "lugar": "Panteón Municipal",
+        "municipio": "Apan",
+        "estado": "Hidalgo",
+        "publica": true,
+        "direccion": "Reforma Sur 2, Centro"
+      },
+      "media": [
+        {
+          "id": "la-ofrenda-que-regresa/terminado",
+          "etapa": "terminado",
+          "alt": "Mural La ofrenda que regresa en Apan: una familia y un calavera con sombrero ante una ofrenda con maguey, veladoras y papel picado",
+          "esPortada": true
+        }
+      ],
+      "enlaceProceso": "https://www.instagram.com/reel/DgfxypYMKo8/",
+      "ar": {
+        "target": "/assets/artworks/la-ofrenda-que-regresa/target.mind",
+        "targetIndex": 0,
+        "poster": "/assets/artworks/la-ofrenda-que-regresa/poster.jpg",
+        "aspectRatio": 0.734,
+        "transparent": false,
+        "muted": false,
+        "videos": {
+          "stackedMp4": "/assets/artworks/la-ofrenda-que-regresa/video-stacked.mp4",
+          "webm": null,
+          "hevc": null
+        },
+        "animation": {
+          "from": "0 0 0.01",
+          "to": "0 0 0.08",
+          "duration": 2000,
+          "easing": "easeInOutSine"
+        },
+        "tracking": {
+          "filterMinCF": 0.001,
+          "filterBeta": 0.001
+        }
+      },
+      "estado": "publicado",
+      "orden": 3
+    },
+    {
+      "slug": "ixchel",
+      "tipo": "mural",
+      "titulo": "Ixchel",
+      "categoria": "Identidad",
+      "evento": "Punkto Creativo 4",
+      "tecnica": "Acrílico sobre barda",
+      "descripcion": "La diosa maya de la luna y la maternidad, en la barda de la cancha del parque.",
+      "historia": "La diosa maya de la luna y la maternidad, con corona de flores y los ojos cerrados, en la barda de la cancha del parque. La acompaña una serpiente verde y en la mano sostiene un medallón con un bebé entre hojas: la vida que empieza, pintada donde juega el barrio.",
+      "autores": [
+        {
+          "handle": "btaj",
+          "rol": "autor"
+        }
+      ],
+      "ubicacion": {
+        "punto": {
+          "type": "Point",
+          "coordinates": [
+            -98.74726,
+            20.11269
+          ]
+        },
+        "lugar": "Parque Maestranza",
+        "municipio": "Pachuca",
+        "estado": "Hidalgo",
+        "publica": true
+      },
+      "media": [
+        {
+          "id": "ixchel/terminado",
+          "etapa": "terminado",
+          "alt": "Mural completo de Ixchel en la barda de la cancha del Parque Maestranza, Pachuca: la diosa con corona de flores entre un medallón con un bebé y una serpiente verde, firmado BTAJ MX",
+          "esPortada": true
+        },
+        {
+          "id": "ixchel/detalle-rostro",
+          "etapa": "detalle",
+          "alt": "Detalle del rostro de Ixchel con los ojos cerrados, corona de flores verdes y aretes de colores"
+        },
+        {
+          "id": "ixchel/detalle-medallon",
+          "etapa": "detalle",
+          "alt": "Detalle del medallón verde de Ixchel: un bebé dormido entre hojas, sostenido por una mano"
+        },
+        {
+          "id": "ixchel/detalle-serpiente",
+          "etapa": "detalle",
+          "alt": "Detalle de la serpiente verde del mural de Ixchel, con la firma BTAJ MX en blanco"
+        }
+      ],
+      "instagramUrl": "https://www.instagram.com/btaj_mx/",
+      "estado": "publicado",
+      "orden": 4
+    },
+    {
+      "slug": "fresero",
+      "tipo": "ilustracion",
+      "titulo": "Fresero",
+      "categoria": "Lucha libre",
+      "descripcion": "Lucha libre. De las piezas más compartidas de la cuenta.",
+      "historia": "Lucha libre. De las piezas más compartidas de la cuenta.",
+      "autores": [
+        {
+          "handle": "btaj",
+          "rol": "autor"
+        }
+      ],
+      "media": [
+        {
+          "id": "fresero/terminado",
+          "etapa": "terminado",
+          "alt": "Ilustración del luchador Fresero con camiseta de calavera",
+          "esPortada": true
+        }
+      ],
+      "estado": "publicado",
+      "orden": 5
+    },
+    {
+      "slug": "tlaloc-en-la-calle",
+      "tipo": "ilustracion",
+      "titulo": "Tlaloc en la calle",
+      "categoria": "Lucha libre",
+      "esFotomontaje": true,
+      "descripcion": "Fotomontaje: así imagino cada ilustración antes de pintarla.",
+      "historia": "Fotomontaje: así imagino cada ilustración antes de pintarla. Si aparece la barda, se pinta de verdad.",
+      "autores": [
+        {
+          "handle": "btaj",
+          "rol": "autor"
+        }
+      ],
+      "media": [
+        {
+          "id": "tlaloc-en-la-calle/terminado",
+          "etapa": "terminado",
+          "alt": "Fotomontaje del luchador Tlaloc pintado en la barda de una esquina",
+          "esPortada": true
+        }
+      ],
+      "estado": "publicado",
+      "orden": 6
+    },
+    {
+      "slug": "duplas",
+      "tipo": "ilustracion",
+      "titulo": "Duplas",
+      "categoria": "Box",
+      "descripcion": "Pieza para Viernes de Ilustración.",
+      "historia": "Pieza para Viernes de Ilustración, junto a Laura Campos.",
+      "autores": [
+        {
+          "handle": "btaj",
+          "rol": "autor"
+        },
+        {
+          "handle": "laura-campos",
+          "rol": "colaborador"
+        }
+      ],
+      "media": [
+        {
+          "id": "duplas/terminado",
+          "etapa": "terminado",
+          "alt": "Ilustración Duplas: dos personajes de artes marciales en pose de pelea",
+          "esPortada": true
+        }
+      ],
+      "estado": "publicado",
+      "orden": 7
+    },
+    {
+      "slug": "el-viento-dulce-de-apan",
+      "tipo": "mural",
+      "titulo": "El viento dulce de Apan",
+      "anio": 2025,
+      "categoria": "Identidad",
+      "acento": "#5B8DB8",
+      "tecnica": "Mural",
+      "descripcion": "Mural en Apan, Hidalgo.",
+      "historia": "El viento dulce de Apan, obra de @lacalledelcafe1205.",
+      "autores": [
+        {
+          "handle": "lacalledelcafe",
+          "rol": "autor"
+        }
+      ],
+      "ubicacion": {
+        "punto": null,
+        "lugar": "Apan",
+        "municipio": "Apan",
+        "estado": "Hidalgo",
+        "publica": true,
+        "porConfirmar": true
+      },
+      "media": [
+        {
+          "id": "el-viento-dulce-de-apan/terminado",
+          "etapa": "terminado",
+          "alt": "Mural El viento dulce de Apan",
+          "esPortada": true
+        }
+      ],
+      "instagramUrl": "https://www.instagram.com/lacalledelcafe1205/",
+      "ar": {
+        "target": "/assets/artworks/el-viento-dulce-de-apan/target.mind",
+        "targetIndex": 0,
+        "poster": "/assets/artworks/el-viento-dulce-de-apan/poster.jpg",
+        "aspectRatio": 0.896,
+        "transparent": false,
+        "muted": true,
+        "videos": {
+          "stackedMp4": "/assets/artworks/el-viento-dulce-de-apan/video-stacked.mp4",
+          "webm": null,
+          "hevc": null
+        },
+        "animation": {
+          "from": "0 0 0.01",
+          "to": "0 0 0.08",
+          "duration": 2000,
+          "easing": "easeInOutSine"
+        },
+        "tracking": {
+          "filterMinCF": 0.001,
+          "filterBeta": 0.001
+        }
+      },
+      "estado": "publicado",
+      "orden": 1
+    }
+  ]
+}

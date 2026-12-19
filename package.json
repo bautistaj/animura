@@ -1,17 +1,28 @@
 {
-  "name": "gemini",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "animura",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Portafolios de artistas con mapa de murales y realidad aumentada.",
+  "workspaces": [
+    "libs/shared",
+    "apps/web",
+    "apps/api"
+  ],
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "data": "node scripts/build-data.mjs",
+    "images": "node scripts/optimize-images.mjs",
+    "prebuild": "npm run data && npm run images",
+    "build": "npm run build -w apps/web && npm run build -w apps/api",
+    "test": "npm test -w apps/web -- --watch=false && npm test -w apps/api",
+    "dev:web": "npm start -w apps/web",
+    "dev:api": "npm run start:dev -w apps/api",
+    "dev:ar": "npm run data && npx serve apps/ar --config serve.json",
+    "qr": "node scripts/generate-qr-plate.mjs",
+    "ar:setup": "npm install --no-save mind-ar@^1.2.5 canvas@^3.2.3",
+    "ar:target": "node scripts/compile-target.mjs"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "dependencies": {
-    "@tensorflow/tfjs-node": "^4.22.0",
-    "canvas": "^3.2.3",
-    "mind-ar": "^1.2.5"
+  "devDependencies": {
+    "qrcode": "^1.5.4",
+    "sharp": "^0.34.0"
   }
 }

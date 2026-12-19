@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    { "source": "/m/:slug/vivo", "destination": "/viewer.html" },
+    { "source": "/m/:slug/vivo/", "destination": "/viewer.html" },
+    { "source": "/ar", "destination": "/index.html" },
+    { "source": "/ar/", "destination": "/index.html" }
+  ]
+}

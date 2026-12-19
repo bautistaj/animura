@@ -1,4 +1,10 @@
 node_modules/
+dist/
+.angular/
 .DS_Store
-assets/.DS_Store
-assets/artworks/.DS_Store
+**/.DS_Store
+
+# Generados (npm run data / npm run images)
+apps/ar/artworks.json
+apps/web/public/media/
+*.tsbuildinfo
