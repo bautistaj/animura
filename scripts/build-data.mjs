@@ -82,6 +82,13 @@ for (const o of obras) {
   }
 }
 
+for (const a of artistas) {
+  if (!a.destacada) continue;
+  const o = obras.find((x) => x.slug === a.destacada);
+  if (!o) errores.push(`Artista "${a.handle}": la obra destacada "${a.destacada}" no existe.`);
+  else if (!o.autores.some((au) => au.handle === a.handle)) errores.push(`Artista "${a.handle}": la obra destacada "${a.destacada}" no es suya.`);
+}
+
 if (avisos.length) console.warn(avisos.map((a) => `⚠ ${a}`).join('\n'));
 if (errores.length) {
   console.error(errores.map((e) => `✗ ${e}`).join('\n'));

@@ -18,7 +18,8 @@
       "enlaces": [
         { "etiqueta": "Tour virtual 3D", "url": "https://bautistaj.dev/btaj-tour/" }
       ],
-      "tema": { "preset": "noche", "acento": "#E8892B" }
+      "tema": { "preset": "noche", "acento": "#E8892B" },
+      "destacada": "luchador-frente-a-la-catrina"
     },
     {
       "handle": "lacalledelcafe",
