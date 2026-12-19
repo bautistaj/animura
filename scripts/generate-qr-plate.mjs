@@ -21,7 +21,7 @@ if (!slug) {
   process.exit(1);
 }
 
-const { artworks } = JSON.parse(readFileSync(join(root, 'artworks.json'), 'utf8'));
+const { artworks } = JSON.parse(readFileSync(join(root, 'apps', 'ar', 'artworks.json'), 'utf8'));
 const artwork = artworks.find(a => a.slug === slug);
 if (!artwork) {
   console.error(`Obra no encontrada: "${slug}"`);
@@ -37,7 +37,8 @@ try {
   process.exit(1);
 }
 
-const url     = `https://bautistaj.dev/ar/${slug}/`;
+const base    = process.env.PUBLIC_BASE_URL ?? 'https://animura.bautistaj.dev';
+const url     = `${base}/m/${slug}`;
 const title   = artwork.title.toUpperCase();
 const accent  = artwork.accent || '#178F82';
 const year    = artwork.year   || '';
@@ -68,8 +69,8 @@ const plate = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w
   <rect x="0" y="500" width="400" height="20" fill="${accent}"/>
 </svg>`;
 
-const outPath = join(root, 'assets', 'artworks', slug, 'qr-plate.svg');
+const outPath = join(root, 'apps', 'ar', 'assets', 'artworks', slug, 'qr-plate.svg');
 writeFileSync(outPath, plate);
-console.log(`✓ QR plate guardado: assets/artworks/${slug}/qr-plate.svg`);
+console.log(`✓ QR plate guardado: apps/ar/assets/artworks/${slug}/qr-plate.svg`);
 console.log(`  URL:  ${url}`);
 console.log(`  Para imprimir: abre el SVG en el navegador o Inkscape.`);

@@ -63,7 +63,7 @@
     <p class="privacy-note" id="privacy-note">
       Esta app usa la cámara solo para AR. No se graba ni almacena video.
     </p>
-    <a href="/ar/" class="btn btn-sm" id="btn-all-artworks" style="margin-top:10px">← Ver todas las obras</a>
+    <a href="/" class="btn btn-sm" id="btn-all-artworks" style="margin-top:10px">← Ver todas las obras</a>
   </div>
 
   <!-- ── CARGANDO ─────────────────────────────────────────── -->
@@ -114,7 +114,7 @@
          class="btn btn-accent">Instagram @btaj_mx</a>
       <a id="btn-commissions" href="#" target="_blank" rel="noopener"
          class="btn" style="display:none">Encargos</a>
-      <a href="/ar/" class="btn" id="btn-gallery-cta">← Ver galería</a>
+      <a href="/" class="btn" id="btn-gallery-cta">← Ver galería</a>
       <button id="btn-share" class="btn">Compartir</button>
     </div>
   </div>
@@ -126,11 +126,11 @@
     <ul id="error-hints" style="font-size:.75rem;opacity:.55;text-align:left;max-width:280px;
                                  line-height:1.7;padding-left:1.2em;margin:12px 0">
       <li>Verifica que diste permiso de cámara al navegador</li>
-      <li>Asegúrate de estar en HTTPS (bautistaj.dev)</li>
+      <li>Asegúrate de estar en HTTPS</li>
       <li>Cierra otras apps que usen la cámara</li>
     </ul>
     <button id="btn-retry" class="btn btn-sm" style="margin-bottom:8px">↺ Reintentar</button>
-    <a href="/ar/" class="btn btn-sm">← Galería</a>
+    <a href="/" class="btn btn-sm">← Galería</a>
   </div>
 
   <!-- ── FALLBACK (desktop / sin cámara) ────────────────── -->
@@ -144,7 +144,7 @@
       Escanea con tu celular para la experiencia AR:
     </p>
     <div id="fallback-qr"></div>
-    <a href="/ar/" class="btn btn-sm" style="margin-top:20px">← Galería</a>
+    <a href="/" class="btn btn-sm" style="margin-top:20px">← Galería</a>
   </div>
 
   <!-- ── Controles AR flotantes ──────────────────────────── -->
@@ -164,9 +164,10 @@
     const show = id => $(id).classList.remove('gone', 'hidden');
     const hide = id => $(id).classList.add('gone');
 
-    /* ── Slug desde pathname: /ar/{slug}/ ─────────────── */
+    /* ── Slug desde pathname: /m/{slug}/vivo (antes /ar/{slug}/) ── */
     const parts = location.pathname.replace(/\/$/, '').split('/');
-    const slug  = parts[parts.length - 1];
+    const slug  = parts[parts.length - 1] === 'vivo' ? parts[parts.length - 2] : parts[parts.length - 1];
+    const shareUrl = `${location.origin}/m/${slug}/vivo`;
 
     /* ── i18n: aplicar strings al chrome de UI ────────── */
     function applyI18n() {
@@ -254,7 +255,7 @@
 
         import('https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js')
           .then(async () => {
-            const url    = `https://bautistaj.dev/ar/${slug}/`;
+            const url    = shareUrl;
             const canvas = document.createElement('canvas');
             $('fallback-qr').appendChild(canvas);
             QRCode.toCanvas(canvas, url, { width: 160, margin: 2 });
@@ -365,7 +366,7 @@
 
     $('btn-share').addEventListener('click', () => {
       track('cta_click', { slug, action: 'share' });
-      const url = `https://bautistaj.dev/ar/${slug}/`;
+      const url = shareUrl;
       if (navigator.share) {
         navigator.share({ title: `${artwork.title} — Animura`, url });
       } else {

@@ -8,7 +8,7 @@ async function loadArtworks() {
 
 function renderCard(artwork) {
   const card = document.createElement('a');
-  card.href = `/ar/${artwork.slug}/`;
+  card.href = `/m/${artwork.slug}/vivo`;
   card.className = 'artwork-card';
   card.setAttribute('aria-label', `${artwork.title} ${artwork.year}`);
 
