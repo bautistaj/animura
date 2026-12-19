@@ -18,7 +18,9 @@ export class MapaMurales implements OnDestroy {
 
   constructor() {
     afterNextRender(async () => {
-      const maplibre: MapLibre = await import('maplibre-gl');
+      // maplibre-gl es UMD: según el bundler, la API llega en el módulo o en .default.
+      const mod = await import('maplibre-gl');
+      const maplibre = ((mod as unknown as { default?: MapLibre }).default ?? mod) as MapLibre;
       const obras = this.obras().filter((o) => o.ubicacion?.punto);
       this.mapa = new maplibre.Map({
         container: this.contenedor().nativeElement,
