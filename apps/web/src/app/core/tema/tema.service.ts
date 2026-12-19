@@ -1,0 +1,37 @@
+import { DOCUMENT, Injectable, inject } from '@angular/core';
+import { Meta } from '@angular/platform-browser';
+import type { Artista, PresetTema } from '@animura/shared';
+
+/** Color de la barra del navegador por preset (igual a --bg en styles/tema.css). */
+const FONDO: Record<PresetTema, string> = {
+  noche: '#17110f',
+  barda: '#f5f1e8',
+  cempasuchil: '#fff1de',
+  maguey: '#13302d',
+};
+
+/**
+ * Aplica el tema del artista (preset + acento) en <html>, para que el fondo,
+ * el overscroll y la barra del navegador también lo tomen. Usa DOCUMENT de
+ * Angular, así que funciona igual en el prerender que en el navegador.
+ * Sin artista (mapa general), queda el tema por defecto: claro u oscuro según el celular.
+ */
+@Injectable({ providedIn: 'root' })
+export class TemaService {
+  private readonly doc = inject(DOCUMENT);
+  private readonly meta = inject(Meta);
+
+  aplicar(artista: Pick<Artista, 'tema'> | null | undefined): void {
+    const html = this.doc.documentElement;
+    const tema = artista?.tema;
+    if (tema) {
+      html.setAttribute('data-tema', tema.preset);
+      html.style.setProperty('--acento', tema.acento);
+      this.meta.updateTag({ name: 'theme-color', content: FONDO[tema.preset] });
+    } else {
+      html.removeAttribute('data-tema');
+      html.style.removeProperty('--acento');
+      this.meta.updateTag({ name: 'theme-color', content: FONDO.barda });
+    }
+  }
+}

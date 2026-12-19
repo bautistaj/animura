@@ -406,7 +406,7 @@ export interface ObrasRepository {
 - [x] Router de Traefik para `Host(animura.bautistaj.dev)`.
 - [ ] Registro DNS de `animura.bautistaj.dev` apuntando al VPS.
 - [ ] Secrets de GitHub para el deploy (`VPS_HOST`, `VPS_USER`, `VPS_SSH_KEY`, `VPS_PATH`).
-- [ ] Diseño visual del portafolio a partir del lienzo y del portafolio v2 (hoy es una base funcional).
+- [x] Diseño visual del portafolio a partir del lienzo y del portafolio v2.
 - [x] Redirección 301 de `bautistaj.dev/ar/:slug/` a la ruta nueva.
 - [x] GitHub Actions: instalar, build, tests y deploy por SSH.
 - [x] `generate-qr-plate.mjs` apuntando a `/m/:slug`.

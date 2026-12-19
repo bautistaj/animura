@@ -1,0 +1,61 @@
+/* /m/:slug — ficha de la obra. Estructura del lienzo (artboard 02): se entra por el QR, en el celular. */
+
+.f-foto { position: relative; margin: 0; background: var(--superficie); }
+.f-foto__abrir { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+.f-foto img { width: 100%; height: clamp(340px, 58dvh, 680px); object-fit: cover; }
+.f-flotante {
+  position: absolute; top: max(14px, env(safe-area-inset-top, 0px)); width: 48px; height: 48px; border-radius: 50%;
+  display: grid; place-items: center; text-decoration: none; cursor: pointer;
+  background: var(--bg); color: var(--texto); border: 2px solid var(--borde);
+}
+.f-flotante--izq { left: 14px; }
+.f-flotante--der { right: 14px; }
+.f-aviso {
+  position: absolute; top: 80px; right: 14px; padding: 8px 12px; border-radius: 999px;
+  background: var(--banda); color: var(--sobre-banda); font-size: 0.85rem; font-weight: 600;
+}
+@media (min-width: 760px) {
+  .f-foto { width: min(1180px, 100% - 40px); margin: 20px auto 0; border-radius: var(--radio); overflow: hidden; }
+}
+
+.f-cuerpo { width: min(760px, 100% - 40px); margin: 0 auto; padding: 24px 0 64px; display: flex; flex-direction: column; gap: 26px; }
+.f-titulo { display: flex; flex-direction: column; gap: 8px; }
+.f-titulo .kicker { letter-spacing: 0.12em; line-height: 1.4; }
+.f-titulo h1 { font-size: clamp(2.8rem, 10vw, 4.6rem); margin: 0; }
+.f-autores { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 6px; }
+.f-autor { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font-weight: 600; }
+.f-autor img, .f-autor__inicial {
+  width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex-shrink: 0;
+  border: 2px solid var(--borde); background: var(--banda); color: var(--sobre-banda);
+  display: grid; place-items: center; font-family: var(--fuente-display); font-size: 1rem;
+}
+a.f-autor span:last-child { text-decoration: underline; text-decoration-color: var(--acento); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.f-anio { color: var(--texto-suave); }
+
+.f-acciones { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.f-acciones .btn { padding-inline: 14px; }
+
+.f-bloque { display: flex; flex-direction: column; gap: 12px; }
+.f-bloque h2 { font-size: clamp(1.8rem, 5vw, 2.3rem); margin: 0; }
+.f-bloque p { margin: 0; }
+.f-cita { margin: 0; padding: 4px 0 4px 18px; border-left: 4px solid var(--acento); font-size: 1.2rem; font-weight: 600; line-height: 1.4; }
+.f-historia { font-size: 1.06rem; }
+.f-datos { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin: 4px 0 0; font-size: 0.95rem; }
+.f-datos dt { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.78rem; font-weight: 700; padding-top: 3px; color: var(--texto-suave); }
+.f-datos dd { margin: 0; }
+
+.f-fotos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.f-fotos button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; border-radius: var(--radio-chico); }
+.f-fotos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radio-chico); }
+.f-fotos span { display: block; margin-top: 6px; font-size: 0.85rem; color: var(--texto-suave); }
+@media (max-width: 420px) { .f-fotos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.f-encargo { background: var(--banda); color: var(--sobre-banda); border-radius: var(--radio); padding: 26px 22px; display: flex; flex-direction: column; gap: 12px; }
+.f-encargo h2 { font-size: clamp(1.8rem, 5vw, 2.3rem); margin: 0; }
+.f-encargo p { margin: 0 0 6px; color: var(--sobre-banda-suave); }
+.f-encargo .btn { align-self: flex-start; }
+
+.f-mas { align-self: center; font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; text-underline-offset: 4px; text-decoration-color: var(--acento); text-decoration-thickness: 2px; }
+.f-pie { text-align: center; padding: 0 20px 40px; font-size: 0.85rem; color: var(--texto-suave); }
+.f-pie a { font-weight: 600; }
+.f-mas--izq { align-self: flex-start; }
