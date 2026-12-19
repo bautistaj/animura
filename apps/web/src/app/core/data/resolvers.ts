@@ -29,7 +29,8 @@ export const mapaResolver: ResolveFn<DatosMapa | RedirectCommand> = async (route
   const artista = handle ? await repo.artista(handle) : null;
   if (handle && !artista?.tienePortafolio) return noEncontrado();
   return {
-    obras: await repo.listar({ soloConUbicacion: true, artista: handle ?? undefined }),
+    // Todos los murales van en la lista; el mapa solo pone pin a los que tienen ubicación pública.
+    obras: await repo.listar({ tipo: 'mural', artista: handle ?? undefined }),
     artistas: await repo.artistas(),
     artista,
   };
