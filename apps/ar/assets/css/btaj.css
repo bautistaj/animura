@@ -123,6 +123,7 @@ body {
   transition: transform .08s steps(1, end), box-shadow .08s steps(1, end);
 }
 .btn:active { opacity: .75; }
+.btn:disabled { opacity: .45; cursor: progress; }
 
 .btn-primary {
   background: var(--cream);
