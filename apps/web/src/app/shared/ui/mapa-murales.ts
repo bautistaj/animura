@@ -5,24 +5,34 @@ type MapLibre = typeof import('maplibre-gl');
 type Mapa = import('maplibre-gl').Map;
 type Marcador = import('maplibre-gl').Marker;
 
+export interface MarcaPin {
+  color: string;
+  inicial: string;
+  artista: string;
+}
+
 /**
  * Mapa de murales con MapLibre + OpenStreetMap.
  * Solo se crea en el navegador (afterNextRender): en el prerender queda la lista de la página.
- * Cada pin es un <button> con el color del autor principal; tocarlo emite `seleccion`.
+ * Cada pin es un <button> con el color y la inicial del autor principal; tocarlo emite `seleccion`.
  */
 @Component({
   selector: 'app-mapa-murales',
-  host: { style: 'display: block; height: 100%' },
-  template: `<div #contenedor class="mapa" role="region" aria-label="Mapa de murales"></div>`,
+  host: { style: 'display: block; position: relative; height: 100%' },
+  template: `
+    <div #contenedor class="mapa" role="region" aria-label="Mapa de murales"></div>
+    @if (!cargado()) { <p class="mapa__cargando" role="status">Cargando mapa…</p> }
+  `,
 })
 export class MapaMurales implements OnDestroy {
   readonly obras = input.required<Obra[]>();
-  /** slug → color del pin */
-  readonly colores = input<Record<string, string>>({});
+  /** slug → distintivo del pin: color, inicial y nombre del artista */
+  readonly marcas = input<Record<string, MarcaPin>>({});
   readonly seleccionada = input<string | null>(null);
   readonly seleccion = output<string>();
 
   private readonly contenedor = viewChild.required<ElementRef<HTMLDivElement>>('contenedor');
+  protected readonly cargado = signal(false);
   private readonly listo = signal<{ lib: MapLibre; mapa: Mapa } | null>(null);
   private marcadores = new Map<string, { marcador: Marcador; pin: HTMLButtonElement }>();
   private mapa?: Mapa;
@@ -56,6 +66,7 @@ export class MapaMurales implements OnDestroy {
         new lib.GeolocateControl({ positionOptions: { enableHighAccuracy: true }, fitBoundsOptions: { maxZoom: 13 } }),
         'top-right',
       );
+      this.mapa.once('load', () => this.cargado.set(true));
       this.listo.set({ lib, mapa: this.mapa });
     });
 
@@ -63,29 +74,55 @@ export class MapaMurales implements OnDestroy {
     effect(() => {
       const ctx = this.listo();
       const obras = this.obras().filter((o) => o.ubicacion?.punto && o.ubicacion.publica);
-      const colores = this.colores();
+      const marcas = this.marcas();
       if (!ctx) return;
       for (const { marcador } of this.marcadores.values()) marcador.remove();
       this.marcadores.clear();
 
       const limites = new ctx.lib.LngLatBounds();
+      // Murales en la misma barda o lugar (mismo punto): se abren en abanico unos píxeles
+      // para que ningún pin tape a otro, sin mover sus coordenadas reales.
+      const porPunto = new Map<string, string[]>();
+      for (const o of obras) {
+        const clave = o.ubicacion!.punto!.coordinates.join(',');
+        porPunto.set(clave, [...(porPunto.get(clave) ?? []), o.slug]);
+      }
       for (const obra of obras) {
         const coords = obra.ubicacion!.punto!.coordinates;
         limites.extend(coords);
         const pin = document.createElement('button');
         pin.type = 'button';
         pin.className = 'mapa__pin';
-        pin.setAttribute('aria-label', `${obra.titulo}, ${obra.ubicacion!.municipio}`);
+        const marca = marcas[obra.slug];
+        const de = marca ? `, de ${marca.artista}` : '';
+        pin.setAttribute('aria-label', `${obra.titulo}${de}, ${obra.ubicacion!.municipio}`);
         pin.setAttribute('aria-pressed', 'false');
-        if (colores[obra.slug]) pin.style.setProperty('--pin', colores[obra.slug]);
+        // MapLibre pone su propio transform en el botón: la gota rotada va en un hijo.
+        const forma = document.createElement('span');
+        forma.className = 'mapa__pin-forma';
+        forma.setAttribute('aria-hidden', 'true');
+        if (marca) {
+          pin.style.setProperty('--pin', marca.color);
+          const letra = document.createElement('span');
+          letra.className = 'mapa__pin-letra';
+          letra.textContent = marca.inicial;
+          forma.append(letra);
+        }
+        pin.append(forma);
         pin.addEventListener('click', (e) => {
           e.stopPropagation();
           this.seleccion.emit(obra.slug);
         });
-        const marcador = new ctx.lib.Marker({ element: pin, anchor: 'bottom' }).setLngLat(coords).addTo(ctx.mapa);
+        const vecinos = porPunto.get(coords.join(','))!;
+        const desfase: [number, number] = [(vecinos.indexOf(obra.slug) - (vecinos.length - 1) / 2) * 34, 0];
+        const marcador = new ctx.lib.Marker({ element: pin, anchor: 'bottom', offset: desfase }).setLngLat(coords).addTo(ctx.mapa);
         this.marcadores.set(obra.slug, { marcador, pin });
       }
-      if (obras.length > 1) ctx.mapa.fitBounds(limites, { padding: { top: 150, bottom: 50, left: 50, right: 50 }, maxZoom: 14 });
+      // Márgenes: el pin mide ~48px hacia arriba de su punta; en el celular la cabeza flota sobre el mapa
+      // y los controles ocupan la derecha.
+      const celular = matchMedia('(max-width: 899px)').matches;
+      const margen = { top: (celular ? 140 : 0) + 70, bottom: 30, left: 40, right: 70 };
+      if (obras.length > 1) ctx.mapa.fitBounds(limites, { padding: margen, maxZoom: 14 });
       else if (obras.length === 1) ctx.mapa.jumpTo({ center: obras[0].ubicacion!.punto!.coordinates, zoom: 15 });
     });
 
