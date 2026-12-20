@@ -330,12 +330,12 @@
         }
       ],
       "ubicacion": {
-        "punto": null,
-        "lugar": "Apan",
+        "punto": { "type": "Point", "coordinates": [-98.45081, 19.70294] },
+        "lugar": "Panteón Municipal",
         "municipio": "Apan",
         "estado": "Hidalgo",
         "publica": true,
-        "porConfirmar": true
+        "direccion": "Reforma Sur 2, Centro"
       },
       "media": [
         {
