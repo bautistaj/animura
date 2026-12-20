@@ -20,7 +20,7 @@ describe('JsonObrasRepository', () => {
   it('el mapa solo recibe obras públicas con coordenadas', async () => {
     const enMapa = await repo.listar({ soloConUbicacion: true });
     expect(enMapa.every((o) => o.ubicacion?.publica && o.ubicacion.punto)).toBe(true);
-    expect(enMapa.map((o) => o.slug)).not.toContain('el-viento-dulce-de-apan');
+    expect(enMapa.map((o) => o.slug)).not.toContain('fresero'); // ilustración, sin ubicación
   });
 
   it('las coordenadas van como [lng, lat]', async () => {

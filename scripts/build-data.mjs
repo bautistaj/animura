@@ -38,6 +38,7 @@ for (const a of artistas) {
   if (HANDLES_RESERVADOS.includes(a.handle)) errores.push(`Artista "${a.handle}": handle reservado.`);
   if (handles.has(a.handle)) errores.push(`Artista "${a.handle}": handle duplicado.`);
   handles.add(a.handle);
+  if (a.whatsapp && !/^\d{10,15}$/.test(a.whatsapp)) errores.push(`Artista "${a.handle}": whatsapp debe ser solo dígitos con lada (ej. 5217711234567).`);
   if (a.fotoId && !existsSync(join(root, 'data/media-src', `${a.fotoId}.jpg`))) {
     errores.push(`Artista "${a.handle}": no existe data/media-src/${a.fotoId}.jpg`);
   }
@@ -105,6 +106,7 @@ const artworks = obras
     return {
       slug: o.slug,
       title: o.titulo,
+      artist: autor.nombre,
       year: o.anio ?? null,
       description: o.descripcion,
       story: o.historia,

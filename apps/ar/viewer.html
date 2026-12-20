@@ -7,7 +7,7 @@
   <title>Animura</title>
   <link rel="manifest" href="/assets/brand/manifest.json">
   <!-- OG tags se setean dinámicamente en JS -->
-  <link rel="stylesheet" href="/assets/css/btaj.css">
+  <link rel="stylesheet" href="/assets/css/btaj.css?v=6">
 
   <!-- A-Frame y MindAR — servidos localmente, versiones fijas -->
   <script src="/assets/lib/aframe.min.js"></script>
@@ -21,7 +21,7 @@
   <!-- ── SPLASH ──────────────────────────────────────────── -->
   <div id="screen-splash" class="screen" role="main">
     <div class="splash-topbar">
-      <p class="subtitle">Animura <span style="opacity:.45;font-size:.8em">by BTAJ</span></p>
+      <p class="subtitle">Animura <span id="splash-artist" style="opacity:.45;font-size:.8em"></span></p>
       <button id="btn-lang" class="btn-lang" aria-label="Cambiar idioma">EN</button>
     </div>
 
@@ -29,11 +29,11 @@
       <svg width="80" height="80" viewBox="0 0 80 80">
         <rect width="80" height="80" fill="#3A2925"/>
         <text x="40" y="52" text-anchor="middle" fill="#F5F1E8"
-              font-family="Arial Black,sans-serif" font-size="28" font-weight="900">BT</text>
+              font-family="Arial Black,sans-serif" font-size="28" font-weight="900" id="splash-initials"></text>
       </svg>
     </div>
 
-    <h1 id="splash-title">—</h1>
+    <h1 id="splash-title" aria-busy="true">Cargando…</h1>
     <p class="year" id="splash-year"></p>
     <span class="category-tag" id="splash-category" style="display:none"></span>
     <p id="splash-desc" style="font-size:.82rem;opacity:.6;max-width:280px;line-height:1.5;margin-bottom:20px"></p>
@@ -44,8 +44,8 @@
         Apunta al mural
       </p>
       <div style="position:relative;display:inline-block">
-        <img id="splash-poster" src="" alt="Imagen del mural a escanear"
-          style="width:120px;height:120px;object-fit:cover;border:3px solid var(--cream);display:block;">
+        <img id="splash-poster" alt="Imagen del mural a escanear"
+          style="visibility:hidden;background:rgba(245,241,232,.08);width:120px;height:120px;object-fit:cover;border:3px solid var(--cream);display:block;">
         <span style="position:absolute;top:-4px;left:-4px;width:14px;height:14px;
                      border-top:3px solid var(--accent);border-left:3px solid var(--accent)"></span>
         <span style="position:absolute;top:-4px;right:-4px;width:14px;height:14px;
@@ -57,7 +57,7 @@
       </div>
     </div>
 
-    <button class="btn btn-primary btn-full" id="btn-start" aria-label="Iniciar experiencia AR">
+    <button class="btn btn-primary btn-full" id="btn-start" aria-label="Iniciar experiencia AR" disabled>
       Iniciar experiencia
     </button>
     <p class="privacy-note" id="privacy-note">
@@ -157,7 +157,7 @@
     import { ARController, checkSupport } from '/assets/js/ar-controller.js?v=5';
     import { track } from '/assets/js/analytics.js?v=5';
     import { captureAR } from '/assets/js/photo-capture.js?v=5';
-    import { t, getLang, toggleLang } from '/assets/js/i18n.js?v=5';
+    import { t, getLang, toggleLang } from '/assets/js/i18n.js?v=6';
 
     /* ── Helpers ───────────────────────────────────────── */
     const $ = id => document.getElementById(id);
@@ -230,9 +230,17 @@
 
     /* ── Poblar splash ────────────────────────────────── */
     $('splash-title').textContent = artwork.title;
+    $('splash-title').removeAttribute('aria-busy');
     $('splash-year').textContent  = artwork.year;
     $('splash-desc').textContent  = artwork.description;
-    $('splash-poster').src        = artwork.poster;
+    if (artwork.artist) {
+      $('splash-artist').textContent = `· ${artwork.artist}`;
+      $('splash-initials').textContent = artwork.artist.trim().charAt(0).toUpperCase(); // igual que el pin del mapa
+    }
+    const poster = $('splash-poster');
+    poster.addEventListener('load', () => { poster.style.visibility = 'visible'; }, { once: true });
+    poster.src = artwork.poster;
+    $('btn-start').disabled = false;
     const catEl = $('splash-category');
     catEl.textContent       = artwork.category;
     catEl.style.display     = 'inline-block';

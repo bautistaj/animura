@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, input, signal, viewChild } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Location } from '@angular/common';
+import { Router, RouterLink } from '@angular/router';
 import { imageUrl, type EtapaMedia, type Media } from '@animura/shared';
 import { SeoService, absoluta } from '../../core/seo/seo.service';
 import { TemaService } from '../../core/tema/tema.service';
@@ -21,7 +22,7 @@ const ORDEN_ETAPAS: EtapaMedia[] = ['boceto', 'trazo', 'proceso', 'artista', 'te
       <button type="button" class="f-foto__abrir" (click)="ver(p)">
         <img [src]="img(p.id, 960)" [srcset]="srcset(p.id)" sizes="(min-width: 760px) 1180px, 100vw" [alt]="p.alt" fetchpriority="high" />
       </button>
-      <a class="f-flotante f-flotante--izq" routerLink="/" aria-label="Ver el mapa de murales"><app-icono nombre="volver" /></a>
+      <a class="f-flotante f-flotante--izq" [routerLink]="volverA().ruta" [attr.aria-label]="volverA().etiqueta" (click)="volver($event)"><app-icono nombre="volver" /></a>
       <button type="button" class="f-flotante f-flotante--der" aria-label="Compartir" (click)="compartir()"><app-icono nombre="compartir" /></button>
       @if (aviso()) { <span class="f-aviso" role="status">{{ aviso() }}</span> }
     </figure>
@@ -103,7 +104,7 @@ const ORDEN_ETAPAS: EtapaMedia[] = ['boceto', 'trazo', 'proceso', 'artista', 'te
       }
 
       @if (o.ubicacion?.punto) {
-        <a class="f-mas" routerLink="/">Ver más murales en el mapa</a>
+        <a class="f-mas" routerLink="/">Ver más murales en el mapa de la comunidad</a>
       }
     </main>
     <footer class="f-pie">
@@ -117,6 +118,24 @@ export class ObraPage {
   private readonly seo = inject(SeoService);
   private readonly tema = inject(TemaService);
   private readonly lightbox = viewChild.required(Lightbox);
+  private readonly router = inject(Router);
+  private readonly location = inject(Location);
+
+  /** Sin historial dentro del sitio (se entró por el QR o un enlace), volver lleva al portafolio del artista. */
+  protected readonly volverA = computed(() => {
+    const a = this.principal();
+    return a?.tienePortafolio
+      ? { ruta: ['/', a.handle], etiqueta: `Ir al portafolio de ${a.nombre}` }
+      : { ruta: ['/'], etiqueta: 'Ir al mapa de murales' };
+  });
+
+  /** Si se llegó navegando dentro de Animura, regresa a esa página (perfil, mapa del artista…). */
+  protected volver(e: MouseEvent): void {
+    if (this.router.lastSuccessfulNavigation()?.previousNavigation) {
+      e.preventDefault();
+      this.location.back();
+    }
+  }
 
   protected readonly etiqueta = ETIQUETA_ETAPA;
   protected readonly ig_ = instagramUrl;

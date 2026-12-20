@@ -5,7 +5,7 @@ import { SeoService } from '../../core/seo/seo.service';
 import { TemaService } from '../../core/tema/tema.service';
 import type { DatosMapa } from '../../core/data/resolvers';
 import { Icono } from '../../shared/ui/icono';
-import { MapaMurales } from '../../shared/ui/mapa-murales';
+import { MapaMurales, type MarcaPin } from '../../shared/ui/mapa-murales';
 import { normalizar, portadaDe, unirNombres } from '../../shared/texto';
 
 /** Rutas / y /:artista/mapa — mapa a pantalla completa con hoja inferior (lienzo, artboard 01). */
@@ -16,7 +16,7 @@ import { normalizar, portadaDe, unirNombres } from '../../shared/texto';
     @let a = datos().artista;
     <div class="m-pantalla">
       <div class="m-mapa">
-        <app-mapa-murales [obras]="visibles()" [colores]="colores()" [seleccionada]="seleccionada()" (seleccion)="elegir($event)" />
+        <app-mapa-murales [obras]="visibles()" [marcas]="marcas()" [seleccionada]="seleccionada()" (seleccion)="elegir($event)" />
       </div>
 
       <header class="m-cabeza">
@@ -26,14 +26,17 @@ import { normalizar, portadaDe, unirNombres } from '../../shared/texto';
           }
           <a class="marca" routerLink="/">Ani<em>mura</em></a>
           <label for="buscar" class="solo-lector">Buscar mural, artista o municipio</label>
-          <input id="buscar" type="search" placeholder="Busca mural, artista o municipio" autocomplete="off"
+          <input id="buscar" type="search" placeholder="Buscar murales" autocomplete="off"
             [value]="busqueda()" (input)="busqueda.set($any($event.target).value)" />
         </div>
         @if (conPortafolio().length > 1) {
           <nav class="m-filtros" aria-label="Filtrar por artista">
             <a routerLink="/" [attr.aria-current]="a ? null : 'page'">Todos</a>
             @for (x of conPortafolio(); track x.handle) {
-              <a [routerLink]="['/', x.handle, 'mapa']" [attr.aria-current]="a?.handle === x.handle ? 'page' : null">{{ x.nombre }}</a>
+              <a [routerLink]="['/', x.handle, 'mapa']" [attr.aria-current]="a?.handle === x.handle ? 'page' : null">
+                @if (x.tema) { <span class="m-filtros__punto" aria-hidden="true" [style.background]="x.tema.acento">{{ inicial(x.nombre) }}</span> }
+                {{ x.nombre }}
+              </a>
             }
           </nav>
         }
@@ -107,16 +110,20 @@ export class MapaPage {
     return `${n} ${n === 1 ? 'mural' : 'murales'} en ${unirNombres(municipios)}.${pendientes}${pista}`;
   });
 
-  /** Cada pin con el acento de su autor principal. */
-  protected readonly colores = computed(() => {
+  /** Cada pin con el acento y la inicial de su autor principal (el primero con portafolio). */
+  protected readonly marcas = computed(() => {
     const { obras, artistas } = this.datos();
-    return Object.fromEntries(
-      obras.map((o) => {
-        const autor = o.autores.map((au) => artistas.find((a) => a.handle === au.handle)).find((a) => a?.tema);
-        return [o.slug, autor?.tema?.acento ?? ''];
-      }),
-    );
+    const marcas: Record<string, MarcaPin> = {};
+    for (const o of obras) {
+      const autor = o.autores.map((au) => artistas.find((a) => a.handle === au.handle)).find((a) => a?.tienePortafolio && a.tema);
+      if (autor?.tema) marcas[o.slug] = { color: autor.tema.acento, inicial: this.inicial(autor.nombre), artista: autor.nombre };
+    }
+    return marcas;
   });
+
+  protected inicial(nombre: string): string {
+    return nombre.trim().charAt(0).toUpperCase();
+  }
 
   /** Igual que el filtro de pines de MapaMurales. */
   protected enMapa(o: Obra): boolean {

@@ -49,7 +49,8 @@ const strings = {
   }
 };
 
-let lang = navigator.language?.startsWith('en') ? 'en' : 'es';
+// Español por defecto (el sitio es en español); ?lang=en abre en inglés. El botón EN/ES sigue disponible.
+let lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'es';
 
 export const t       = key => strings[lang]?.[key] ?? strings.es[key] ?? key;
 export const getLang = () => lang;

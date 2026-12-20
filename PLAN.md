@@ -492,7 +492,7 @@ Una funcionalidad se considera **terminada** cuando:
 
 ## 10. Decisiones abiertas
 
-- [ ] Coordenadas de El Viento Dulce de Apan.
+- [x] Coordenadas de El Viento Dulce de Apan: Panteón Municipal de Apan, mismo punto que La Ofrenda que Regresa (el mapa abre en abanico los pines que comparten punto).
 - [ ] Ajustar los pines a la barda exacta (las coordenadas actuales son del lugar).
 - [ ] Datos del perfil de La Calle del Café: nombre a mostrar, ciudad, bio, foto y sus obras además de El Viento Dulce de Apan.
 - [ ] Handle y nombre a mostrar de Laura Campos en Duplas.
