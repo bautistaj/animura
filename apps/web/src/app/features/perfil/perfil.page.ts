@@ -52,9 +52,25 @@ import {
                 @if (l[1]) { <p class="p-portada__sub">{{ l[1] }}</p> }
               }
               <div class="fila-botones">
-                @if (ig) { <a class="btn btn--acento" [href]="ig" target="_blank" rel="noopener">Encargar un mural</a> }
+                @if (a.pasosEncargo?.length) {
+                  <a class="btn btn--acento" href="#contacto">Encargar un mural</a>
+                } @else if (contacto(); as c) {
+                  <a class="btn btn--acento" [href]="c.url" target="_blank" rel="noopener">Encargar un mural</a>
+                }
                 @if (datos().murales.length) { <a class="btn btn--fantasma" href="#murales">Ver los murales</a> }
               </div>
+              @if (obraAR(); as ar) {
+                <a class="p-portada__vivo" [href]="'/m/' + ar.slug + '/vivo'">
+                  <app-icono nombre="vivo" [tamano]="22" />
+                  <span><b>{{ ar.titulo }} cobra vida.</b> Apunta tu celular al mural y mira la animación.</span>
+                </a>
+              }
+              @if (eventos().length || municipios().length) {
+                <ul class="p-portada__confianza" aria-label="Trayectoria">
+                  @for (e of eventos(); track e) { <li>{{ e }}</li> }
+                  @if (municipios().length) { <li>Murales en {{ unir(municipios()) }}</li> }
+                </ul>
+              }
             </div>
             @if (destacada(); as d) {
               <figure class="p-portada__foto">
@@ -113,13 +129,13 @@ import {
                     <ul class="p-meta">
                       @if (o.tema) { <li><b>Tema</b><span>{{ o.tema }}</span></li> }
                       @if (o.evento) { <li><b>Evento</b><span>{{ o.evento }}</span></li> }
-                      @if (conQuien(o); as c) { <li><b>Pintado con</b><span>{{ c }}</span></li> }
-                      @if (o.ar) { <li><b>Animura</b><span>Cobra vida con el celular frente a la barda</span></li> }
+                      <li><b>Autores</b><span>{{ creditos(o) }}</span></li>
                     </ul>
+                    @if (o.ar) {
+                      <a class="btn-vivo p-mural__vivo" [href]="'/m/' + o.slug + '/vivo'"><app-icono nombre="vivo" [tamano]="24" /> Verlo cobrar vida</a>
+                    }
                     <div class="fila-botones">
-                      <a class="btn btn--contorno btn--chico" [routerLink]="['/m', o.slug]">
-                        @if (o.ar) { <app-icono nombre="vivo" /> } Ver la ficha
-                      </a>
+                      <a class="btn btn--contorno btn--chico" [routerLink]="['/m', o.slug]">Ver la ficha</a>
                       @if (o.enlaceProceso) {
                         <a class="btn btn--contorno btn--chico" [href]="o.enlaceProceso" target="_blank" rel="noopener">Ver el proceso <app-icono nombre="externo" [tamano]="16" /></a>
                       } @else if (o.instagramUrl) {
@@ -178,7 +194,7 @@ import {
                       <div>
                         @if (o.esFotomontaje) { <span class="chip chip--banda">Fotomontaje</span> }
                         <h3>{{ o.titulo }}</h3>
-                        <p>{{ o.descripcion }}@if (conQuien(o); as c) { Con {{ c }}. }</p>
+                        <p>{{ o.descripcion }}@if (o.autores.length > 1) { Con {{ creditos(o, false) }}. }</p>
                       </div>
                     </a>
                   </li>
@@ -198,7 +214,7 @@ import {
                 @for (parrafo of bio(); track $index) { <p>{{ parrafo }}</p> }
                 @if (ig) {
                   <div class="fila-botones">
-                    <a class="btn btn--oscuro" [href]="ig" target="_blank" rel="noopener"><app-icono nombre="instagram" /> &#64;{{ a.instagram }}</a>
+                    <a class="btn btn--oscuro" [href]="ig" target="_blank" rel="noopener"><app-icono nombre="instagram" /> Seguir a &#64;{{ a.instagram }}</a>
                   </div>
                 }
               </div>
@@ -212,7 +228,12 @@ import {
               <div>
                 <h2 id="t-encargo">¿Tienes una barda? La pintamos.</h2>
                 <p>Para negocios, escuelas, festivales y eventos. El boceto va primero en digital, sin compromiso de pintar hasta que te guste.</p>
-                @if (ig) { <a class="btn btn--oscuro" [href]="ig" target="_blank" rel="noopener">Escríbeme por DM</a> }
+                @if (contacto(); as c) {
+                  <div class="fila-botones">
+                    <a class="btn btn--oscuro" [href]="c.url" target="_blank" rel="noopener">{{ c.etiqueta }}</a>
+                    @if (c.alterno; as alt) { <a class="btn btn--fantasma" [href]="alt.url" target="_blank" rel="noopener">{{ alt.etiqueta }}</a> }
+                  </div>
+                }
               </div>
               <ol class="p-como">
                 @for (paso of a.pasosEncargo; track paso; let i = $index) {
@@ -233,14 +254,14 @@ import {
           <nav aria-label="Enlaces">
             @if (ig) { <a [href]="ig" target="_blank" rel="noopener">Instagram &#64;{{ a.instagram }}</a> }
             @for (e of a.enlaces ?? []; track e.url) { <a [href]="e.url" target="_blank" rel="noopener">{{ e.etiqueta }}</a> }
-            <a routerLink="/">Mapa de murales · Animura</a>
+            <a routerLink="/">Mapa de la comunidad · Animura</a>
           </nav>
         </div>
       </footer>
 
-      @if (ig && a.pasosEncargo?.length) {
+      @if (contacto(); as c) {
         <div class="p-cta-fijo">
-          <a class="btn btn--acento" [href]="ig" target="_blank" rel="noopener">Encargar un mural por DM</a>
+          <a class="btn btn--acento" [href]="c.url" target="_blank" rel="noopener">Encargar un mural · {{ c.canal }}</a>
         </div>
       }
     </div>
@@ -308,16 +329,45 @@ export class PerfilPage {
     return null;
   });
 
-  protected detalles(o: Obra): Media[] {
-    return o.media.filter((m) => m.etapa === 'detalle').slice(0, 3);
-  }
+  /**
+   * Cómo pedir un mural: WhatsApp con mensaje listo si el artista tiene número;
+   * si no, el DM de Instagram directo (ig.me/m), no el perfil.
+   */
+  protected readonly contacto = computed(() => {
+    const a = this.datos().artista;
+    const dm = a.instagram ? { url: `https://ig.me/m/${a.instagram}`, etiqueta: 'Escríbeme por DM', canal: 'DM' } : null;
+    if (a.whatsapp) {
+      const texto = encodeURIComponent(`Hola ${a.nombre}, vi tu portafolio en Animura y me interesa un mural.`);
+      const wa = { url: `https://wa.me/${a.whatsapp}?text=${texto}`, etiqueta: 'Escríbeme por WhatsApp', canal: 'WhatsApp' };
+      return { ...wa, alterno: dm };
+    }
+    return dm ? { ...dm, alterno: null } : null;
+  });
 
-  protected conQuien(o: Obra): string {
+  /** La primera obra con AR: se anuncia en la portada (es lo que distingue a Animura). */
+  protected readonly obraAR = computed(() => [...this.datos().murales, ...this.datos().ilustraciones].find((o) => o.ar));
+
+  /** Prueba social: eventos y municipios donde ha pintado, sacados de las fichas. */
+  protected readonly eventos = computed(() => [
+    ...new Set([...this.datos().murales, ...this.datos().ilustraciones].map((o) => o.evento).filter((e): e is string => !!e)),
+  ]);
+  protected readonly municipios = computed(() => [
+    ...new Set(this.datos().murales.map((o) => o.ubicacion?.municipio).filter((m): m is string => !!m)),
+  ]);
+  protected readonly unir = unirNombres;
+
+  /** Créditos iguales en todo el sitio: 'BTAJ MX y Eva (@bta.eva)'. Sin el dueño si `conDuenio` es false. */
+  protected creditos(o: Obra, conDuenio = true): string {
+    const duenio = conDuenio ? undefined : this.datos().artista.handle;
     return unirNombres(
-      coautores(o, this.datos().artistas, this.datos().artista.handle).map((c) =>
-        c.instagram ? `${c.nombre} · @${c.instagram}` : c.nombre,
+      coautores(o, this.datos().artistas, duenio).map((c) =>
+        c.instagram && c.handle !== this.datos().artista.handle ? `${c.nombre} (@${c.instagram})` : c.nombre,
       ),
     );
+  }
+
+  protected detalles(o: Obra): Media[] {
+    return o.media.filter((m) => m.etapa === 'detalle').slice(0, 3);
   }
 
   protected num(i: number): string {

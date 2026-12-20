@@ -14,6 +14,8 @@ export interface Artista {
   nombre: string; // 'BTAJ MX'
   ciudad?: string; // 'Pachuca, Hidalgo'
   instagram?: string; // 'btaj_mx' (sin @)
+  /** WhatsApp para encargos, con lada y sin signos: '5217711234567' */
+  whatsapp?: string;
   bioCorta?: string;
   bioLarga?: string; // sección "Detrás de la firma"
   fotoId?: string; // id de Media, ej. 'artistas/btaj'
