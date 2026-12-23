@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Despliega Animura en el VPS: git pull + docker compose up --build.
+#
+# Se instala como /usr/local/bin/animura-deploy (root:root 755) y lo invoca GitHub Actions
+# por SSH con el usuario "deploy" (mismo esquema que thot-deploy-service):
+#   authorized_keys: command="/usr/local/bin/animura-deploy",restrict ssh-ed25519 … github-actions-animura
+#   sudoers:         deploy ALL=(root) NOPASSWD: /usr/local/bin/animura-deploy
+# La llave no puede ejecutar nada más; lo que mande el cliente se ignora.
+#
+# Manual o desde root:  sudo animura-deploy
+# Config: /etc/animura-deploy.conf con DEPLOY_DIR=<ruta al repo> y REPO_OWNER=<dueño del clon>
+set -euo pipefail
+
+SELF=/usr/local/bin/animura-deploy
+
+# Fase 1: usuario sin privilegios (vía SSH) → escalar solo este script
+if [[ $EUID -ne 0 ]]; then
+  exec sudo -n "$SELF"
+fi
+
+# Fase 2: root → desplegar
+# shellcheck source=/dev/null
+source /etc/animura-deploy.conf
+: "${DEPLOY_DIR:?Falta DEPLOY_DIR en /etc/animura-deploy.conf}"
+: "${REPO_OWNER:?Falta REPO_OWNER en /etc/animura-deploy.conf}"
+
+# Mismo candado que thot-deploy-service: un deploy a la vez en el VPS
+# (un "image prune" en paralelo puede borrar capas que otro está usando).
+exec 9>/run/lock/thot-deploy.lock
+if ! flock -n 9; then
+  echo "==> Otro deploy en curso; esperando turno (máx 600s)…"
+  flock -w 600 9 || { echo "ERROR: no se obtuvo el turno" >&2; exit 1; }
+fi
+
+cd "$DEPLOY_DIR"
+echo "==> git pull"
+# Como el dueño del clon: así git no se queja de "dubious ownership" ni deja archivos de root
+sudo -u "$REPO_OWNER" git pull --ff-only
+
+echo "==> docker compose up --build"
+docker compose up -d --build
+
+echo "==> limpiar imágenes sin uso"
+docker image prune -f >/dev/null
+
+echo "==> listo: $(sudo -u "$REPO_OWNER" git log -1 --format='%h %s')"
