@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   build:
@@ -24,19 +25,37 @@ jobs:
       - name: Imagen Docker
         run: docker build -t animura:ci .
 
+  # Deploy por SSH al VPS, con la misma convención de nombres que thot-deploy.
+  # Se activa con la variable de repo DEPLOY_ENABLED=true (Settings → Secrets and variables → Actions → Variables);
+  # mientras no exista, el job se salta y main no queda en rojo.
+  # Secrets: DEPLOY_SSH_HOST, DEPLOY_SSH_USER, DEPLOY_SSH_KEY, DEPLOY_SSH_KNOWN_HOSTS, DEPLOY_PATH y,
+  # opcional, DEPLOY_SSH_PORT (22 por defecto).
   deploy:
-    # Requiere los secrets VPS_HOST, VPS_USER, VPS_SSH_KEY y VPS_PATH en GitHub.
     needs: build
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    # Un deploy a la vez; no cancelar uno a medias
+    concurrency:
+      group: deploy-prod
+      cancel-in-progress: false
     steps:
+      - name: Configurar SSH
+        env:
+          SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          # Fija la llave del servidor: si no coincide, ssh se niega a conectar
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
       - name: Deploy en el VPS
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
-          key: ${{ secrets.VPS_SSH_KEY }}
-          script: |
-            cd ${{ secrets.VPS_PATH }}
-            git pull --ff-only
-            sudo docker compose up -d --build
+        env:
+          HOST: ${{ secrets.DEPLOY_SSH_HOST }}
+          USER: ${{ secrets.DEPLOY_SSH_USER }}
+          PORT: ${{ secrets.DEPLOY_SSH_PORT || '22' }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          ssh -p "$PORT" -o BatchMode=yes -o StrictHostKeyChecking=yes "$USER@$HOST" \
+            "set -e; cd '$DEPLOY_PATH'; git pull --ff-only; sudo docker compose up -d --build; sudo docker image prune -f"
