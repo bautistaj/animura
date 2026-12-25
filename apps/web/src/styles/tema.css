@@ -104,3 +104,29 @@
   --sobre-banda-suave: #bfd6d1;
   --acento-texto: var(--acento);
 }
+
+/* Papel: el minimalista del lienzo "Portafolio minimalista". Fondo claro, tinta cálida, un solo acento. */
+[data-tema='papel'] {
+  color-scheme: light;
+  --bg: #f4f0e8;
+  --superficie: #ebe4d8;
+  --tarjeta: #faf7f1;
+  --texto: #1e1714;
+  --texto-suave: #4a3e38;
+  --texto-tenue: #6b5d55;
+  --linea: #d9d0c3;
+  --borde: #1e1714;
+  --banda: #1e1714;
+  --banda-2: #2e2420;
+  --sobre-banda: #f4f0e8;
+  --sobre-banda-suave: #d9d0c3;
+  --acento-texto: color-mix(in oklab, var(--acento) 55%, #000);
+}
+
+/* Tipografía de títulos por artista (artistas.json → tema.tipografia) */
+[data-tipografia='limpia'] {
+  --fuente-display: var(--fuente-texto);
+  --display-peso: 700;
+  --display-mayus: none;
+  --display-espaciado: -0.02em;
+}

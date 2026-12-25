@@ -4,6 +4,7 @@ import type { Artista, PresetTema } from '@animura/shared';
 
 /** Color de la barra del navegador por preset (igual a --bg en styles/tema.css). */
 const FONDO: Record<PresetTema, string> = {
+  papel: '#f4f0e8',
   noche: '#17110f',
   barda: '#f5f1e8',
   cempasuchil: '#fff1de',
@@ -11,7 +12,7 @@ const FONDO: Record<PresetTema, string> = {
 };
 
 /**
- * Aplica el tema del artista (preset + acento) en <html>, para que el fondo,
+ * Aplica el tema del artista (preset + acento + tipografía) en <html>, para que el fondo,
  * el overscroll y la barra del navegador también lo tomen. Usa DOCUMENT de
  * Angular, así que funciona igual en el prerender que en el navegador.
  * Sin artista (mapa general), queda el tema por defecto: claro u oscuro según el celular.
@@ -27,9 +28,11 @@ export class TemaService {
     if (tema) {
       html.setAttribute('data-tema', tema.preset);
       html.style.setProperty('--acento', tema.acento);
+      html.setAttribute('data-tipografia', tema.tipografia ?? 'cartel');
       this.meta.updateTag({ name: 'theme-color', content: FONDO[tema.preset] });
     } else {
       html.removeAttribute('data-tema');
+      html.removeAttribute('data-tipografia');
       html.style.removeProperty('--acento');
       this.meta.updateTag({ name: 'theme-color', content: FONDO.barda });
     }

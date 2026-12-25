@@ -17,10 +17,10 @@ button { font: inherit; color: inherit; }
 
 h1, h2, h3, .display {
   font-family: var(--fuente-display);
-  font-weight: 400;
-  letter-spacing: 0.01em;
+  font-weight: var(--display-peso, 400);
+  letter-spacing: var(--display-espaciado, 0.01em);
   line-height: 0.98;
-  text-transform: uppercase;
+  text-transform: var(--display-mayus, uppercase);
   text-wrap: balance;
 }
 
