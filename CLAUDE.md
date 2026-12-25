@@ -30,6 +30,7 @@ scripts/
 - Imágenes solo con `imageUrl(id, tamaño)` de `@animura/shared`.
 - El dominio sale de `PUBLIC_BASE_URL` (`--define` en el build de Angular); nunca escribirlo en el código.
 - Coordenadas en GeoJSON `[lng, lat]`.
+- Plantilla por artista: la estructura del perfil es igual para todos; colores, acento y tipografía salen de `artistas.json → tema` (`preset`: papel, noche, barda, cempasuchil, maguey; `acento`; `tipografia`: cartel o limpia). En `perfil.css` usar solo variables del tema, nunca colores fijos.
 - Slugs y handles: minúsculas, números y guiones, sin acentos. Handles reservados: `m`, `ar`, `api`, `assets`, `media`, `panel`.
 - Rutas públicas estables (los QR dependen de ellas): `/`, `/:artista`, `/:artista/mapa`, `/m/:slug`, `/m/:slug/vivo`.
 - En Angular, nada de `window`/`document`/`localStorage` fuera de `afterNextRender` o `isPlatformBrowser` (prerender).
