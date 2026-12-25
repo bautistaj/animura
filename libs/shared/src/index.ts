@@ -7,7 +7,20 @@
 export type Handle = string; // 'btaj', 'lacalledelcafe', 'eva'
 export type Slug = string; // estable para siempre, sin acentos: 'ixchel'
 
-export type PresetTema = 'noche' | 'barda' | 'cempasuchil' | 'maguey';
+export type PresetTema = 'papel' | 'noche' | 'barda' | 'cempasuchil' | 'maguey';
+
+/** cartel = Anton en mayúsculas para títulos; limpia = Archivo en negritas, sin mayúsculas */
+export type TipografiaTema = 'cartel' | 'limpia';
+
+/**
+ * Plantilla visual de cada artista. La estructura del portafolio es la misma para todos;
+ * esto cambia colores (preset), el color de acción (acento) y la tipografía de títulos.
+ */
+export interface TemaArtista {
+  preset: PresetTema;
+  acento: string; // '#E8892B'
+  tipografia?: TipografiaTema; // por defecto 'cartel'
+}
 
 export interface Artista {
   handle: Handle;
@@ -23,7 +36,15 @@ export interface Artista {
   tienePortafolio: boolean;
   pasosEncargo?: string[]; // "¿Tienes una barda?"
   enlaces?: { etiqueta: string; url: string }[];
-  tema?: { preset: PresetTema; acento: string };
+  /** Correo para encargos */
+  email?: string;
+  /** Presentación en PDF para municipios y festivales */
+  dossierUrl?: string;
+  /** Frase de portada; si falta, la primera oración de bioCorta */
+  frase?: string;
+  /** Convocatorias, festivales y premios: 'Seleccionado · Programa Muralismo 2026' */
+  reconocimientos?: string[];
+  tema?: TemaArtista;
   /** Obra de la portada del perfil; si falta, el primer mural */
   destacada?: Slug;
 }

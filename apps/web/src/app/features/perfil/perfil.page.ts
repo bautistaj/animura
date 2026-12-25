@@ -1,11 +1,10 @@
-import { Component, computed, effect, inject, input, viewChild } from '@angular/core';
+import { Component, computed, effect, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { imageUrl, type Media, type Obra } from '@animura/shared';
+import { imageUrl, type Obra } from '@animura/shared';
 import { SeoService } from '../../core/seo/seo.service';
 import { TemaService } from '../../core/tema/tema.service';
 import type { DatosPerfil } from '../../core/data/resolvers';
 import { Icono } from '../../shared/ui/icono';
-import { Lightbox } from '../../shared/ui/lightbox';
 import {
   PASOS_PROCESO,
   coautores,
@@ -18,77 +17,63 @@ import {
 } from '../../shared/texto';
 
 /**
- * Ruta /:artista — composición del portafolio v2 (portada, cinta, murales, del digital al muro,
- * ilustración, detrás de la firma, ¿tienes una barda?, pie) con el tema del artista.
+ * Ruta /:artista — portafolio minimalista (lienzo "Portafolio minimalista").
+ * La estructura es la misma para todos los artistas; colores, acento y tipografía
+ * salen de su tema (artistas.json → tema) vía TemaService. Cada sección se oculta si no hay datos.
  */
 @Component({
   selector: 'app-perfil-page',
-  imports: [RouterLink, Icono, Lightbox],
+  imports: [RouterLink, Icono],
   template: `
     @let a = datos().artista;
     @let ig = a.instagram ? ig_(a.instagram) : null;
     <div class="perfil">
+      <div class="p-animura">
+        <div class="wrap">
+          <a routerLink="/" class="p-animura__marca">Animura <span>Beta</span></a>
+          <nav aria-label="Animura">
+            <a routerLink="/">Mapa de murales</a>
+            @if (otros().length) { <a href="#artistas" class="solo-grande">Artistas</a> }
+            <a [href]="unirseUrl" target="_blank" rel="noopener">Soy artista</a>
+          </nav>
+        </div>
+      </div>
+
       <header class="p-barra">
         <div class="wrap">
           <a class="marca" href="#inicio">{{ nombre()[0] }} <em>{{ nombre()[1] }}</em></a>
           <nav aria-label="Secciones">
             @if (datos().murales.length) { <a href="#murales">Murales</a> }
             @if (proceso()) { <a href="#proceso" class="solo-grande">Proceso</a> }
-            @if (datos().ilustraciones.length) { <a href="#ilustracion" class="solo-grande">Ilustración</a> }
-            @if (hayMapa()) { <a [routerLink]="['/', a.handle, 'mapa']">Mapa</a> }
-            @if (a.pasosEncargo?.length) { <a href="#contacto">Contacto</a> }
+            @if (hayContacto()) { <a href="#contacto" class="solo-grande">Contacto</a> }
+            @if (hayContacto()) { <a class="btn btn--acento btn--chico" href="#contacto">Encargar un mural</a> }
           </nav>
         </div>
       </header>
 
       <main>
-        <div class="p-portada" id="inicio">
+        <section class="p-portada" id="inicio" aria-labelledby="t-portada">
           <div class="wrap">
-            <div>
-              @if (a.ciudad) { <p class="kicker">{{ a.ciudad }}</p> }
-              <h1>{{ nombre()[0] }} <span class="acentuado">{{ nombre()[1] }}</span></h1>
-              @if (lema(); as l) {
-                <p class="p-portada__lema">{{ l[0] }}</p>
-                @if (l[1]) { <p class="p-portada__sub">{{ l[1] }}</p> }
-              }
-              <div class="fila-botones">
-                @if (a.pasosEncargo?.length) {
-                  <a class="btn btn--acento" href="#contacto">Encargar un mural</a>
-                } @else if (contacto(); as c) {
-                  <a class="btn btn--acento" [href]="c.url" target="_blank" rel="noopener">Encargar un mural</a>
-                }
-                @if (datos().murales.length) { <a class="btn btn--fantasma" href="#murales">Ver los murales</a> }
-              </div>
-              @if (obraAR(); as ar) {
-                <a class="p-portada__vivo" [href]="'/m/' + ar.slug + '/vivo'">
-                  <app-icono nombre="vivo" [tamano]="22" />
-                  <span><b>{{ ar.titulo }} cobra vida.</b> Apunta tu celular al mural y mira la animación.</span>
-                </a>
-              }
-              @if (eventos().length || municipios().length) {
-                <ul class="p-portada__confianza" aria-label="Trayectoria">
-                  @for (e of eventos(); track e) { <li>{{ e }}</li> }
-                  @if (municipios().length) { <li>Murales en {{ unir(municipios()) }}</li> }
-                </ul>
-              }
-            </div>
-            @if (destacada(); as d) {
-              <figure class="p-portada__foto">
-                <a [routerLink]="['/m', d.slug]">
-                  <img [src]="img(portada(d).id, 960)" [srcset]="srcset(portada(d).id)" sizes="(min-width: 860px) 45vw, 92vw"
-                    [alt]="portada(d).alt" fetchpriority="high" />
-                </a>
-                <figcaption><span class="chip">@if (d.ubicacion; as u) { <b>{{ u.municipio }}</b> · } {{ d.titulo }}</span></figcaption>
-              </figure>
-            }
+            @if (a.ciudad) { <p class="p-kicker">{{ oficio() }} · {{ a.ciudad }}</p> }
+            <h1 id="t-portada">{{ frase() }}</h1>
+            @if (subtitulo()) { <p class="p-portada__sub">{{ subtitulo() }}</p> }
           </div>
-        </div>
+          @if (destacada(); as d) {
+            <figure class="p-portada__foto">
+              <a [routerLink]="['/m', d.slug]">
+                <img [src]="img(portada(d).id, 1600)" [srcset]="srcset(portada(d).id)" sizes="100vw" [alt]="portada(d).alt" fetchpriority="high" />
+              </a>
+              <figcaption class="wrap">
+                <span><b>{{ d.titulo }}</b>@if (d.ubicacion; as u) { · {{ lugar(u) }} }</span>
+                @if (d.ar) { <a class="p-link" [href]="'/m/' + d.slug + '/vivo'"><app-icono nombre="vivo" [tamano]="18" /> Verla cobrar vida</a> }
+              </figcaption>
+            </figure>
+          }
+        </section>
 
-        @if (cinta().length) {
-          <div class="p-cinta" aria-hidden="true">
-            <div class="p-cinta__pista">
-              <span>{{ cinta() }}</span><span>{{ cinta() }}</span>
-            </div>
+        @if (confianza().length) {
+          <div class="wrap p-confianza" aria-label="Trayectoria">
+            @for (c of confianza(); track c; let ultimo = $last) { <span>{{ c }}</span>@if (!ultimo) { <span class="sep" aria-hidden="true">·</span> } }
           </div>
         }
 
@@ -96,78 +81,55 @@ import {
           <section class="p-seccion" id="murales" aria-labelledby="t-murales">
             <div class="wrap">
               <div class="p-cabeza">
-                <div>
-                  <p class="kicker">Obra en la calle</p>
-                  <h2 id="t-murales">Murales</h2>
-                </div>
-                <p>{{ resumenMurales() }} Toca una foto para verla en grande.</p>
+                <h2 id="t-murales">Murales</h2>
+                <p>{{ resumenMurales() }}</p>
               </div>
-
-              @for (o of datos().murales; track o.slug; let i = $index) {
-                @let p = portada(o);
-                <article class="p-mural" [class.p-mural--invertido]="i % 2 === 1">
-                  <figure class="p-mural__media">
-                    <button type="button" (click)="ver(p, o.titulo + (o.ubicacion ? ' — ' + lugar(o.ubicacion) : ''))">
-                      <img [src]="img(p.id, 960)" [srcset]="srcset(p.id)" sizes="(min-width: 860px) 60vw, 92vw" [alt]="p.alt" loading="lazy" />
-                    </button>
-                    <span class="chip chip--acento p-mural__num">{{ num(i) }} · {{ o.categoria }}</span>
-                    @if (detalles(o).length) {
-                      <div class="p-mural__detalles">
-                        @for (m of detalles(o); track m.id) {
-                          <button type="button" (click)="ver(m, o.titulo + ' — ' + m.alt)">
-                            <img [src]="img(m.id, 480)" [alt]="m.alt" loading="lazy" />
-                          </button>
-                        }
-                      </div>
-                    }
-                  </figure>
-                  <div>
-                    <h3><a [routerLink]="['/m', o.slug]">{{ o.titulo }}</a></h3>
-                    @if (o.ubicacion; as u) { <p class="p-mural__lugar">{{ lugar(u) }}, {{ u.estado }}</p> }
-                    @if (o.cita) { <blockquote>“{{ o.cita }}”</blockquote> }
-                    <p class="p-mural__texto">{{ o.historia }}</p>
-                    <ul class="p-meta">
-                      @if (o.tema) { <li><b>Tema</b><span>{{ o.tema }}</span></li> }
-                      @if (o.evento) { <li><b>Evento</b><span>{{ o.evento }}</span></li> }
-                      <li><b>Autores</b><span>{{ creditos(o) }}</span></li>
-                    </ul>
-                    @if (o.ar) {
-                      <a class="btn-vivo p-mural__vivo" [href]="'/m/' + o.slug + '/vivo'"><app-icono nombre="vivo" [tamano]="24" /> Verlo cobrar vida</a>
-                    }
-                    <div class="fila-botones">
-                      <a class="btn btn--contorno btn--chico" [routerLink]="['/m', o.slug]">Ver la ficha</a>
-                      @if (o.enlaceProceso) {
-                        <a class="btn btn--contorno btn--chico" [href]="o.enlaceProceso" target="_blank" rel="noopener">Ver el proceso <app-icono nombre="externo" [tamano]="16" /></a>
-                      } @else if (o.instagramUrl) {
-                        <a class="btn btn--contorno btn--chico" [href]="o.instagramUrl" target="_blank" rel="noopener">Instagram <app-icono nombre="externo" [tamano]="16" /></a>
-                      }
-                    </div>
-                  </div>
-                </article>
-              }
+              <div class="p-murales">
+                @for (o of datos().murales; track o.slug; let i = $index, n = $count) {
+                  @let p = portada(o);
+                  @let ancho = i === 0 || (i === n - 1 && n % 2 === 0);
+                  <article class="p-mural" [class.p-mural--ancho]="ancho">
+                    <a [routerLink]="['/m', o.slug]">
+                      <img [src]="img(p.id, ancho ? 1600 : 960)" [srcset]="srcset(p.id)"
+                        [attr.sizes]="ancho ? '(min-width: 1220px) 1180px, 92vw' : '(min-width: 860px) 580px, 92vw'" [alt]="p.alt" loading="lazy" />
+                      <h3>{{ o.titulo }}</h3>
+                    </a>
+                    <p>
+                      @if (o.ubicacion; as u) { {{ lugar(u) }}, {{ u.estado }} }
+                      @if (o.autores.length > 1) { · con {{ creditos(o, false) }} }
+                      @if (o.ar) { · <a class="p-link" [href]="'/m/' + o.slug + '/vivo'">cobra vida</a> }
+                    </p>
+                  </article>
+                }
+              </div>
             </div>
           </section>
         }
 
+        @if (hayMapa()) {
+          <section class="wrap p-mapa" aria-labelledby="t-mapa">
+            <app-icono nombre="mapa" [tamano]="28" />
+            <div>
+              <h2 id="t-mapa">{{ resumenMapa() }}</h2>
+              <p>Ve en el mapa dónde está cada barda y cómo llegar.</p>
+            </div>
+            <a class="btn btn--contorno btn--chico" [routerLink]="['/', a.handle, 'mapa']">Abrir el mapa</a>
+          </section>
+        }
+
         @if (proceso(); as pr) {
-          <section class="p-seccion p-proceso" id="proceso" aria-labelledby="t-proceso">
+          <section class="p-seccion" id="proceso" aria-labelledby="t-proceso">
             <div class="wrap">
               <div class="p-cabeza">
-                <div>
-                  <p class="kicker">Cómo trabajo</p>
-                  <h2 id="t-proceso">Del digital al muro</h2>
-                </div>
+                <h2 id="t-proceso">Del digital al muro</h2>
                 <p>Así nació «{{ pr.obra.titulo }}», y así nace cada encargo: primero se dibuja, luego se pinta.</p>
               </div>
               <ol class="p-pasos">
                 @for (paso of pr.pasos; track paso.titulo; let i = $index) {
-                  <li class="p-paso">
+                  <li>
                     <img [src]="img(paso.media.id, 960)" [alt]="paso.media.alt" loading="lazy" />
-                    <div>
-                      <span class="n">PASO {{ i + 1 }}</span>
-                      <h3>{{ paso.titulo }}</h3>
-                      <p>{{ paso.texto }}</p>
-                    </div>
+                    <h3><span>{{ i + 1 }}</span> {{ paso.titulo }}</h3>
+                    <p>{{ paso.texto }}</p>
                   </li>
                 }
               </ol>
@@ -179,24 +141,17 @@ import {
           <section class="p-seccion" id="ilustracion" aria-labelledby="t-ilus">
             <div class="wrap">
               <div class="p-cabeza">
-                <div>
-                  <p class="kicker">También en digital</p>
-                  <h2 id="t-ilus">Ilustración</h2>
-                </div>
-                <p>Ilustraciones de eventos y personajes. Cada una puede quedarse en digital… o saltar a una barda.</p>
+                <h2 id="t-ilus">Ilustración</h2>
+                <p>Cada ilustración puede quedarse en digital… o saltar a una barda.</p>
               </div>
               <ul class="p-ilus" role="list">
                 @for (o of datos().ilustraciones; track o.slug) {
                   <li>
                     <a [routerLink]="['/m', o.slug]">
-                      <img [src]="img(portada(o).id, 960)" [srcset]="srcset(portada(o).id)" sizes="(min-width: 860px) 30vw, 92vw"
-                        [alt]="portada(o).alt" loading="lazy" />
-                      <div>
-                        @if (o.esFotomontaje) { <span class="chip chip--banda">Fotomontaje</span> }
-                        <h3>{{ o.titulo }}</h3>
-                        <p>{{ o.descripcion }}@if (o.autores.length > 1) { Con {{ creditos(o, false) }}. }</p>
-                      </div>
+                      <img [src]="img(portada(o).id, 960)" [srcset]="srcset(portada(o).id)" sizes="(min-width: 860px) 30vw, 92vw" [alt]="portada(o).alt" loading="lazy" />
+                      <h3>{{ o.titulo }}</h3>
                     </a>
+                    <p>{{ o.descripcion }}</p>
                   </li>
                 }
               </ul>
@@ -209,70 +164,77 @@ import {
             <div class="wrap p-firma" [class.p-firma--sin-foto]="!a.fotoId">
               @if (a.fotoId) { <img [src]="img(a.fotoId, 960)" [alt]="a.nombre" loading="lazy" /> }
               <div>
-                <p class="kicker">Detrás de la firma</p>
-                <h2 id="t-firma">{{ a.nombre }}</h2>
+                <h2 id="t-firma">Detrás de la firma</h2>
                 @for (parrafo of bio(); track $index) { <p>{{ parrafo }}</p> }
-                @if (ig) {
-                  <div class="fila-botones">
-                    <a class="btn btn--oscuro" [href]="ig" target="_blank" rel="noopener"><app-icono nombre="instagram" /> Seguir a &#64;{{ a.instagram }}</a>
-                  </div>
-                }
+                @if (ig) { <a class="p-link" [href]="ig" target="_blank" rel="noopener">&#64;{{ a.instagram }} en Instagram</a> }
               </div>
             </div>
           </section>
         }
 
-        @if (a.pasosEncargo?.length) {
-          <section class="p-seccion p-encargo" id="contacto" aria-labelledby="t-encargo">
+        @if (hayContacto()) {
+          <section class="p-seccion p-contacto" id="contacto" aria-labelledby="t-contacto">
             <div class="wrap">
               <div>
-                <h2 id="t-encargo">¿Tienes una barda? La pintamos.</h2>
-                <p>Para negocios, escuelas, festivales y eventos. El boceto va primero en digital, sin compromiso de pintar hasta que te guste.</p>
-                @if (contacto(); as c) {
-                  <div class="fila-botones">
-                    <a class="btn btn--oscuro" [href]="c.url" target="_blank" rel="noopener">{{ c.etiqueta }}</a>
-                    @if (c.alterno; as alt) { <a class="btn btn--fantasma" [href]="alt.url" target="_blank" rel="noopener">{{ alt.etiqueta }}</a> }
-                  </div>
-                }
+                <h2 id="t-contacto">¿Tienes una barda?</h2>
+                <p>Para negocios, escuelas, festivales y municipios. El boceto va primero en digital, sin compromiso hasta que te guste.</p>
+                <div class="fila-botones">
+                  @if (contacto(); as c) { <a class="btn btn--acento" [href]="c.url" target="_blank" rel="noopener">{{ c.etiqueta }}</a> }
+                  @if (a.dossierUrl) { <a class="btn btn--contorno" [href]="a.dossierUrl" target="_blank" rel="noopener">Descargar presentación (PDF)</a> }
+                </div>
+                <ul class="p-canales" role="list">
+                  @if (a.email) { <li><a [href]="'mailto:' + a.email">{{ a.email }}</a></li> }
+                  @if (contacto()?.alterno; as alt) { <li><a [href]="alt.url" target="_blank" rel="noopener">{{ alt.etiqueta }}</a></li> }
+                </ul>
               </div>
-              <ol class="p-como">
-                @for (paso of a.pasosEncargo; track paso; let i = $index) {
-                  <li><span class="n">{{ i + 1 }}</span> {{ paso }}</li>
-                }
-              </ol>
+              @if (a.pasosEncargo?.length) {
+                <ol class="p-como">
+                  @for (paso of a.pasosEncargo; track paso; let i = $index) { <li><span>{{ i + 1 }}</span> {{ paso }}</li> }
+                </ol>
+              }
             </div>
           </section>
         }
+
+        <section class="p-seccion p-comunidad" id="artistas" aria-labelledby="t-comunidad">
+          <div class="wrap">
+            <div class="p-cabeza">
+              <h2 id="t-comunidad">Más artistas en Animura</h2>
+              <p>Animura es un mapa de murales hecho por artistas. Estamos en beta y sumando artistas poco a poco.</p>
+            </div>
+            <ul class="p-otros" role="list">
+              @for (o of otros(); track o.handle) {
+                <li><a [routerLink]="['/', o.handle]"><b>{{ o.nombre }}</b>@if (o.ciudad) { <span>{{ o.ciudad }}</span> }</a></li>
+              }
+            </ul>
+            <a class="p-link" [href]="unirseUrl" target="_blank" rel="noopener">Quiero unirme a la beta →</a>
+          </div>
+        </section>
       </main>
 
       <footer class="p-pie">
         <div class="wrap">
-          <div>
-            <a class="marca" href="#inicio">{{ nombre()[0] }} <em>{{ nombre()[1] }}</em></a>
-            <p>{{ oficio() }}@if (a.ciudad) { · {{ a.ciudad }} }</p>
-          </div>
+          <p><b>{{ a.nombre }}</b> · {{ oficio() }}@if (a.ciudad) { · {{ a.ciudad }} }</p>
           <nav aria-label="Enlaces">
-            @if (ig) { <a [href]="ig" target="_blank" rel="noopener">Instagram &#64;{{ a.instagram }}</a> }
+            @if (ig) { <a [href]="ig" target="_blank" rel="noopener">Instagram</a> }
             @for (e of a.enlaces ?? []; track e.url) { <a [href]="e.url" target="_blank" rel="noopener">{{ e.etiqueta }}</a> }
-            <a routerLink="/">Mapa de la comunidad · Animura</a>
+            <a routerLink="/">Hecho con Animura</a>
           </nav>
         </div>
       </footer>
 
-      @if (contacto(); as c) {
+      @if (hayContacto()) {
         <div class="p-cta-fijo">
-          <a class="btn btn--acento" [href]="c.url" target="_blank" rel="noopener">Encargar un mural · {{ c.canal }}</a>
+          <a class="btn btn--acento" href="#contacto">Encargar un mural</a>
         </div>
       }
     </div>
-    <app-lightbox />
   `,
 })
 export class PerfilPage {
   readonly datos = input.required<DatosPerfil>();
   private readonly seo = inject(SeoService);
   private readonly tema = inject(TemaService);
-  private readonly lightbox = viewChild.required(Lightbox);
 
   protected readonly portada = portadaDe;
   protected readonly ig_ = instagramUrl;
@@ -293,21 +255,42 @@ export class PerfilPage {
     return corte < 0 ? [bio, ''] : [bio.slice(0, corte + 1), bio.slice(corte + 2)];
   });
 
-  protected readonly bio = computed(() => (this.datos().artista.bioLarga ?? '').split(/\n{2,}/).filter(Boolean));
+  /** Contacto de la beta de Animura (mientras no exista el registro con Instagram). */
+  protected readonly unirseUrl = 'https://ig.me/m/btaj_mx';
 
-  protected readonly categorias = computed(() => [
-    ...new Set([...this.datos().murales, ...this.datos().ilustraciones].map((o) => o.categoria)),
-  ]);
+  protected readonly frase = computed(() => this.datos().artista.frase ?? this.lema()?.[0] ?? this.datos().artista.nombre);
+  protected readonly subtitulo = computed(() => (this.datos().artista.frase ? '' : (this.lema()?.[1] ?? '')));
 
-  protected readonly cinta = computed(() =>
-    this.categorias().length ? [...this.categorias(), 'Del digital al muro'].join(' ✦ ') + ' ✦ ' : '',
+  /** Una sola línea de credibilidad: reconocimientos, eventos y alcance. */
+  protected readonly confianza = computed(() => {
+    const m = this.datos().murales.length;
+    const mun = this.municipios().length;
+    const alcance = m && mun ? [`${m} ${m === 1 ? 'mural' : 'murales'} en ${mun} ${mun === 1 ? 'municipio' : 'municipios'}`] : [];
+    return [...(this.datos().artista.reconocimientos ?? []), ...this.eventos(), ...alcance];
+  });
+
+  protected readonly resumenMapa = computed(() => {
+    const n = this.municipios().length;
+    return n > 1 ? `${numeroEnLetra(n)} municipios, un mapa` : 'Encuéntralos en el mapa';
+  });
+
+  /** Otros artistas con portafolio: la puerta a la comunidad. */
+  protected readonly otros = computed(() =>
+    this.datos().artistas.filter((x) => x.tienePortafolio && x.handle !== this.datos().artista.handle),
   );
+
+  protected readonly hayContacto = computed(() => {
+    const a = this.datos().artista;
+    return !!(a.whatsapp || a.email || a.instagram || a.pasosEncargo?.length);
+  });
+
+  protected readonly bio = computed(() => (this.datos().artista.bioLarga ?? '').split(/\n{2,}/).filter(Boolean));
 
   protected readonly resumenMurales = computed(() => {
     const m = this.datos().murales;
     const temas = unirNombres([...new Set(m.map((o) => o.categoria.toLowerCase()))]);
     const n = numeroEnLetra(m.length);
-    return m.length === 1 ? `Un mural en la calle: ${temas}.` : `${n} murales en la calle: ${temas}.`;
+    return m.length === 1 ? `Un mural en la calle: ${temas}.` : `${n} murales en la calle: ${temas}. Toca uno para ver su historia.`;
   });
 
   protected readonly oficio = computed(() => {
@@ -344,9 +327,6 @@ export class PerfilPage {
     return dm ? { ...dm, alterno: null } : null;
   });
 
-  /** La primera obra con AR: se anuncia en la portada (es lo que distingue a Animura). */
-  protected readonly obraAR = computed(() => [...this.datos().murales, ...this.datos().ilustraciones].find((o) => o.ar));
-
   /** Prueba social: eventos y municipios donde ha pintado, sacados de las fichas. */
   protected readonly eventos = computed(() => [
     ...new Set([...this.datos().murales, ...this.datos().ilustraciones].map((o) => o.evento).filter((e): e is string => !!e)),
@@ -366,24 +346,12 @@ export class PerfilPage {
     );
   }
 
-  protected detalles(o: Obra): Media[] {
-    return o.media.filter((m) => m.etapa === 'detalle').slice(0, 3);
-  }
-
-  protected num(i: number): string {
-    return String(i + 1).padStart(2, '0');
-  }
-
   protected img(id: string, w: 480 | 960 | 1600): string {
     return imageUrl(id, w);
   }
 
   protected srcset(id: string): string {
     return `${imageUrl(id, 480)} 480w, ${imageUrl(id, 960)} 960w, ${imageUrl(id, 1600)} 1600w`;
-  }
-
-  protected ver(m: Media, pie: string): void {
-    this.lightbox().abrir({ src: imageUrl(m.id, 1600), alt: m.alt, pie });
   }
 
   constructor() {

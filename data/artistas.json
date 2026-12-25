@@ -16,10 +16,21 @@
         "Lo pintamos en tu barda"
       ],
       "enlaces": [
-        { "etiqueta": "Galería 3D de ilustraciones", "url": "https://bautistaj.dev/btaj-tour/" }
+        {
+          "etiqueta": "Galería 3D de ilustraciones",
+          "url": "https://bautistaj.dev/btaj-tour/"
+        }
       ],
-      "tema": { "preset": "noche", "acento": "#E8892B" },
-      "destacada": "luchador-frente-a-la-catrina"
+      "tema": {
+        "preset": "papel",
+        "acento": "#E8892B",
+        "tipografia": "cartel"
+      },
+      "destacada": "luchador-frente-a-la-catrina",
+      "frase": "Lucha libre, box y Día de Muertos, pintados en la calle.",
+      "reconocimientos": [
+        "Seleccionado · Programa Muralismo 2026, Secretaría de Cultura de Hidalgo"
+      ]
     },
     {
       "handle": "lacalledelcafe",
@@ -27,7 +38,11 @@
       "ciudad": "Hidalgo",
       "instagram": "lacalledelcafe1205",
       "tienePortafolio": true,
-      "tema": { "preset": "barda", "acento": "#5B8DB8" }
+      "tema": {
+        "preset": "barda",
+        "acento": "#5B8DB8",
+        "tipografia": "limpia"
+      }
     },
     {
       "handle": "eva",
