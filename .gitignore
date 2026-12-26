@@ -8,3 +8,7 @@ dist/
 apps/ar/artworks.json
 apps/web/public/media/
 *.tsbuildinfo
+
+# Playwright (npm run test:e2e)
+test-results/
+playwright-report/

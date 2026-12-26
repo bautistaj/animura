@@ -22,6 +22,15 @@ jobs:
         run: npm test
       - name: Generar imágenes y compilar
         run: npm run images && npm run build
+      - name: Prueba de humo de rutas (Playwright)
+        run: npx playwright install --with-deps chromium && npm run test:e2e
+      - name: Reporte de Playwright
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright
+          path: test-results/
+          retention-days: 7
       - name: Imagen Docker
         run: docker build -t animura:ci .
 
