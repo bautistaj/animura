@@ -184,3 +184,16 @@ Si el componente actual acumula responsabilidades, se puede separar en component
 - Si el mapa falla, la lista permanece usable.
 - No se modifica `apps/ar`.
 - Pruebas y build pasan.
+
+## 11. Implementación (Fase 2)
+
+- **Lógica pura con tests**: `core/data/filtros.ts` (pin, ubicación, autoría, búsqueda) y `core/data/explorer.ts` (filtros combinables, opciones derivadas de los datos, query params).
+- **Ámbito**: `mapaResolver` entrega murales, ilustraciones y lienzos. Solo `tienePin()` (pública, confirmada, coordenadas en rango) crea pin; las demás quedan en la lista con «Ubicación privada», «Ubicación por confirmar» o «Sin ubicación en el mapa».
+- **Marcadores**: se conservan como `<button>` HTML (nombre accesible, `aria-pressed`, 44 px, operables con teclado) en lugar de capas GeoJSON de canvas, que no son enfocables. Se crean una vez por obra y los filtros solo agregan, quitan o reacomodan; no se recrean por tecla.
+- **Clustering**: no se activa. Con el volumen actual (5 pines, 2 en el mismo punto) no se justifica; los pines que comparten punto se abren en abanico visual sin mover sus coordenadas. Reevaluar con la API nativa de MapLibre cuando crezcan los datos.
+- **Cámara**: encuadre automático una sola vez al cargar; después solo se mueve con «Ver en el mapa» (respeta `prefers-reduced-motion`).
+- **Filtros**: artista (solo global), tipo, categoría, «En el mapa» y «Con realidad aumentada»; solo se ofrecen los que existen en el ámbito. Panel desplegable (celular y escritorio), chips de filtros aplicados con botón para quitar cada uno y «Limpiar». Conteo en `aria-live`.
+- **URL**: `q`, `artista`, `tipo`, `categoria`, `ubicacion=1`, `ar=1`. Se lee después de hidratar (el HTML prerenderizado no tiene query) y se actualiza con `Location.replaceState` (sin navegación ni historial extra). Valores desconocidos se ignoran.
+- **Hoja inferior (celular)**: contraída, intermedia y expandida; flota sobre el mapa sin redimensionarlo. Se abre con el botón del asa (accesible) o arrastrándola desde el asa; el arrastre no captura gestos del mapa.
+- **Errores**: si MapLibre no inicia (p. ej. sin WebGL) se muestra un aviso y la hoja se expande; si las teselas no cargan, un aviso discreto. La lista funciona en ambos casos.
+- **Pruebas**: `e2e/explorer.spec.ts` cubre los criterios de §10.

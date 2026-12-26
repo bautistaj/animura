@@ -45,10 +45,10 @@ async function htmlPrerenderizado(page: Page, ruta: string): Promise<string> {
 }
 
 const RUTAS: { ruta: string; conImagen: boolean }[] = [
-  { ruta: '/', conImagen: false },
+  { ruta: '/', conImagen: true },
   ...HANDLES.flatMap((h) => [
     { ruta: `/${h}`, conImagen: true },
-    { ruta: `/${h}/mapa`, conImagen: false },
+    { ruta: `/${h}/mapa`, conImagen: true },
   ]),
   ...OBRAS.map((o) => ({ ruta: `/m/${o.slug}`, conImagen: true })),
 ];
