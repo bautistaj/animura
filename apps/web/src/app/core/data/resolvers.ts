@@ -21,13 +21,18 @@ export interface DatosObra {
   artistas: Artista[];
 }
 
-const noEncontrado = () => new RedirectCommand(inject(Router).parseUrl('/404'), { skipLocationChange: true });
+/**
+ * Redirección a /404 sin cambiar la URL. Recibe el Router ya inyectado: los resolvers lo piden
+ * antes de su primer `await`, porque después ya no hay contexto de inyección (NG0203).
+ */
+const noEncontrado = (router: Router) => new RedirectCommand(router.parseUrl('/404'), { skipLocationChange: true });
 
 export const mapaResolver: ResolveFn<DatosMapa | RedirectCommand> = async (route) => {
   const repo = inject(OBRAS_REPOSITORY);
+  const router = inject(Router);
   const handle = route.paramMap.get('artista');
   const artista = handle ? await repo.artista(handle) : null;
-  if (handle && !artista?.tienePortafolio) return noEncontrado();
+  if (handle && !artista?.tienePortafolio) return noEncontrado(router);
   return {
     // Todos los murales van en la lista; el mapa solo pone pin a los que tienen ubicación pública.
     obras: await repo.listar({ tipo: 'mural', artista: handle ?? undefined }),
@@ -38,8 +43,9 @@ export const mapaResolver: ResolveFn<DatosMapa | RedirectCommand> = async (route
 
 export const perfilResolver: ResolveFn<DatosPerfil | RedirectCommand> = async (route) => {
   const repo = inject(OBRAS_REPOSITORY);
+  const router = inject(Router);
   const artista = await repo.artista(route.paramMap.get('artista') ?? '');
-  if (!artista?.tienePortafolio) return noEncontrado();
+  if (!artista?.tienePortafolio) return noEncontrado(router);
   const obras = await repo.listar({ artista: artista.handle });
   return {
     artista,
@@ -51,7 +57,8 @@ export const perfilResolver: ResolveFn<DatosPerfil | RedirectCommand> = async (r
 
 export const obraResolver: ResolveFn<DatosObra | RedirectCommand> = async (route) => {
   const repo = inject(OBRAS_REPOSITORY);
+  const router = inject(Router);
   const obra = await repo.porSlug(route.paramMap.get('slug') ?? '');
-  if (!obra) return noEncontrado();
+  if (!obra) return noEncontrado(router);
   return { obra, artistas: await repo.artistas() };
 };
