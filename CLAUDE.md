@@ -30,7 +30,8 @@ scripts/
 - Imágenes solo con `imageUrl(id, tamaño)` de `@animura/shared`.
 - El dominio sale de `PUBLIC_BASE_URL` (`--define` en el build de Angular); nunca escribirlo en el código.
 - Coordenadas en GeoJSON `[lng, lat]`.
-- Plantilla por artista: la estructura del perfil es igual para todos; colores, acento y tipografía salen de `artistas.json → tema` (`preset`: papel, noche, barda, cempasuchil, maguey; `acento`; `tipografia`: cartel o limpia). En `perfil.css` usar solo variables del tema, nunca colores fijos.
+- Plantilla por artista: colores, acento y tipografía salen de `artistas.json → tema` (`preset`: papel, noche, barda, cempasuchil, maguey; `acento`; `tipografia`: cartel o limpia). En `perfil.css` usar solo variables del tema, nunca colores fijos.
+- Portafolio Standard / Premium: la variante sale solo de `artistas.json → portafolio` (sin el campo, Standard), resuelta por `resolverPortafolio()`; nunca condiciones por handle. Ver `docs/ANIMURA-PORTAFOLIOS.md`.
 - Sin artista (`/`, `/404`, fichas sin portafolio) rige el tema fijo de Animura: oscuro, acento `#FF6A2A`, sin botón de modo. Variables de plataforma (`--animura-*`, `--radio*`, `--esp-*`, `--capa-*`, `--dur*`) en `styles/tema.css`; ver `docs/ANIMURA-DESIGN-SYSTEM.md` §11. Píldoras solo en chips y filtros.
 - Slugs y handles: minúsculas, números y guiones, sin acentos. Handles reservados: `m`, `ar`, `api`, `assets`, `media`, `panel`.
 - Rutas públicas estables (los QR dependen de ellas): `/`, `/:artista`, `/:artista/mapa`, `/m/:slug`, `/m/:slug/vivo`.
@@ -45,7 +46,8 @@ npm run data           # valida datos y genera apps/ar/artworks.json
 npm run images         # genera las imágenes públicas
 npm run dev:web        # Angular en http://localhost:4200
 npm run dev:ar         # visor AR en http://localhost:3000/m/<slug>/vivo
-npm test               # tests de web y api
+npm test               # tests de datos (node --test), web y api
+npm run test:e2e       # prueba de humo y Explorer con Playwright (después de npm run build)
 npm run build          # build de web (prerender) y api
 npm run ar:setup       # instala mind-ar y canvas para compilar targets
 npm run ar:target -- foto-del-mural.jpg

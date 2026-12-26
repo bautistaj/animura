@@ -22,6 +22,45 @@ export interface TemaArtista {
   tipografia?: TipografiaTema; // por defecto 'cartel'
 }
 
+/**
+ * Portafolio Standard / Premium (docs/ANIMURA-PORTAFOLIOS.md). Misma fuente de datos, rutas y
+ * componentes; Premium solo cambia la composición. Sin `portafolio`, o con `variante: 'premium'`
+ * sin objeto `premium`, el artista usa Standard. Nunca se decide por handle.
+ */
+export type VariantePortafolio = 'standard' | 'premium';
+export type EstiloPortada = 'foto-completa' | 'dividida' | 'tipografica';
+export type PresentacionGaleria = 'mosaico' | 'lista-grande';
+
+export type BloquePremium =
+  | { tipo: 'murales' }
+  | { tipo: 'ilustraciones' }
+  /** Boceto → trazo → muro. Sin `obra`, la primera del artista que tenga boceto y trazo. */
+  | { tipo: 'proceso'; obra?: Slug }
+  /** Una obra a pantalla completa con su historia */
+  | { tipo: 'destacada'; obra: Slug }
+  /** Único texto editorial libre; lo escribe el artista */
+  | { tipo: 'cita'; texto: string; fuente?: string }
+  /** Murales, municipios y eventos, calculados de los datos */
+  | { tipo: 'cifras' }
+  | { tipo: 'mapa' }
+  | { tipo: 'firma' }
+  | { tipo: 'contacto' };
+
+export type TipoBloque = BloquePremium['tipo'];
+
+export interface ConfigPremium {
+  portada?: { estilo: EstiloPortada };
+  galeria?: { presentacion: PresentacionGaleria };
+  /** Orden y presencia de bloques. Si falta, el orden Premium por defecto. */
+  bloques?: BloquePremium[];
+}
+
+export interface PortafolioArtista {
+  variante: VariantePortafolio;
+  /** Solo se lee con variante 'premium'. Si falta o es inválido → Standard. */
+  premium?: ConfigPremium;
+}
+
 export interface Artista {
   handle: Handle;
   nombre: string; // 'BTAJ MX'
@@ -47,6 +86,8 @@ export interface Artista {
   tema?: TemaArtista;
   /** Obra de la portada del perfil; si falta, el primer mural */
   destacada?: Slug;
+  /** Variante del portafolio; si falta, Standard */
+  portafolio?: PortafolioArtista;
 }
 
 export type TipoObra = 'mural' | 'ilustracion' | 'lienzo';

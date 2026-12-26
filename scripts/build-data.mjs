@@ -11,6 +11,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { validarPortafolio } from './lib/validar-portafolio.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = (process.env.PUBLIC_BASE_URL ?? 'https://animura.bautistaj.dev').replace(/\/$/, '');
@@ -89,6 +90,9 @@ for (const a of artistas) {
   if (!o) errores.push(`Artista "${a.handle}": la obra destacada "${a.destacada}" no existe.`);
   else if (!o.autores.some((au) => au.handle === a.handle)) errores.push(`Artista "${a.handle}": la obra destacada "${a.destacada}" no es suya.`);
 }
+
+// Portafolio Standard / Premium (docs/ANIMURA-PORTAFOLIOS.md)
+for (const a of artistas) errores.push(...validarPortafolio(a, obras));
 
 if (avisos.length) console.warn(avisos.map((a) => `⚠ ${a}`).join('\n'));
 if (errores.length) {
