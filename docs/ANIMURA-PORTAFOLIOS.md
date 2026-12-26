@@ -87,7 +87,7 @@ Standard no repite la foto de portada en la galería cuando hay una sola obra.
 ## 6. Pasos de implementación
 
 1. Tipos, resolución y validación. **Hecho.**
-2. Extraer las secciones del perfil a componentes, sin cambio visible.
+2. Extraer las secciones del perfil a componentes, sin cambio visible. **Hecho.**
 3. Standard con orden fijo y sin foto repetida.
 4. Premium: bloques, estilos de portada y galería; configuración de BTAJ MX.
 5. Pruebas e2e (BTAJ Premium, La Calle del Café Standard, Premium inválido → Standard).
