@@ -30,7 +30,46 @@
       "frase": "Lucha libre, box y Día de Muertos, pintados en la calle.",
       "reconocimientos": [
         "Seleccionado · Programa Muralismo 2026, Secretaría de Cultura de Hidalgo"
-      ]
+      ],
+      "portafolio": {
+        "variante": "premium",
+        "premium": {
+          "portada": {
+            "estilo": "foto-completa"
+          },
+          "galeria": {
+            "presentacion": "mosaico"
+          },
+          "bloques": [
+            {
+              "tipo": "cifras"
+            },
+            {
+              "tipo": "murales"
+            },
+            {
+              "tipo": "destacada",
+              "obra": "la-ofrenda-que-regresa"
+            },
+            {
+              "tipo": "proceso",
+              "obra": "luchador-frente-a-la-catrina"
+            },
+            {
+              "tipo": "ilustraciones"
+            },
+            {
+              "tipo": "mapa"
+            },
+            {
+              "tipo": "firma"
+            },
+            {
+              "tipo": "contacto"
+            }
+          ]
+        }
+      }
     },
     {
       "handle": "lacalledelcafe",

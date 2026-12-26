@@ -63,6 +63,12 @@
 .p-mural p { margin: 8px 0 0; color: var(--suave); font-size: 0.97rem; }
 @media (max-width: 760px) { .p-murales { grid-template-columns: 1fr; gap: 44px; } .p-mural--ancho img { aspect-ratio: 4 / 3; } }
 
+/* bloque compacto: su única obra ya está en la portada, sin repetir la foto */
+.p-compacto { padding: var(--esp-5) 0; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+.p-compacto h3 a { text-decoration: none; }
+.p-compacto h3 a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.p-compacto p { margin: var(--esp-2) 0 0; color: var(--suave); font-size: 0.97rem; }
+
 /* franja del mapa */
 .p-mapa { display: grid; grid-template-columns: auto 1fr auto; gap: 20px 24px; align-items: center; margin-top: 96px; padding: 32px 0; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
 .p-mapa h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
@@ -133,4 +139,145 @@
 }
 @media (max-width: 759px) and (prefers-reduced-motion: no-preference) {
   .p-cta-fijo { transition: transform var(--dur-lenta) var(--curva); }
+}
+
+/* ───────────────────────── Premium (docs/ANIMURA-PORTAFOLIOS.md §4) ─────────────────────────
+ * Las mismas secciones, otra composición. Solo variables del tema; el texto sobre foto o franja
+ * usa --banda / --sobre-banda, que todos los presets definen oscuros.
+ */
+
+/* portada: foto completa, con la frase encima */
+.p-portada--foto-completa { display: grid; padding-top: 0; }
+.p-portada--foto-completa .p-portada__foto { display: contents; }
+.p-portada--foto-completa > .p-portada__texto,
+.p-portada--foto-completa .p-portada__foto > a { grid-area: 1 / 1; }
+.p-portada--foto-completa .p-portada__foto > a { position: relative; display: block; }
+.p-portada--foto-completa .p-portada__foto > a::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to top, color-mix(in srgb, var(--banda) 92%, transparent), color-mix(in srgb, var(--banda) 62%, transparent) 48%, transparent 82%);
+}
+.p-portada--foto-completa .p-portada__foto img { height: min(90svh, 920px); aspect-ratio: auto; }
+.p-portada--foto-completa > .p-portada__texto {
+  align-self: end; z-index: 1; padding-bottom: 56px; pointer-events: none;
+  color: var(--sobre-banda); --tenue: var(--sobre-banda-suave); --suave: var(--sobre-banda-suave);
+}
+.p-portada--foto-completa h1 { color: var(--sobre-banda); }
+.p-portada--foto-completa .p-portada__foto figcaption { grid-row: 2; }
+@media (max-width: 620px) {
+  /* deja ver la frase completa sobre el botón fijo de encargar */
+  .p-portada--foto-completa .p-portada__foto img { height: calc(100svh - 190px); min-height: 460px; }
+  .p-portada--foto-completa > .p-portada__texto { padding-bottom: 32px; }
+}
+
+/* portada: dividida, frase y foto lado a lado */
+@media (min-width: 900px) {
+  .p-portada--dividida { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; padding-top: 24px; }
+  .p-portada--dividida > .p-portada__texto { width: auto; margin: 0; padding: 0 56px 0 max(20px, calc((100vw - 1180px) / 2)); }
+  .p-portada--dividida h1 { font-size: clamp(2.6rem, 4.6vw, 4.8rem); }
+  .p-portada--dividida .p-portada__foto { margin: 0; }
+  .p-portada--dividida .p-portada__foto img { height: min(84vh, 820px); }
+  .p-portada--dividida .p-portada__foto figcaption { width: auto; margin: 0; padding-inline: 0 20px; }
+}
+
+/* portada: tipográfica, la frase manda y la foto queda como franja */
+.p-portada--tipografica { padding-top: 72px; }
+.p-portada--tipografica h1 { font-size: clamp(3.2rem, 9vw, 8rem); max-width: 18ch; line-height: 0.95; }
+.p-portada--tipografica .p-portada__foto img { height: min(46vh, 480px); }
+@media (max-width: 620px) { .p-portada--tipografica .p-portada__foto img { height: auto; aspect-ratio: 4 / 3; } }
+
+/* galería: mosaico, pares con anchos alternos a la misma altura */
+.p-murales--mosaico { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.p-murales--mosaico .p-mural { grid-column: span 5; }
+.p-murales--mosaico .p-mural--mayor { grid-column: span 7; }
+.p-murales--mosaico .p-mural--ancho { grid-column: 1 / -1; }
+.p-murales--mosaico .p-mural img { aspect-ratio: auto; height: clamp(280px, 36vw, 480px); }
+.p-murales--mosaico .p-mural--ancho img { height: clamp(300px, 46vw, 620px); }
+
+.p-ilus--mosaico img { aspect-ratio: 1; }
+.p-ilus--mosaico .p-ilu--mayor { grid-column: span 2; grid-row: span 2; display: flex; flex-direction: column; }
+.p-ilus--mosaico .p-ilu--mayor a { flex: 1; display: flex; flex-direction: column; }
+.p-ilus--mosaico .p-ilu--mayor img { flex: 1 1 0; height: 0; min-height: 320px; aspect-ratio: auto; }
+
+/* galería: lista grande, una obra por fila con su texto al lado */
+.p-murales--lista-grande, .p-ilus--lista-grande { grid-template-columns: 1fr; gap: 72px; }
+.p-mural__desc { max-width: 52ch; }
+@media (min-width: 860px) {
+  .p-murales--lista-grande .p-mural, .p-ilus--lista-grande li {
+    display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; column-gap: 40px;
+  }
+  .p-ilus--lista-grande li { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  .p-murales--lista-grande .p-mural > a, .p-ilus--lista-grande li > a { display: contents; }
+  .p-murales--lista-grande img, .p-ilus--lista-grande img { grid-column: 1; grid-row: 1 / -1; margin: 0; }
+  .p-murales--lista-grande img { aspect-ratio: 3 / 2; }
+  .p-ilus--lista-grande img { aspect-ratio: 4 / 5; max-height: 680px; }
+  .p-murales--lista-grande .p-mural > :not(a), .p-murales--lista-grande h3,
+  .p-ilus--lista-grande li > :not(a), .p-ilus--lista-grande h3 { grid-column: 2; }
+  .p-murales--lista-grande h3, .p-ilus--lista-grande h3 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
+  /* el enlace no tiene caja propia: el foco se marca en la foto */
+  .p-murales--lista-grande a:focus-visible img, .p-ilus--lista-grande a:focus-visible img { outline: var(--foco-ancho) solid var(--foco-color); outline-offset: 3px; }
+}
+
+@media (max-width: 860px) {
+  .p-ilus--mosaico .p-ilu--mayor { grid-row: auto; }
+  .p-ilus--mosaico .p-ilu--mayor img { flex: none; height: auto; min-height: 0; aspect-ratio: 4 / 3; }
+}
+@media (max-width: 760px) {
+  .p-murales--mosaico { grid-template-columns: 1fr; }
+  .p-murales--mosaico .p-mural, .p-murales--mosaico .p-mural--mayor { grid-column: auto; }
+  .p-murales--mosaico .p-mural img, .p-murales--mosaico .p-mural--ancho img { height: auto; aspect-ratio: 4 / 3; }
+}
+@media (max-width: 560px) { .p-ilus--mosaico .p-ilu--mayor { grid-column: auto; } }
+
+/* cifras: la trayectoria en números grandes */
+.p-cifras__lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 32px; margin: 0; padding-top: 32px; border-top: 1px solid var(--linea); }
+.p-cifras__lista div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; }
+.p-cifras__lista dd { margin: 0; font-family: var(--fuente-display); font-weight: var(--display-peso, 400); font-size: clamp(3.2rem, 7vw, 5.4rem); line-height: 0.9; }
+.p-cifras__lista dt { color: var(--suave); font-weight: 600; }
+.p-cifras__lineas { list-style: none; margin: 40px 0 0; padding: 0; }
+.p-cifras__lineas li { padding: 14px 0; border-top: 1px solid var(--linea); color: var(--suave); }
+.p-cifras__lineas li:last-child { border-bottom: 1px solid var(--linea); }
+
+/* obra destacada: foto a lo ancho y su historia */
+.p-destacada__foto { display: block; margin-bottom: 40px; }
+.p-destacada__foto img { width: 100%; height: min(80vh, 780px); object-fit: cover; }
+.p-destacada__texto { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 24px 56px; align-items: start; }
+.p-destacada__texto .p-kicker { margin-bottom: 12px; }
+.p-destacada__dato { margin: 12px 0 0; color: var(--suave); }
+.p-destacada__texto p { max-width: 58ch; }
+.p-destacada__cita { margin: 0 0 20px; }
+.p-destacada__cita p { margin: 0; font-family: var(--fuente-display); font-weight: var(--display-peso, 400); font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.15; }
+.p-destacada .fila-botones { margin-top: 24px; align-items: center; gap: 12px 24px; }
+@media (max-width: 760px) {
+  .p-destacada__foto { margin-bottom: 28px; }
+  .p-destacada__foto img { height: auto; aspect-ratio: 4 / 5; }
+  .p-destacada__texto { grid-template-columns: 1fr; }
+}
+
+/* cita */
+.p-cita figure { margin: 0 auto; padding: 56px 0; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+.p-cita blockquote { margin: 0; }
+.p-cita blockquote p { margin: 0; max-width: 22ch; font-family: var(--fuente-display); font-weight: var(--display-peso, 400); font-size: clamp(2rem, 4.6vw, 3.8rem); line-height: 1.05; text-wrap: balance; }
+.p-cita figcaption { margin-top: 20px; color: var(--suave); font-weight: 600; }
+
+/* contacto Premium: franja a lo ancho con el color de banda */
+.p-contacto--destacado {
+  margin-top: 96px; padding-top: 0; background: var(--banda); color: var(--sobre-banda);
+  --texto: var(--sobre-banda); --suave: var(--sobre-banda-suave); --tenue: var(--sobre-banda-suave);
+  --linea: color-mix(in srgb, var(--sobre-banda) 22%, transparent);
+}
+.p-contacto--destacado .wrap { padding: 96px 0; border-top: 0; }
+.p-contacto--destacado h2 { font-size: clamp(3rem, 7.4vw, 5.6rem); color: var(--sobre-banda); }
+.p-contacto--destacado .btn { min-height: 56px; padding-inline: 28px; font-size: 1.05rem; }
+.p-contacto--destacado .btn--contorno:hover { color: var(--banda); }
+@media (max-width: 860px) { .p-contacto--destacado { margin-top: 72px; } .p-contacto--destacado .wrap { padding: 64px 0; } }
+
+/* Premium: el botón de encargar también flota en escritorio */
+@media (min-width: 760px) {
+  .p-cta-fijo--premium { display: block; position: fixed; right: 24px; bottom: 24px; z-index: var(--capa-fijo); }
+  .p-cta-fijo--premium a { min-height: 54px; padding-inline: 26px; box-shadow: 0 10px 30px color-mix(in srgb, var(--banda) 35%, transparent); }
+  /* mientras se ve el botón de la cabecera no hace falta otro */
+  .p-cta-fijo--premium.p-cta-fijo--oculto, .p-cta-fijo--premium.p-cta-fijo--arriba { transform: translateY(calc(100% + 40px)); }
+}
+@media (min-width: 760px) and (prefers-reduced-motion: no-preference) {
+  .p-cta-fijo--premium { transition: transform var(--dur-lenta) var(--curva); }
 }
