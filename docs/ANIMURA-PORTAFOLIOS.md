@@ -91,5 +91,10 @@ Orden de Standard: murales, mapa, ilustraciones, firma, contacto (el del portafo
 1. Tipos, resolución y validación. **Hecho.**
 2. Extraer las secciones del perfil a componentes, sin cambio visible. **Hecho.**
 3. Standard con orden fijo y sin foto repetida. **Hecho.**
-4. Premium: bloques, estilos de portada y galería; configuración de BTAJ MX.
+4. Premium: bloques, estilos de portada y galería; configuración de BTAJ MX. **Hecho.**
+   - Portada (`secciones/portada.ts`): mismo marcado, composición por CSS. `foto-completa`: foto a toda la pantalla con la frase encima, sobre un degradado de `--banda`. `dividida`: frase y foto lado a lado desde 900 px. `tipografica`: frase grande y la foto como franja.
+   - Galería: `mosaico` alterna filas de dos con anchos 7/5 y 5/7 a la misma altura; en ilustraciones, la primera ocupa dos columnas y dos filas. `lista-grande`: una obra por fila, con su texto al lado. En el celular, ambas pasan a una columna.
+   - `cifras`: solo conteos que salen de las fichas (murales, municipios, ilustraciones, eventos), más los reconocimientos y eventos. Reemplaza la línea de trayectoria.
+   - `destacada`: foto a lo ancho, cita e historia de la obra. Es compacta si la obra es la de la portada. `cita`: texto grande con su fuente.
+   - Botón de encargo más prominente: el contacto va en una franja a lo ancho con `--banda`, y en escritorio el botón flota cuando la cabecera sale de la vista.
 5. Pruebas e2e (BTAJ Premium, La Calle del Café Standard, Premium inválido → Standard).

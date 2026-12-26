@@ -8,7 +8,7 @@ import type { VistaPerfil } from '../perfil.vista';
   template: `
     @let v = vista();
     @let a = v.artista;
-    <section class="p-seccion p-contacto" id="contacto" aria-labelledby="t-contacto">
+    <section class="p-seccion p-contacto" [class.p-contacto--destacado]="destacado()" id="contacto" aria-labelledby="t-contacto">
       <div class="wrap">
         <div>
           <h2 id="t-contacto">¿Tienes una barda?</h2>
@@ -33,4 +33,6 @@ import type { VistaPerfil } from '../perfil.vista';
 })
 export class PContacto {
   readonly vista = input.required<VistaPerfil>();
+  /** Premium: franja a lo ancho con el color de banda del tema */
+  readonly destacado = input(false);
 }

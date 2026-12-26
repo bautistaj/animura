@@ -14,7 +14,7 @@ export type BloqueResuelto =
   | { tipo: 'murales'; obras: Obra[]; compacto: boolean }
   | { tipo: 'ilustraciones'; obras: Obra[]; compacto: boolean }
   | { tipo: 'proceso'; obra: Obra }
-  | { tipo: 'destacada'; obra: Obra }
+  | { tipo: 'destacada'; obra: Obra; compacto: boolean }
   | { tipo: 'cita'; texto: string; fuente?: string }
   | { tipo: 'cifras' }
   | { tipo: 'mapa' }
@@ -81,7 +81,7 @@ function resolverBloque(b: BloquePremium, artista: Artista, obras: readonly Obra
     }
     case 'destacada': {
       const obra = obras.find((o) => o.slug === b.obra);
-      return obra ? { tipo: 'destacada', obra } : null;
+      return obra ? { tipo: 'destacada', obra, compacto: compacto([obra]) } : null;
     }
     case 'cita': {
       const texto = typeof b.texto === 'string' ? b.texto.trim() : '';

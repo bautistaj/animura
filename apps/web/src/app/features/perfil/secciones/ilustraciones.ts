@@ -1,10 +1,13 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { imageUrl, type Obra } from '@animura/shared';
+import { imageUrl, type Obra, type PresentacionGaleria } from '@animura/shared';
 import { srcsetDe } from '../../../shared/imagenes';
 import { portadaDe } from '../../../shared/texto';
 
-/** Ilustraciones y lienzos, en cuadrícula. */
+/**
+ * Ilustraciones y lienzos. cuadricula (Standard): de tres en tres; mosaico (Premium): la primera
+ * más grande y las demás a su lado; lista-grande (Premium): una por fila con su descripción al lado.
+ */
 @Component({
   selector: 'app-p-ilustraciones',
   imports: [RouterLink],
@@ -24,12 +27,12 @@ import { portadaDe } from '../../../shared/texto';
             </article>
           }
         } @else {
-        <ul class="p-ilus" role="list">
+        <ul class="p-ilus" [class]="'p-ilus--' + presentacion()" role="list">
           @for (o of obras(); track o.slug) {
             @let p = portada(o);
-            <li>
+            <li [class.p-ilu--mayor]="presentacion() === 'mosaico' && $first && obras().length > 1">
               <a [routerLink]="['/m', o.slug]">
-                <img [src]="img(p.id)" [srcset]="srcset(p.id)" sizes="(min-width: 860px) 30vw, 92vw" [alt]="p.alt" loading="lazy" />
+                <img [src]="img(p.id)" [srcset]="srcset(p.id)" [attr.sizes]="presentacion() === 'cuadricula' ? '(min-width: 860px) 30vw, 92vw' : '(min-width: 860px) 60vw, 92vw'" [alt]="p.alt" loading="lazy" />
                 <h3>{{ o.titulo }}</h3>
               </a>
               <p>{{ o.descripcion }}</p>
@@ -45,6 +48,7 @@ export class PIlustraciones {
   readonly obras = input.required<Obra[]>();
   /** Su única obra es la de la portada: sin repetir la foto */
   readonly compacto = input(false);
+  readonly presentacion = input<PresentacionGaleria | 'cuadricula'>('cuadricula');
   protected readonly portada = portadaDe;
   protected readonly srcset = srcsetDe;
   protected img(id: string): string {

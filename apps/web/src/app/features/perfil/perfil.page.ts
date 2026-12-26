@@ -11,6 +11,9 @@ import { PCabecera } from './secciones/cabecera';
 import { PComunidad } from './secciones/comunidad';
 import { PConfianza } from './secciones/confianza';
 import { PContacto } from './secciones/contacto';
+import { PCifras } from './secciones/cifras';
+import { PCita } from './secciones/cita';
+import { PDestacada } from './secciones/destacada';
 import { PFirma } from './secciones/firma';
 import { PIlustraciones } from './secciones/ilustraciones';
 import { PMapa } from './secciones/mapa';
@@ -26,7 +29,7 @@ import { PProceso } from './secciones/proceso';
  */
 @Component({
   selector: 'app-perfil-page',
-  imports: [BarraAnimura, PCabecera, PPortada, PConfianza, PMurales, PMapa, PProceso, PIlustraciones, PFirma, PContacto, PComunidad, PPie],
+  imports: [BarraAnimura, PCabecera, PPortada, PConfianza, PMurales, PMapa, PProceso, PIlustraciones, PFirma, PContacto, PComunidad, PPie, PCifras, PDestacada, PCita],
   template: `
     @let v = vista();
     @let pf = portafolio();
@@ -35,16 +38,19 @@ import { PProceso } from './secciones/proceso';
       <app-p-cabecera [vista]="v" [conMurales]="tiene('murales')" [conProceso]="tiene('proceso')" [conContacto]="tiene('contacto')" />
 
       <main [attr.data-variante]="pf.variante">
-        <app-p-portada [vista]="v" [obra]="pf.portada.obra" />
+        <app-p-portada [vista]="v" [obra]="pf.portada.obra" [estilo]="pf.portada.estilo" />
         @if (pf.variante === 'standard') { <app-p-confianza [vista]="v" /> }
         @for (b of pf.bloques; track $index) {
           @switch (b.tipo) {
-            @case ('murales') { <app-p-murales [vista]="v" [obras]="b.obras" [compacto]="b.compacto" /> }
-            @case ('ilustraciones') { <app-p-ilustraciones [obras]="b.obras" [compacto]="b.compacto" /> }
+            @case ('murales') { <app-p-murales [vista]="v" [obras]="b.obras" [compacto]="b.compacto" [presentacion]="pf.galeria" /> }
+            @case ('ilustraciones') { <app-p-ilustraciones [obras]="b.obras" [compacto]="b.compacto" [presentacion]="pf.galeria" /> }
+            @case ('cifras') { <app-p-cifras [vista]="v" /> }
+            @case ('destacada') { <app-p-destacada [vista]="v" [obra]="b.obra" [compacto]="b.compacto" /> }
+            @case ('cita') { <app-p-cita [texto]="b.texto" [fuente]="b.fuente" /> }
             @case ('proceso') { <app-p-proceso [obra]="b.obra" /> }
             @case ('mapa') { <app-p-mapa [vista]="v" /> }
             @case ('firma') { <app-p-firma [vista]="v" /> }
-            @case ('contacto') { <app-p-contacto [vista]="v" /> }
+            @case ('contacto') { <app-p-contacto [vista]="v" [destacado]="pf.variante === 'premium'" /> }
           }
         }
         <app-p-comunidad [vista]="v" />
@@ -53,7 +59,7 @@ import { PProceso } from './secciones/proceso';
       <app-p-pie [vista]="v" />
 
       @if (tiene('contacto')) {
-        <div class="p-cta-fijo" [class.p-cta-fijo--oculto]="contactoVisible()" [attr.inert]="contactoVisible() ? '' : null">
+        <div class="p-cta-fijo" [class.p-cta-fijo--premium]="pf.variante === 'premium'" [class.p-cta-fijo--oculto]="contactoVisible()" [class.p-cta-fijo--arriba]="cabeceraVisible()" [attr.inert]="contactoVisible() ? '' : null">
           <a class="btn btn--acento" href="#contacto">Encargar un mural</a>
         </div>
       }
@@ -80,15 +86,24 @@ export class PerfilPage {
 
   /** En el celular, el botón fijo de encargar se esconde cuando la sección de contacto ya está a la vista. */
   protected readonly contactoVisible = signal(false);
+  /** Premium en escritorio: el botón flotante espera a que la cabecera (con su botón) salga de la vista. */
+  protected readonly cabeceraVisible = signal(true);
 
   constructor() {
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
-      const contacto = this.host.nativeElement.querySelector('#contacto');
+      const raiz = this.host.nativeElement;
+      const contacto = raiz.querySelector('#contacto');
+      const cabecera = raiz.querySelector('.p-barra');
       if (!contacto || typeof IntersectionObserver === 'undefined') return;
       const io = new IntersectionObserver(([e]) => this.contactoVisible.set(e.isIntersecting), { rootMargin: '0px 0px -80px 0px' });
       io.observe(contacto);
-      destroyRef.onDestroy(() => io.disconnect());
+      const ioCabecera = new IntersectionObserver(([e]) => this.cabeceraVisible.set(e.isIntersecting));
+      if (cabecera) ioCabecera.observe(cabecera);
+      destroyRef.onDestroy(() => {
+        io.disconnect();
+        ioCabecera.disconnect();
+      });
     });
 
     effect(() => {

@@ -107,7 +107,7 @@ describe('Premium', () => {
     expect(r.variante).toBe('premium');
     expect(r.bloques).toEqual([
       { tipo: 'cita', texto: 'Pinto lo que el barrio reconoce.', fuente: 'Ana' },
-      { tipo: 'destacada', obra: sinProceso },
+      { tipo: 'destacada', obra: sinProceso, compacto: true }, // es la obra de la portada
       { tipo: 'proceso', obra: conProceso }, // sin `obra`: la primera con proceso
       { tipo: 'contacto' },
     ]);
