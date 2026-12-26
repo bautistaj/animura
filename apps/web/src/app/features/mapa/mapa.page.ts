@@ -6,7 +6,8 @@ import { TemaService } from '../../core/tema/tema.service';
 import type { DatosMapa } from '../../core/data/resolvers';
 import { Icono } from '../../shared/ui/icono';
 import { MapaMurales, type MarcaPin } from '../../shared/ui/mapa-murales';
-import { normalizar, portadaDe, unirNombres } from '../../shared/texto';
+import { portadaDe, unirNombres } from '../../shared/texto';
+import { coincideBusqueda, estadoUbicacion, nombresDeAutores, tienePin } from '../../core/data/filtros';
 
 /** Rutas / y /:artista/mapa — mapa a pantalla completa con hoja inferior (lienzo, artboard 01). */
 @Component({
@@ -56,7 +57,7 @@ import { normalizar, portadaDe, unirNombres } from '../../shared/texto';
                   <div>
                     <strong>{{ o.titulo }}</strong>
                     <span>{{ autoresDe(o) }}@if (o.ubicacion; as u) { · {{ u.municipio }} }</span>
-                    @if (!enMapa(o)) { <span class="m-tarjeta__nota">{{ o.ubicacion?.publica === false ? 'Ubicación privada' : 'Ubicación por confirmar' }}</span> }
+                    @if (estadoUbicacion(o); as e) { <span class="m-tarjeta__nota">{{ e === 'privada' ? 'Ubicación privada' : 'Ubicación por confirmar' }}</span> }
                     @if (o.ar) { <span class="chip chip--acento"><app-icono nombre="vivo" [tamano]="14" /> Cobra vida con Animura</span> }
                   </div>
                 </a>
@@ -88,11 +89,8 @@ export class MapaPage {
   });
 
   protected readonly visibles = computed(() => {
-    const q = normalizar(this.busqueda().trim());
-    if (!q) return this.datos().obras;
-    return this.datos().obras.filter((o) =>
-      normalizar([o.titulo, o.categoria, o.ubicacion?.lugar, o.ubicacion?.municipio, this.autoresDe(o)].join(' ')).includes(q),
-    );
+    const { obras, artistas } = this.datos();
+    return obras.filter((o) => coincideBusqueda(o, this.busqueda(), artistas));
   });
 
   protected readonly resumen = computed(() => {
@@ -100,7 +98,7 @@ export class MapaPage {
     const total = this.datos().obras.length;
     if (this.busqueda().trim()) return `${n} de ${total} murales`;
     const municipios = [...new Set(this.datos().obras.map((o) => o.ubicacion?.municipio).filter((m): m is string => !!m))];
-    const sinPin = this.datos().obras.filter((o) => !this.enMapa(o)).length;
+    const sinPin = this.datos().obras.filter((o) => !tienePin(o)).length;
     const pendientes = !sinPin
       ? ''
       : sinPin === total
@@ -125,13 +123,10 @@ export class MapaPage {
     return nombre.trim().charAt(0).toUpperCase();
   }
 
-  /** Igual que el filtro de pines de MapaMurales. */
-  protected enMapa(o: Obra): boolean {
-    return !!(o.ubicacion?.punto && o.ubicacion.publica);
-  }
+  protected readonly estadoUbicacion = estadoUbicacion;
 
   protected autoresDe(o: Obra): string {
-    return unirNombres(o.autores.map((au) => this.datos().artistas.find((a) => a.handle === au.handle)?.nombre ?? au.handle));
+    return unirNombres(nombresDeAutores(o, this.datos().artistas));
   }
 
   protected img(id: string): string {
