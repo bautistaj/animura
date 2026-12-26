@@ -125,3 +125,26 @@ No usar textos de error técnicos para el público. Los mensajes deben explicar 
 - No introducir una dependencia nueva sin explicar qué resuelve y su coste.
 - Mantener las hojas de estilo existentes (`mapa.css`, `perfil.css`, `obra.css`) o reorganizarlas solo si se reduce complejidad real.
 - La UI debe seguir funcionando si no se carga el mapa: la lista HTML es una alternativa funcional.
+
+## 11. Tokens implementados (Fase 1)
+
+Definidos en `apps/web/src/styles/tema.css`. Dos capas:
+
+### Plataforma (no cambian por artista)
+| Grupo | Tokens | Uso |
+|---|---|---|
+| Marca | `--animura-acento` `#FF6A2A`, `--animura-tinta` `#3A2925`, `--animura-crema` `#F5F1E8`, `--animura-crema-suave`, `--animura-carbon` `#15100E`, `--animura-carbon-2` | Identidad de Animura: barra de plataforma, tema fijo, contorno de pines y controles del mapa |
+| Radios | `--radio-0` 0, `--radio-chico` 4px, `--radio` 6px, `--radio-pildora` 999px | Controles: `--radio-chico`; superficies, fotos y botones de ícono: `--radio`; solo chips y filtros: `--radio-pildora` |
+| Espaciado | `--esp-1`…`--esp-9` (4, 8, 12, 16, 24, 32, 48, 72, 96 px) | Código nuevo; el existente se migra al tocarlo |
+| Texto | `--texto-xs` .8rem, `--texto-sm` .9rem, `--texto-base` 17px, `--texto-lg` 1.15rem | UI y metadatos |
+| Capas | `--capa-flotante` 2, `--capa-marcador` 3, `--capa-fijo` 40, `--capa-dialogo` 100 | z-index |
+| Movimiento | `--dur-rapida` 120ms, `--dur` 180ms, `--dur-lenta` 220ms, `--curva` | Con `prefers-reduced-motion: reduce` las duraciones valen 0 |
+| Foco | `--foco-ancho` 3px, `--foco-color` | `--foco-color` es el acento legible del tema (`--acento-texto`), ≥ 3:1 sobre el fondo |
+
+### Tema (colores de página)
+- **Sin artista** (`/`, `/404`, fichas sin portafolio): tema fijo de Animura en `:root:not([data-tema])`, oscuro, acento `#FF6A2A`. No sigue al modo del celular ni al botón de modo.
+- **Con artista**: `TemaService` pone `data-tema`, `data-tipografia` y `--acento` en `<html>`. Presets: `papel`, `noche`, `barda`, `cempasuchil`, `maguey`; `papel` y `barda` tienen variante oscura (`data-modo` o `prefers-color-scheme`).
+- La barra de plataforma (`app-barra-animura`) redefine las variables de tema dentro de sí para conservar la identidad de Animura sobre cualquier tema.
+
+### Contraste medido (Fase 1)
+Todas las parejas texto/fondo, acento como texto, texto sobre acento, foco y texto sobre banda superan 4.5:1 en el tema de Animura y en los cinco presets (claro y oscuro). Mínimo actual: 5.24:1 (texto sobre acento `#5B8DB8` en `barda`).

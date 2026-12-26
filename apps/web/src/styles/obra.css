@@ -4,14 +4,14 @@
 .f-foto__abrir { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .f-foto img { width: 100%; height: clamp(340px, 58dvh, 680px); object-fit: cover; }
 .f-flotante {
-  position: absolute; top: max(14px, env(safe-area-inset-top, 0px)); width: 48px; height: 48px; border-radius: 50%;
+  position: absolute; top: max(14px, env(safe-area-inset-top, 0px)); width: 48px; height: 48px; border-radius: var(--radio);
   display: grid; place-items: center; text-decoration: none; cursor: pointer;
   background: var(--bg); color: var(--texto); border: 2px solid var(--borde);
 }
 .f-flotante--izq { left: 14px; }
 .f-flotante--der { right: 14px; }
 .f-aviso {
-  position: absolute; top: 80px; right: 14px; padding: 8px 12px; border-radius: 999px;
+  position: absolute; top: 80px; right: 14px; padding: 8px 12px; border-radius: var(--radio);
   background: var(--banda); color: var(--sobre-banda); font-size: 0.85rem; font-weight: 600;
 }
 @media (min-width: 760px) {

@@ -31,6 +31,7 @@ scripts/
 - El dominio sale de `PUBLIC_BASE_URL` (`--define` en el build de Angular); nunca escribirlo en el código.
 - Coordenadas en GeoJSON `[lng, lat]`.
 - Plantilla por artista: la estructura del perfil es igual para todos; colores, acento y tipografía salen de `artistas.json → tema` (`preset`: papel, noche, barda, cempasuchil, maguey; `acento`; `tipografia`: cartel o limpia). En `perfil.css` usar solo variables del tema, nunca colores fijos.
+- Sin artista (`/`, `/404`, fichas sin portafolio) rige el tema fijo de Animura: oscuro, acento `#FF6A2A`, sin botón de modo. Variables de plataforma (`--animura-*`, `--radio*`, `--esp-*`, `--capa-*`, `--dur*`) en `styles/tema.css`; ver `docs/ANIMURA-DESIGN-SYSTEM.md` §11. Píldoras solo en chips y filtros.
 - Slugs y handles: minúsculas, números y guiones, sin acentos. Handles reservados: `m`, `ar`, `api`, `assets`, `media`, `panel`.
 - Rutas públicas estables (los QR dependen de ellas): `/`, `/:artista`, `/:artista/mapa`, `/m/:slug`, `/m/:slug/vivo`.
 - En Angular, nada de `window`/`document`/`localStorage` fuera de `afterNextRender` o `isPlatformBrowser` (prerender).
