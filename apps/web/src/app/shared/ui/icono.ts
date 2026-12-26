@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 
-export type NombreIcono = 'vivo' | 'volver' | 'compartir' | 'llegar' | 'instagram' | 'cerrar' | 'externo' | 'mapa';
+export type NombreIcono = 'vivo' | 'volver' | 'compartir' | 'llegar' | 'instagram' | 'cerrar' | 'externo' | 'mapa' | 'sol' | 'luna';
 
 /** Íconos de trazo, decorativos: el texto o aria-label va en el botón o enlace que los contiene. */
 @Component({
@@ -20,6 +20,8 @@ export type NombreIcono = 'vivo' | 'volver' | 'compartir' | 'llegar' | 'instagra
         @case ('instagram') { <rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.5 6.5h.01" /> }
         @case ('cerrar') { <path d="M6 6l12 12M18 6L6 18" /> }
         @case ('externo') { <path d="M7 17L17 7M9 7h8v8" /> }
+        @case ('sol') { <circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /> }
+        @case ('luna') { <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /> }
         @case ('mapa') { <path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" /> }
       }
     </svg>

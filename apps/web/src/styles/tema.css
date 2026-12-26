@@ -32,7 +32,7 @@
 
 /* El mapa general sigue el modo del celular (lienzo, nota del artboard 08). */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-tema]) {
+  :root:not([data-tema]):not([data-modo='claro']) {
     color-scheme: dark;
     --bg: #17110f;
     --superficie: #3a2e2a;
@@ -121,6 +121,74 @@
   --sobre-banda: #f4f0e8;
   --sobre-banda-suave: #d9d0c3;
   --acento-texto: color-mix(in oklab, var(--acento) 55%, #000);
+}
+
+/*
+ * Modo oscuro de los presets claros que lo tienen (papel, barda). Sigue al celular salvo que el
+ * visitante elija con el botón del perfil: ModoService pone data-modo="claro" | "oscuro" en <html>
+ * (y el script inline de index.html lo restaura antes de pintar, sin destello).
+ * Los selectores llevan :root para ganarle a [data-tema='…'] sin !important.
+ */
+@media (prefers-color-scheme: dark) {
+  :root[data-tema='papel']:not([data-modo='claro']) {
+    color-scheme: dark;
+    --bg: #14100e;
+    --superficie: #221b17;
+    --tarjeta: #1b1512;
+    --texto: #f2ece2;
+    --texto-suave: #cbbfb3;
+    --texto-tenue: #a49689;
+    --linea: #362c26;
+    --borde: #f2ece2;
+    --banda: #241c18;
+    --banda-2: #322823;
+    --sobre-banda: #f2ece2;
+    --sobre-banda-suave: #cbbfb3;
+    --acento-texto: var(--acento);
+  }
+  :root[data-tema='barda']:not([data-modo='claro']) {
+    color-scheme: dark;
+    --bg: #17110f;
+    --superficie: #3a2e2a;
+    --tarjeta: #241b18;
+    --texto: #f5f1e8;
+    --texto-suave: #cdbfb3;
+    --linea: rgba(245, 241, 232, 0.16);
+    --borde: #cdbfb3;
+    --banda: #221915;
+    --banda-2: #3a2e2a;
+    --acento-texto: var(--acento);
+  }
+}
+:root[data-tema='papel'][data-modo='oscuro'] {
+  color-scheme: dark;
+  --bg: #14100e;
+  --superficie: #221b17;
+  --tarjeta: #1b1512;
+  --texto: #f2ece2;
+  --texto-suave: #cbbfb3;
+  --texto-tenue: #a49689;
+  --linea: #362c26;
+  --borde: #f2ece2;
+  --banda: #241c18;
+  --banda-2: #322823;
+  --sobre-banda: #f2ece2;
+  --sobre-banda-suave: #cbbfb3;
+  --acento-texto: var(--acento);
+}
+:root[data-tema='barda'][data-modo='oscuro'],
+:root:not([data-tema])[data-modo='oscuro'] {
+  color-scheme: dark;
+  --bg: #17110f;
+  --superficie: #3a2e2a;
+  --tarjeta: #241b18;
+  --texto: #f5f1e8;
+  --texto-suave: #cdbfb3;
+  --linea: rgba(245, 241, 232, 0.16);
+  --borde: #cdbfb3;
+  --banda: #221915;
+  --banda-2: #3a2e2a;
+  --acento-texto: var(--acento);
 }
 
 /* Tipografía de títulos por artista (artistas.json → tema.tipografia) */

@@ -88,3 +88,22 @@ dialog.lightbox::backdrop { background: rgba(10, 7, 6, 0.9); }
 .vacia h1 { font-size: clamp(3rem, 12vw, 6rem); margin: 0; }
 .vacia p { margin: 0; color: var(--texto-suave); }
 .vacia .btn { justify-self: center; }
+
+/* ---------- modo claro/oscuro (shared/ui/modo-toggle) ---------- */
+.modo {
+  display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -2px -10px -2px 0;
+  border: 0; border-radius: 999px; background: none; color: var(--texto-suave); cursor: pointer;
+}
+.modo:hover { color: var(--texto); background: color-mix(in srgb, var(--texto) 8%, transparent); }
+.modo > span { display: contents; }
+/* Se muestra el ícono del modo al que se cambia: luna en claro, sol en oscuro. Mismas reglas que tema.css. */
+.modo__sol { display: none !important; }
+:root[data-modo='oscuro'] .modo__luna { display: none !important; }
+:root[data-modo='oscuro'] .modo__sol { display: contents !important; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-modo='claro']) .modo__luna { display: none !important; }
+  :root:not([data-modo='claro']) .modo__sol { display: contents !important; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body { transition: background-color 0.2s ease, color 0.2s ease; }
+}

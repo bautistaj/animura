@@ -19,7 +19,8 @@
 .p-animura .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
 .p-animura__marca { font-weight: 700; text-decoration: none; }
 .p-animura__marca span { margin-left: 4px; padding: 2px 7px; border: 1px solid var(--linea); border-radius: 999px; font-size: 0.72rem; font-weight: 600; color: var(--tenue); }
-.p-animura nav { display: flex; gap: 18px; }
+.p-animura nav { display: flex; align-items: center; gap: 18px; white-space: nowrap; }
+.p-animura__marca { white-space: nowrap; }
 .p-animura nav a { color: var(--suave); text-decoration: none; padding: 10px 0; }
 .p-animura nav a:hover { color: var(--texto); text-decoration: underline; }
 
@@ -138,4 +139,8 @@
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
   }
   .p-cta-fijo a { display: flex; width: 100%; min-height: 50px; }
+  .p-cta-fijo--oculto { transform: translateY(110%); }
+}
+@media (max-width: 759px) and (prefers-reduced-motion: no-preference) {
+  .p-cta-fijo { transition: transform 0.2s ease; }
 }
