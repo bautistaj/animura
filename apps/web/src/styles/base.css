@@ -13,7 +13,7 @@ body {
 img { display: block; max-width: 100%; }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
-:focus-visible { outline: 3px solid var(--acento); outline-offset: 3px; }
+:focus-visible { outline: var(--foco-ancho) solid var(--foco-color); outline-offset: 3px; }
 
 h1, h2, h3, .display {
   font-family: var(--fuente-display);
@@ -38,10 +38,15 @@ h1, h2, h3, .display {
 /* ---------- botones ---------- */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 9px;
-  min-height: 52px; padding: 13px 24px; border-radius: 999px;
+  min-height: 52px; padding: 13px 24px; border-radius: var(--radio-chico);
   font-weight: 700; font-size: 1rem; line-height: 1.2; text-decoration: none; text-align: center;
   border: 2px solid transparent; cursor: pointer; background: none;
+  transition: background-color var(--dur-rapida) var(--curva), border-color var(--dur-rapida) var(--curva),
+    color var(--dur-rapida) var(--curva), transform var(--dur-rapida) var(--curva);
 }
+.btn:active { transform: translateY(1px); }
+/* Deshabilitado: no depende solo del color (opacidad + cursor + sin interacción) */
+.btn:disabled, .btn[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; pointer-events: none; transform: none; }
 .btn svg { flex-shrink: 0; }
 .btn--acento { background: var(--acento); color: var(--sobre-acento); }
 .btn--acento:hover { filter: brightness(1.08); }
@@ -60,13 +65,13 @@ h1, h2, h3, .display {
   background: var(--acento); color: var(--sobre-acento);
   border: 2px solid var(--borde); box-shadow: 0 5px 0 var(--borde);
   font-family: var(--fuente-display); font-size: 1.4rem; letter-spacing: 0.04em; text-transform: uppercase; text-decoration: none;
-  transition: transform 0.12s ease, box-shadow 0.12s ease;
+  transition: transform var(--dur-rapida) var(--curva), box-shadow var(--dur-rapida) var(--curva);
 }
 .btn-vivo:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--borde); }
 
 .chip {
   display: inline-flex; align-items: center; gap: 6px;
-  padding: 5px 12px; border-radius: 999px;
+  padding: 5px 12px; border-radius: var(--radio-pildora);
   font-size: 0.8rem; font-weight: 700; line-height: 1.3;
 }
 .chip--acento { background: var(--acento); color: var(--sobre-acento); }
@@ -74,14 +79,14 @@ h1, h2, h3, .display {
 
 /* ---------- lightbox ---------- */
 dialog.lightbox { border: 0; padding: 0; background: transparent; max-width: min(94vw, 1080px); max-height: 94dvh; overflow: visible; }
-dialog.lightbox::backdrop { background: rgba(10, 7, 6, 0.9); }
+dialog.lightbox::backdrop { background: color-mix(in srgb, var(--animura-carbon) 92%, transparent); }
 .lightbox__marco { position: relative; margin: 0; }
-.lightbox img { width: 100%; max-height: 82dvh; object-fit: contain; border-radius: 14px; }
+.lightbox img { width: 100%; max-height: 82dvh; object-fit: contain; border-radius: var(--radio); }
 .lightbox__cerrar {
-  position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: 999px; border: 0;
+  position: absolute; top: 10px; right: 10px; width: 44px; height: 44px; border-radius: var(--radio); border: 0;
   background: var(--banda); color: var(--sobre-banda); cursor: pointer; display: grid; place-items: center;
 }
-.lightbox figcaption { color: #f5f1e8; text-align: center; font-weight: 600; margin: 12px 0 0; }
+.lightbox figcaption { color: var(--animura-crema); text-align: center; font-weight: 600; margin: 12px 0 0; }
 
 /* ---------- 404 ---------- */
 .vacia { min-height: 100dvh; display: grid; place-content: center; gap: 18px; padding: 40px 20px; text-align: center; }
@@ -92,7 +97,7 @@ dialog.lightbox::backdrop { background: rgba(10, 7, 6, 0.9); }
 /* ---------- modo claro/oscuro (shared/ui/modo-toggle) ---------- */
 .modo {
   display: inline-grid; place-items: center; width: 44px; height: 44px; margin: -2px -10px -2px 0;
-  border: 0; border-radius: 999px; background: none; color: var(--texto-suave); cursor: pointer;
+  border: 0; border-radius: var(--radio); background: none; color: var(--texto-suave); cursor: pointer;
 }
 .modo:hover { color: var(--texto); background: color-mix(in srgb, var(--texto) 8%, transparent); }
 .modo > span { display: contents; }
@@ -105,5 +110,28 @@ dialog.lightbox::backdrop { background: rgba(10, 7, 6, 0.9); }
   :root:not([data-modo='claro']) .modo__sol { display: contents !important; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  body { transition: background-color 0.2s ease, color 0.2s ease; }
+  body { transition: background-color var(--dur-lenta) var(--curva), color var(--dur-lenta) var(--curva); }
 }
+
+/* ---------- barra de la plataforma (shared/ui/barra-animura) ----------
+   Identidad fija de Animura sobre cualquier tema de artista: redefine las variables de tema
+   solo dentro de la barra, así sus hijos (enlaces, botón de modo) toman los colores de la plataforma. */
+.barra-animura {
+  --texto: var(--animura-crema);
+  --texto-suave: var(--animura-crema-suave);
+  --foco-color: var(--animura-acento);
+  background: var(--animura-carbon); color: var(--texto);
+  border-bottom: 1px solid color-mix(in srgb, var(--animura-crema) 14%, transparent);
+  font-size: var(--texto-sm);
+}
+.barra-animura .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3); min-height: 44px; }
+.barra-animura__marca { display: inline-flex; align-items: center; gap: var(--esp-2); min-height: 44px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.barra-animura__marca span {
+  padding: 1px 7px; border: 1px solid var(--animura-acento); border-radius: var(--radio-pildora);
+  color: var(--animura-acento); font-size: 0.72rem; font-weight: 600;
+}
+.barra-animura nav { display: flex; align-items: center; gap: var(--esp-4); white-space: nowrap; }
+.barra-animura nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--texto-suave); text-decoration: none; }
+.barra-animura nav a:hover { color: var(--texto); text-decoration: underline; text-underline-offset: 4px; }
+.barra-animura .modo:hover { background: color-mix(in srgb, var(--animura-crema) 10%, transparent); }
+@media (max-width: 620px) { .barra-animura__largo { display: none; } }

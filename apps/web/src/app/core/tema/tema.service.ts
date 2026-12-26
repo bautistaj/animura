@@ -4,6 +4,7 @@ import type { Artista, PresetTema } from '@animura/shared';
 import { ModoService } from './modo.service';
 
 /** Color de la barra del navegador por preset (igual a --bg en styles/tema.css). */
+const FONDO_ANIMURA = '#15100e';
 const FONDO: Record<PresetTema, string> = {
   papel: '#f4f0e8',
   noche: '#17110f',
@@ -16,7 +17,7 @@ const FONDO: Record<PresetTema, string> = {
  * Aplica el tema del artista (preset + acento + tipografía) en <html>, para que el fondo,
  * el overscroll y la barra del navegador también lo tomen. Usa DOCUMENT de
  * Angular, así que funciona igual en el prerender que en el navegador.
- * Sin artista (mapa general), queda el tema por defecto: claro u oscuro según el celular.
+ * Sin artista (mapa global, 404, fichas sin portafolio) queda el tema fijo de Animura, siempre oscuro.
  */
 @Injectable({ providedIn: 'root' })
 export class TemaService {
@@ -36,7 +37,7 @@ export class TemaService {
       html.removeAttribute('data-tema');
       html.removeAttribute('data-tipografia');
       html.style.removeProperty('--acento');
-      this.meta.updateTag({ name: 'theme-color', content: FONDO.barda });
+      this.meta.updateTag({ name: 'theme-color', content: FONDO_ANIMURA });
     }
     this.modo.preset.set(tema?.preset ?? null);
     this.modo.sincronizarBarra();

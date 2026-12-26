@@ -5,7 +5,8 @@ import { SeoService } from '../../core/seo/seo.service';
 import { TemaService } from '../../core/tema/tema.service';
 import type { DatosPerfil } from '../../core/data/resolvers';
 import { Icono } from '../../shared/ui/icono';
-import { ModoToggle } from '../../shared/ui/modo-toggle';
+import { BarraAnimura } from '../../shared/ui/barra-animura';
+import { UNIRSE_URL } from '../../core/plataforma';
 import {
   PASOS_PROCESO,
   coautores,
@@ -24,22 +25,12 @@ import {
  */
 @Component({
   selector: 'app-perfil-page',
-  imports: [RouterLink, Icono, ModoToggle],
+  imports: [RouterLink, Icono, BarraAnimura],
   template: `
     @let a = datos().artista;
     @let ig = a.instagram ? ig_(a.instagram) : null;
     <div class="perfil">
-      <div class="p-animura">
-        <div class="wrap">
-          <a routerLink="/" class="p-animura__marca">Animura <span>Beta</span></a>
-          <nav aria-label="Animura">
-            <a routerLink="/">Mapa<span class="solo-grande"> de murales</span></a>
-            @if (otros().length) { <a href="#artistas" class="solo-grande">Artistas</a> }
-            <a [href]="unirseUrl" target="_blank" rel="noopener">Soy artista</a>
-            <app-modo-toggle />
-          </nav>
-        </div>
-      </div>
+      <app-barra-animura [conArtistas]="otros().length > 0" />
 
       <header class="p-barra">
         <div class="wrap">
@@ -261,8 +252,7 @@ export class PerfilPage {
     return corte < 0 ? [bio, ''] : [bio.slice(0, corte + 1), bio.slice(corte + 2)];
   });
 
-  /** Contacto de la beta de Animura (mientras no exista el registro con Instagram). */
-  protected readonly unirseUrl = 'https://ig.me/m/btaj_mx';
+  protected readonly unirseUrl = UNIRSE_URL;
 
   protected readonly frase = computed(() => this.datos().artista.frase ?? this.lema()?.[0] ?? this.datos().artista.nombre);
   protected readonly subtitulo = computed(() => (this.datos().artista.frase ? '' : (this.lema()?.[1] ?? '')));

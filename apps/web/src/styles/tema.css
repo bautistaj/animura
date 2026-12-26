@@ -1,12 +1,65 @@
 /*
- * Tema por artista. Los cuatro presets vienen del lienzo de diseño (artboard 08 · Tema):
- * Noche, Barda, Cempasúchil y Maguey. El acento lo elige cada artista (artistas.json → tema.acento)
- * y TemaService lo pone en <html> junto con data-tema.
+ * Dos capas de variables:
  *
- * --banda es el bloque de contraste del portafolio v2 (portada, proceso, pie).
+ * 1. Plataforma (no cambian por artista): marca Animura, radios, espaciado, escala de texto,
+ *    capas y movimiento. Prefijos --animura-*, --radio*, --esp-*, --texto-{xs,sm,base,lg}, --capa-*, --dur*.
+ *    Documentadas en docs/ANIMURA-DESIGN-SYSTEM.md (tokens de plataforma).
+ *
+ * 2. Tema (colores de la página): --bg, --texto, --acento, etc.
+ *    - Sin artista (mapa global, 404, fichas sin portafolio): tema fijo de Animura, oscuro, con
+ *      acento #FF6A2A. No sigue al modo del celular ni al botón de modo (decisión de producto).
+ *    - Con artista: TemaService pone data-tema="<preset>", data-tipografia y --acento en <html>.
+ *      Los presets vienen del lienzo de diseño (artboard 08 · Tema).
+ *
+ * --banda es el bloque de contraste del portafolio (portada, proceso, pie).
  * --acento-texto es el acento cuando va como texto: en los temas claros se oscurece para leerse (4.5:1).
  */
 :root {
+  /* ---------- plataforma ---------- */
+  --animura-acento: #ff6a2a;
+  --animura-tinta: #3a2925; /* contorno de pines y controles del mapa */
+  --animura-crema: #f5f1e8;
+  --animura-carbon: #15100e;
+  --animura-carbon-2: #241c18;
+  --animura-crema-suave: #cdbfb3;
+
+  /* geometría: esquinas rectas o moderadas; la píldora solo para chips y filtros */
+  --radio-0: 0;
+  --radio-chico: 4px;
+  --radio: 6px;
+  --radio-pildora: 999px;
+
+  --esp-1: 4px;
+  --esp-2: 8px;
+  --esp-3: 12px;
+  --esp-4: 16px;
+  --esp-5: 24px;
+  --esp-6: 32px;
+  --esp-7: 48px;
+  --esp-8: 72px;
+  --esp-9: 96px;
+
+  --texto-xs: 0.8rem;
+  --texto-sm: 0.9rem;
+  --texto-base: 1.0625rem; /* 17px */
+  --texto-lg: 1.15rem;
+
+  --capa-flotante: 2; /* cabecera y hoja sobre el mapa */
+  --capa-marcador: 3;
+  --capa-fijo: 40; /* botón fijo de encargar */
+  --capa-dialogo: 100;
+
+  --dur-rapida: 120ms;
+  --dur: 180ms;
+  --dur-lenta: 220ms;
+  --curva: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  --foco-ancho: 3px;
+
+  --fuente-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --fuente-texto: 'Archivo', system-ui, sans-serif;
+
+  /* ---------- tema base (lo heredan los presets en lo que no redefinen) ---------- */
   color-scheme: light;
   --bg: #f5f1e8;
   --superficie: #e6d3bc;
@@ -19,32 +72,37 @@
   --banda-2: #3a2e2a;
   --sobre-banda: #f5f1e8;
   --sobre-banda-suave: #d9cfc4;
-  --acento: #e8892b;
+  --acento: var(--animura-acento);
   --sobre-acento: #1c1200;
   --acento-texto: color-mix(in oklab, var(--acento) 58%, #000);
   --acento-en-banda: var(--acento);
-
-  --fuente-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
-  --fuente-texto: 'Archivo', system-ui, sans-serif;
-  --radio: 18px;
-  --radio-chico: 12px;
+  /* El foco usa el acento legible: en temas claros el acento puro no llega a 3:1 sobre el fondo. */
+  --foco-color: var(--acento-texto);
 }
 
-/* El mapa general sigue el modo del celular (lienzo, nota del artboard 08). */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-tema]):not([data-modo='claro']) {
-    color-scheme: dark;
-    --bg: #17110f;
-    --superficie: #3a2e2a;
-    --tarjeta: #241b18;
-    --texto: #f5f1e8;
-    --texto-suave: #cdbfb3;
-    --linea: rgba(245, 241, 232, 0.16);
-    --borde: #cdbfb3;
-    --banda: #221915;
-    --banda-2: #3a2e2a;
-    --acento-texto: var(--acento);
-  }
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-rapida: 0ms; --dur: 0ms; --dur-lenta: 0ms; }
+}
+
+/* Tema fijo de Animura: páginas sin artista. */
+:root:not([data-tema]) {
+  color-scheme: dark;
+  --bg: var(--animura-carbon);
+  --superficie: #231a17;
+  --tarjeta: #1d1613;
+  --texto: var(--animura-crema);
+  --texto-suave: var(--animura-crema-suave);
+  --texto-tenue: #a39588;
+  --linea: rgba(245, 241, 232, 0.16);
+  --borde: var(--animura-crema-suave);
+  --banda: var(--animura-carbon-2);
+  --banda-2: #322823;
+  --sobre-banda: var(--animura-crema);
+  --sobre-banda-suave: var(--animura-crema-suave);
+  --acento: var(--animura-acento);
+  --sobre-acento: #1a0d05;
+  --acento-texto: var(--acento);
+  --foco-color: var(--acento);
 }
 
 [data-tema='noche'] {
@@ -176,8 +234,7 @@
   --sobre-banda-suave: #cbbfb3;
   --acento-texto: var(--acento);
 }
-:root[data-tema='barda'][data-modo='oscuro'],
-:root:not([data-tema])[data-modo='oscuro'] {
+:root[data-tema='barda'][data-modo='oscuro'] {
   color-scheme: dark;
   --bg: #17110f;
   --superficie: #3a2e2a;

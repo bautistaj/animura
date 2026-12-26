@@ -8,7 +8,7 @@ export type Modo = 'sistema' | 'claro' | 'oscuro';
 const CLAVE = 'animura-modo';
 
 /** Presets claros con variante oscura en styles/tema.css. Noche y Maguey ya son oscuros. */
-const CON_OSCURO: ReadonlySet<PresetTema | null> = new Set<PresetTema | null>(['papel', 'barda', null]);
+const CON_OSCURO: ReadonlySet<PresetTema | null> = new Set<PresetTema | null>(['papel', 'barda']);
 
 /**
  * Modo claro/oscuro. Por defecto sigue al celular (prefers-color-scheme); si el visitante usa el
@@ -25,13 +25,13 @@ export class ModoService {
 
   readonly modo = signal<Modo>(this.leerInicial());
   private readonly sistemaOscuro = signal(this.consulta?.matches ?? false);
-  /** Preset del tema actual (TemaService lo actualiza); null = tema por defecto del sitio. */
+  /** Preset del tema actual (TemaService lo actualiza); null = tema fijo de Animura (oscuro, sin botón). */
   readonly preset = signal<PresetTema | null>(null);
 
   readonly disponible = computed(() => CON_OSCURO.has(this.preset()));
   readonly oscuro = computed(() => {
     const preset = this.preset();
-    if (preset === 'noche' || preset === 'maguey') return true;
+    if (preset === null || preset === 'noche' || preset === 'maguey') return true;
     if (!this.disponible()) return false;
     const m = this.modo();
     return m === 'oscuro' || (m === 'sistema' && this.sistemaOscuro());

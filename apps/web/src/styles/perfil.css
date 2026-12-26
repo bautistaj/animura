@@ -14,16 +14,6 @@
 .p-link { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; color: var(--texto); text-underline-offset: 4px; }
 .p-link:hover { color: var(--acento-texto); }
 
-/* barra de Animura (plataforma) */
-.p-animura { border-bottom: 1px solid var(--linea); font-size: 0.85rem; }
-.p-animura .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; }
-.p-animura__marca { font-weight: 700; text-decoration: none; }
-.p-animura__marca span { margin-left: 4px; padding: 2px 7px; border: 1px solid var(--linea); border-radius: 999px; font-size: 0.72rem; font-weight: 600; color: var(--tenue); }
-.p-animura nav { display: flex; align-items: center; gap: 18px; white-space: nowrap; }
-.p-animura__marca { white-space: nowrap; }
-.p-animura nav a { color: var(--suave); text-decoration: none; padding: 10px 0; }
-.p-animura nav a:hover { color: var(--texto); text-decoration: underline; }
-
 /* encabezado del artista */
 .p-barra .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 76px; }
 .p-barra .marca { font-size: 1.45rem; }
@@ -66,7 +56,7 @@
 .p-murales { display: grid; grid-template-columns: 1fr 1fr; gap: 56px 32px; }
 .p-mural--ancho { grid-column: 1 / -1; }
 .p-mural > a { display: block; text-decoration: none; }
-.p-mural img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 18px; transition: opacity 0.15s ease; }
+.p-mural img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 18px; transition: opacity var(--dur-rapida) var(--curva); }
 .p-mural--ancho img { aspect-ratio: 16 / 9; }
 .p-mural > a:hover img { opacity: 0.92; }
 .p-mural > a:hover h3 { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
@@ -134,7 +124,7 @@
 .p-cta-fijo { display: none; }
 @media (max-width: 759px) {
   .p-cta-fijo {
-    display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--capa-fijo);
     background: var(--bg); border-top: 1px solid var(--linea);
     padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
   }
@@ -142,5 +132,5 @@
   .p-cta-fijo--oculto { transform: translateY(110%); }
 }
 @media (max-width: 759px) and (prefers-reduced-motion: no-preference) {
-  .p-cta-fijo { transition: transform 0.2s ease; }
+  .p-cta-fijo { transition: transform var(--dur-lenta) var(--curva); }
 }
