@@ -25,7 +25,7 @@ import { PProceso } from './secciones/proceso';
 /**
  * Ruta /:artista — portafolio Standard o Premium (docs/ANIMURA-PORTAFOLIOS.md).
  * resolverPortafolio() decide la variante y los bloques con datos; aquí solo se pintan en orden
- * con las secciones de features/perfil/secciones. Colores, acento y tipografía: TemaService.
+ * con las secciones de features/perfil/secciones. `data-bloque` marca el orden (lo usan las pruebas e2e). Colores, acento y tipografía: TemaService.
  */
 @Component({
   selector: 'app-perfil-page',
@@ -42,15 +42,15 @@ import { PProceso } from './secciones/proceso';
         @if (pf.variante === 'standard') { <app-p-confianza [vista]="v" /> }
         @for (b of pf.bloques; track $index) {
           @switch (b.tipo) {
-            @case ('murales') { <app-p-murales [vista]="v" [obras]="b.obras" [compacto]="b.compacto" [presentacion]="pf.galeria" /> }
-            @case ('ilustraciones') { <app-p-ilustraciones [obras]="b.obras" [compacto]="b.compacto" [presentacion]="pf.galeria" /> }
-            @case ('cifras') { <app-p-cifras [vista]="v" /> }
-            @case ('destacada') { <app-p-destacada [vista]="v" [obra]="b.obra" [compacto]="b.compacto" /> }
-            @case ('cita') { <app-p-cita [texto]="b.texto" [fuente]="b.fuente" /> }
-            @case ('proceso') { <app-p-proceso [obra]="b.obra" /> }
-            @case ('mapa') { <app-p-mapa [vista]="v" /> }
-            @case ('firma') { <app-p-firma [vista]="v" /> }
-            @case ('contacto') { <app-p-contacto [vista]="v" [destacado]="pf.variante === 'premium'" /> }
+            @case ('murales') { <app-p-murales data-bloque="murales" [vista]="v" [obras]="b.obras" [compacto]="b.compacto" [presentacion]="pf.galeria" /> }
+            @case ('ilustraciones') { <app-p-ilustraciones data-bloque="ilustraciones" [obras]="b.obras" [compacto]="b.compacto" [presentacion]="pf.galeria" /> }
+            @case ('cifras') { <app-p-cifras data-bloque="cifras" [vista]="v" /> }
+            @case ('destacada') { <app-p-destacada data-bloque="destacada" [vista]="v" [obra]="b.obra" [compacto]="b.compacto" /> }
+            @case ('cita') { <app-p-cita data-bloque="cita" [texto]="b.texto" [fuente]="b.fuente" /> }
+            @case ('proceso') { <app-p-proceso data-bloque="proceso" [obra]="b.obra" /> }
+            @case ('mapa') { <app-p-mapa data-bloque="mapa" [vista]="v" /> }
+            @case ('firma') { <app-p-firma data-bloque="firma" [vista]="v" /> }
+            @case ('contacto') { <app-p-contacto data-bloque="contacto" [vista]="v" [destacado]="pf.variante === 'premium'" /> }
           }
         }
         <app-p-comunidad [vista]="v" />

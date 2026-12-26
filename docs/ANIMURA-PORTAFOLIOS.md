@@ -97,4 +97,6 @@ Orden de Standard: murales, mapa, ilustraciones, firma, contacto (el del portafo
    - `cifras`: solo conteos que salen de las fichas (murales, municipios, ilustraciones, eventos), más los reconocimientos y eventos. Reemplaza la línea de trayectoria.
    - `destacada`: foto a lo ancho, cita e historia de la obra. Es compacta si la obra es la de la portada. `cita`: texto grande con su fuente.
    - Botón de encargo más prominente: el contacto va en una franja a lo ancho con `--banda`, y en escritorio el botón flota cuando la cabecera sale de la vista.
-5. Pruebas e2e (BTAJ Premium, La Calle del Café Standard, Premium inválido → Standard).
+5. Pruebas (BTAJ Premium, La Calle del Café Standard, Premium inválido → Standard). **Hecho.**
+   - `e2e/portafolios.spec.ts`, guiado por `data/artistas.json`: cada Premium tiene `data-variante="premium"`, sus bloques (`[data-bloque]`) siguen el orden configurado, y proceso, destacadas, cifras y contacto destacado se ven. En escritorio, el botón flotante espera a que salga la cabecera y se esconde en el contacto. Cada Standard queda sin bloques Premium y sin foto repetida.
+   - `perfil.page.spec.ts` renderiza el perfil con TestBed y una config armada en la prueba: Premium válido en su orden, y Premium sin `premium` o sin bloques con datos → Standard. El e2e no puede probarlo porque el build prerenderiza la config real.
