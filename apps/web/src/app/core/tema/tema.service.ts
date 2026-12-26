@@ -1,6 +1,7 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Meta } from '@angular/platform-browser';
 import type { Artista, PresetTema } from '@animura/shared';
+import { ModoService } from './modo.service';
 
 /** Color de la barra del navegador por preset (igual a --bg en styles/tema.css). */
 const FONDO: Record<PresetTema, string> = {
@@ -21,6 +22,7 @@ const FONDO: Record<PresetTema, string> = {
 export class TemaService {
   private readonly doc = inject(DOCUMENT);
   private readonly meta = inject(Meta);
+  private readonly modo = inject(ModoService);
 
   aplicar(artista: Pick<Artista, 'tema'> | null | undefined): void {
     const html = this.doc.documentElement;
@@ -36,5 +38,7 @@ export class TemaService {
       html.style.removeProperty('--acento');
       this.meta.updateTag({ name: 'theme-color', content: FONDO.barda });
     }
+    this.modo.preset.set(tema?.preset ?? null);
+    this.modo.sincronizarBarra();
   }
 }

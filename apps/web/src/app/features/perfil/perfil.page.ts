@@ -1,10 +1,11 @@
-import { Component, computed, effect, inject, input } from '@angular/core';
+import { Component, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { imageUrl, type Obra } from '@animura/shared';
 import { SeoService } from '../../core/seo/seo.service';
 import { TemaService } from '../../core/tema/tema.service';
 import type { DatosPerfil } from '../../core/data/resolvers';
 import { Icono } from '../../shared/ui/icono';
+import { ModoToggle } from '../../shared/ui/modo-toggle';
 import {
   PASOS_PROCESO,
   coautores,
@@ -23,7 +24,7 @@ import {
  */
 @Component({
   selector: 'app-perfil-page',
-  imports: [RouterLink, Icono],
+  imports: [RouterLink, Icono, ModoToggle],
   template: `
     @let a = datos().artista;
     @let ig = a.instagram ? ig_(a.instagram) : null;
@@ -32,9 +33,10 @@ import {
         <div class="wrap">
           <a routerLink="/" class="p-animura__marca">Animura <span>Beta</span></a>
           <nav aria-label="Animura">
-            <a routerLink="/">Mapa de murales</a>
+            <a routerLink="/">Mapa<span class="solo-grande"> de murales</span></a>
             @if (otros().length) { <a href="#artistas" class="solo-grande">Artistas</a> }
             <a [href]="unirseUrl" target="_blank" rel="noopener">Soy artista</a>
+            <app-modo-toggle />
           </nav>
         </div>
       </div>
@@ -224,7 +226,7 @@ import {
       </footer>
 
       @if (hayContacto()) {
-        <div class="p-cta-fijo">
+        <div class="p-cta-fijo" [class.p-cta-fijo--oculto]="contactoVisible()" [attr.inert]="contactoVisible() ? '' : null">
           <a class="btn btn--acento" href="#contacto">Encargar un mural</a>
         </div>
       }
@@ -235,6 +237,10 @@ export class PerfilPage {
   readonly datos = input.required<DatosPerfil>();
   private readonly seo = inject(SeoService);
   private readonly tema = inject(TemaService);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+
+  /** En el celular, el botón fijo de encargar se esconde cuando la sección de contacto ya está a la vista. */
+  protected readonly contactoVisible = signal(false);
 
   protected readonly portada = portadaDe;
   protected readonly ig_ = instagramUrl;
@@ -355,6 +361,15 @@ export class PerfilPage {
   }
 
   constructor() {
+    const destroyRef = inject(DestroyRef);
+    afterNextRender(() => {
+      const contacto = this.host.nativeElement.querySelector('#contacto');
+      if (!contacto || typeof IntersectionObserver === 'undefined') return;
+      const io = new IntersectionObserver(([e]) => this.contactoVisible.set(e.isIntersecting), { rootMargin: '0px 0px -80px 0px' });
+      io.observe(contacto);
+      destroyRef.onDestroy(() => io.disconnect());
+    });
+
     effect(() => {
       const { artista } = this.datos();
       const portada = this.destacada();
