@@ -19,9 +19,11 @@
     "dev:ar": "npm run data && npx serve apps/ar --config serve.json",
     "qr": "node scripts/generate-qr-plate.mjs",
     "ar:setup": "npm install --no-save mind-ar@^1.2.5 canvas@^3.2.3",
-    "ar:target": "node scripts/compile-target.mjs"
+    "ar:target": "node scripts/compile-target.mjs",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "~1.66.1",
     "qrcode": "^1.5.4",
     "sharp": "^0.34.0"
   }

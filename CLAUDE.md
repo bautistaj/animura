@@ -64,3 +64,13 @@ npm run qr -- <slug>   # placa SVG con QR a /m/<slug>
 **Rutas absolutas en el visor**: `viewer.html` usa `/assets/...` y `/artworks.json` desde la raíz del dominio. En el contenedor viven en `/app/assets` y `/app/artworks.json`, junto al build de Angular.
 
 **`await (async () => { })()` en viewer.html**: workaround para usar `return` como control de flujo en ES modules (top-level return no es válido).
+
+## Especificaciones de producto e implementación
+
+Antes de implementar cambios de producto, diseño o Explorer, leer:
+- `docs/ANIMURA-PRODUCT-SPEC.md`
+- `docs/ANIMURA-DESIGN-SYSTEM.md`
+- `docs/ANIMURA-EXPLORER-SPEC.md`
+- `docs/ANIMURA-IMPLEMENTATION.md`
+
+`ANIMURA-IMPLEMENTATION.md` define el flujo de trabajo, fases, restricciones y criterios de aceptación. Estas especificaciones complementan este archivo y `PLAN.md`; si detectas contradicciones, no elijas silenciosamente: informa la contradicción y solicita decisión. Las reglas técnicas y de preservación de este `CLAUDE.md` siguen siendo obligatorias.

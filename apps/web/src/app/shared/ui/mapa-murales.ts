@@ -1,5 +1,6 @@
 import { Component, ElementRef, OnDestroy, afterNextRender, effect, input, output, signal, viewChild } from '@angular/core';
 import type { Obra } from '@animura/shared';
+import { tienePin } from '../../core/data/filtros';
 
 type MapLibre = typeof import('maplibre-gl');
 type Mapa = import('maplibre-gl').Map;
@@ -73,7 +74,7 @@ export class MapaMurales implements OnDestroy {
     // Pines: se rehacen cuando cambia la lista (por ejemplo, con el buscador).
     effect(() => {
       const ctx = this.listo();
-      const obras = this.obras().filter((o) => o.ubicacion?.punto && o.ubicacion.publica);
+      const obras = this.obras().filter(tienePin);
       const marcas = this.marcas();
       if (!ctx) return;
       for (const { marcador } of this.marcadores.values()) marcador.remove();
