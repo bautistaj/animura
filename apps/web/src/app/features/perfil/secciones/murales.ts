@@ -17,6 +17,19 @@ import { creditos, type VistaPerfil } from '../perfil.vista';
           <h2 id="t-murales">Murales</h2>
           <p>{{ resumen() }}</p>
         </div>
+        @if (compacto()) {
+          <!-- La foto ya está en la portada: aquí solo el dato, sin repetirla -->
+          @for (o of obras(); track o.slug) {
+            <article class="p-compacto">
+              <h3><a [routerLink]="['/m', o.slug]">{{ o.titulo }}</a></h3>
+              <p>
+                @if (o.ubicacion; as u) { {{ lugar(u) }}, {{ u.estado }} }
+                @if (o.autores.length > 1) { · con {{ conQuien(o) }} }
+                @if (o.ar) { · <a class="p-link" [href]="'/m/' + o.slug + '/vivo'">cobra vida</a> }
+              </p>
+            </article>
+          }
+        } @else {
         <div class="p-murales">
           @for (o of obras(); track o.slug; let i = $index, n = $count) {
             @let p = portada(o);
@@ -35,6 +48,7 @@ import { creditos, type VistaPerfil } from '../perfil.vista';
             </article>
           }
         </div>
+        }
       </div>
     </section>
   `,
@@ -42,6 +56,8 @@ import { creditos, type VistaPerfil } from '../perfil.vista';
 export class PMurales {
   readonly vista = input.required<VistaPerfil>();
   readonly obras = input.required<Obra[]>();
+  /** Su única obra es la de la portada: sin repetir la foto */
+  readonly compacto = input(false);
 
   protected readonly resumen = computed(() => {
     const m = this.obras();

@@ -73,7 +73,9 @@ Implementadas en `apps/web/src/app/core/portafolio/portafolio.ts` (`resolverPort
 | Botón de encargo | Normal | Más prominente |
 | Barra de Animura, «Más artistas», pie | Sí | Sí |
 
-Standard no repite la foto de portada en la galería cuando hay una sola obra.
+Ningún bloque repite la foto de portada cuando su única obra es la de la portada: se muestra compacto (título, lugar y «cobra vida», sin imagen). Aplica a Standard y Premium.
+
+Orden de Standard: murales, mapa, ilustraciones, firma, contacto (el del portafolio original), con la línea de trayectoria bajo la portada.
 
 ## 5. Validación de datos
 
@@ -88,6 +90,6 @@ Standard no repite la foto de portada en la galería cuando hay una sola obra.
 
 1. Tipos, resolución y validación. **Hecho.**
 2. Extraer las secciones del perfil a componentes, sin cambio visible. **Hecho.**
-3. Standard con orden fijo y sin foto repetida.
+3. Standard con orden fijo y sin foto repetida. **Hecho.**
 4. Premium: bloques, estilos de portada y galería; configuración de BTAJ MX.
 5. Pruebas e2e (BTAJ Premium, La Calle del Café Standard, Premium inválido → Standard).

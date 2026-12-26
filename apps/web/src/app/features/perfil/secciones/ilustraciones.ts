@@ -16,6 +16,14 @@ import { portadaDe } from '../../../shared/texto';
           <h2 id="t-ilus">Ilustración</h2>
           <p>Cada ilustración puede quedarse en digital… o saltar a una barda.</p>
         </div>
+        @if (compacto()) {
+          @for (o of obras(); track o.slug) {
+            <article class="p-compacto">
+              <h3><a [routerLink]="['/m', o.slug]">{{ o.titulo }}</a></h3>
+              <p>{{ o.descripcion }}</p>
+            </article>
+          }
+        } @else {
         <ul class="p-ilus" role="list">
           @for (o of obras(); track o.slug) {
             @let p = portada(o);
@@ -28,12 +36,15 @@ import { portadaDe } from '../../../shared/texto';
             </li>
           }
         </ul>
+        }
       </div>
     </section>
   `,
 })
 export class PIlustraciones {
   readonly obras = input.required<Obra[]>();
+  /** Su única obra es la de la portada: sin repetir la foto */
+  readonly compacto = input(false);
   protected readonly portada = portadaDe;
   protected readonly srcset = srcsetDe;
   protected img(id: string): string {

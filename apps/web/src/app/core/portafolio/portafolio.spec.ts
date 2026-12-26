@@ -78,6 +78,26 @@ describe('Standard', () => {
   });
 });
 
+describe('no repetir la foto de portada', () => {
+  it('un bloque cuya única obra es la de la portada va compacto', () => {
+    const r = resolverPortafolio(artista({ bioLarga: undefined }), [sinProceso]);
+    expect(r.portada.obra).toBe(sinProceso);
+    expect(r.bloques[0]).toEqual({ tipo: 'murales', obras: [sinProceso], compacto: true });
+  });
+
+  it('con más obras, o si la portada es otra, no va compacto', () => {
+    const r = resolverPortafolio(artista(), OBRAS);
+    expect(r.bloques.find((b) => b.tipo === 'murales')).toMatchObject({ compacto: false });
+    // la única ilustración no es la portada (la portada es el primer mural)
+    expect(r.bloques.find((b) => b.tipo === 'ilustraciones')).toMatchObject({ compacto: false });
+  });
+
+  it('aplica igual a ilustraciones cuando la portada es la ilustración', () => {
+    const r = resolverPortafolio(artista(), [ilustracion]);
+    expect(r.bloques.find((b) => b.tipo === 'ilustraciones')).toMatchObject({ compacto: true });
+  });
+});
+
 describe('Premium', () => {
   it('respeta el orden y resuelve cada bloque con sus datos', () => {
     const r = resolverPortafolio(

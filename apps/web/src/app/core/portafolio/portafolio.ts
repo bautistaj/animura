@@ -10,8 +10,9 @@ import { PASOS_PROCESO } from '../../shared/texto';
  */
 
 export type BloqueResuelto =
-  | { tipo: 'murales'; obras: Obra[] }
-  | { tipo: 'ilustraciones'; obras: Obra[] }
+  /** compacto: su única obra es la de la portada; se muestra sin repetir la foto */
+  | { tipo: 'murales'; obras: Obra[]; compacto: boolean }
+  | { tipo: 'ilustraciones'; obras: Obra[]; compacto: boolean }
   | { tipo: 'proceso'; obra: Obra }
   | { tipo: 'destacada'; obra: Obra }
   | { tipo: 'cita'; texto: string; fuente?: string }
@@ -30,8 +31,8 @@ export interface PortafolioResuelto {
   motivo?: string;
 }
 
-/** Standard: orden fijo. Proceso, destacada, cita y cifras son de Premium. */
-export const BLOQUES_STANDARD: readonly TipoBloque[] = ['murales', 'ilustraciones', 'mapa', 'firma', 'contacto'];
+/** Standard: orden fijo (el del portafolio original). Proceso, destacada, cita y cifras son de Premium. */
+export const BLOQUES_STANDARD: readonly TipoBloque[] = ['murales', 'mapa', 'ilustraciones', 'firma', 'contacto'];
 export const BLOQUES_PREMIUM_DEFECTO: readonly BloquePremium[] = [
   { tipo: 'cifras' },
   { tipo: 'murales' },
@@ -66,11 +67,14 @@ export function obraDePortada(artista: Artista, obras: readonly Obra[]): Obra | 
 function resolverBloque(b: BloquePremium, artista: Artista, obras: readonly Obra[]): BloqueResuelto | null {
   const murales = obras.filter((o) => o.tipo === 'mural');
   const otras = obras.filter((o) => o.tipo !== 'mural');
+  const portada = obraDePortada(artista, obras);
+  // No repetir la foto de portada: si la única obra del bloque es la de la portada, va compacto.
+  const compacto = (lista: Obra[]) => lista.length === 1 && lista[0] === portada;
   switch (b.tipo) {
     case 'murales':
-      return murales.length ? { tipo: 'murales', obras: murales } : null;
+      return murales.length ? { tipo: 'murales', obras: murales, compacto: compacto(murales) } : null;
     case 'ilustraciones':
-      return otras.length ? { tipo: 'ilustraciones', obras: otras } : null;
+      return otras.length ? { tipo: 'ilustraciones', obras: otras, compacto: compacto(otras) } : null;
     case 'proceso': {
       const obra = b.obra ? obras.find((o) => o.slug === b.obra) : murales.find(tieneProceso);
       return obra && tieneProceso(obra) ? { tipo: 'proceso', obra } : null;

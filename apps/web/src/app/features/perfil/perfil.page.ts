@@ -3,7 +3,7 @@ import { imageUrl } from '@animura/shared';
 import { SeoService } from '../../core/seo/seo.service';
 import { TemaService } from '../../core/tema/tema.service';
 import type { DatosPerfil } from '../../core/data/resolvers';
-import { obraDePortada, tieneProceso } from '../../core/portafolio/portafolio';
+import { resolverPortafolio, type BloqueResuelto } from '../../core/portafolio/portafolio';
 import { BarraAnimura } from '../../shared/ui/barra-animura';
 import { portadaDe } from '../../shared/texto';
 import { vistaPerfil } from './perfil.vista';
@@ -18,37 +18,41 @@ import { PMurales } from './secciones/murales';
 import { PPie } from './secciones/pie';
 import { PPortada } from './secciones/portada';
 import { PProceso } from './secciones/proceso';
-import { tienePin } from '../../core/data/filtros';
 
 /**
- * Ruta /:artista — portafolio. Orquesta las secciones de features/perfil/secciones;
- * colores, acento y tipografía salen del tema del artista (TemaService).
- * Cada sección se omite si no hay datos.
+ * Ruta /:artista — portafolio Standard o Premium (docs/ANIMURA-PORTAFOLIOS.md).
+ * resolverPortafolio() decide la variante y los bloques con datos; aquí solo se pintan en orden
+ * con las secciones de features/perfil/secciones. Colores, acento y tipografía: TemaService.
  */
 @Component({
   selector: 'app-perfil-page',
   imports: [BarraAnimura, PCabecera, PPortada, PConfianza, PMurales, PMapa, PProceso, PIlustraciones, PFirma, PContacto, PComunidad, PPie],
   template: `
     @let v = vista();
+    @let pf = portafolio();
     <div class="perfil">
       <app-barra-animura [conArtistas]="v.otros.length > 0" />
-      <app-p-cabecera [vista]="v" [conMurales]="v.murales.length > 0" [conProceso]="!!proceso()" [conContacto]="v.hayContacto" />
+      <app-p-cabecera [vista]="v" [conMurales]="tiene('murales')" [conProceso]="tiene('proceso')" [conContacto]="tiene('contacto')" />
 
-      <main>
-        <app-p-portada [vista]="v" [obra]="portada()" />
-        <app-p-confianza [vista]="v" />
-        @if (v.murales.length) { <app-p-murales [vista]="v" [obras]="v.murales" /> }
-        @if (hayMapa()) { <app-p-mapa [vista]="v" /> }
-        @if (proceso(); as obra) { <app-p-proceso [obra]="obra" /> }
-        @if (v.ilustraciones.length) { <app-p-ilustraciones [obras]="v.ilustraciones" /> }
-        @if (v.artista.bioLarga) { <app-p-firma [vista]="v" /> }
-        @if (v.hayContacto) { <app-p-contacto [vista]="v" /> }
+      <main [attr.data-variante]="pf.variante">
+        <app-p-portada [vista]="v" [obra]="pf.portada.obra" />
+        @if (pf.variante === 'standard') { <app-p-confianza [vista]="v" /> }
+        @for (b of pf.bloques; track $index) {
+          @switch (b.tipo) {
+            @case ('murales') { <app-p-murales [vista]="v" [obras]="b.obras" [compacto]="b.compacto" /> }
+            @case ('ilustraciones') { <app-p-ilustraciones [obras]="b.obras" [compacto]="b.compacto" /> }
+            @case ('proceso') { <app-p-proceso [obra]="b.obra" /> }
+            @case ('mapa') { <app-p-mapa [vista]="v" /> }
+            @case ('firma') { <app-p-firma [vista]="v" /> }
+            @case ('contacto') { <app-p-contacto [vista]="v" /> }
+          }
+        }
         <app-p-comunidad [vista]="v" />
       </main>
 
       <app-p-pie [vista]="v" />
 
-      @if (v.hayContacto) {
+      @if (tiene('contacto')) {
         <div class="p-cta-fijo" [class.p-cta-fijo--oculto]="contactoVisible()" [attr.inert]="contactoVisible() ? '' : null">
           <a class="btn btn--acento" href="#contacto">Encargar un mural</a>
         </div>
@@ -63,13 +67,16 @@ export class PerfilPage {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
   protected readonly vista = computed(() => vistaPerfil(this.datos()));
-  protected readonly portada = computed(() => {
+  /** Standard o Premium, según artistas.json → portafolio (docs/ANIMURA-PORTAFOLIOS.md). */
+  protected readonly portafolio = computed(() => {
     const { artista, murales, ilustraciones } = this.datos();
-    return obraDePortada(artista, [...murales, ...ilustraciones]);
+    return resolverPortafolio(artista, [...murales, ...ilustraciones]);
   });
-  protected readonly hayMapa = computed(() => this.datos().murales.some(tienePin));
-  /** El primer mural que tenga boceto y trazo muestra el proceso completo. */
-  protected readonly proceso = computed(() => this.datos().murales.find(tieneProceso) ?? null);
+  private readonly tipos = computed(() => new Set(this.portafolio().bloques.map((b) => b.tipo)));
+
+  protected tiene(tipo: BloqueResuelto['tipo']): boolean {
+    return this.tipos().has(tipo);
+  }
 
   /** En el celular, el botón fijo de encargar se esconde cuando la sección de contacto ya está a la vista. */
   protected readonly contactoVisible = signal(false);
@@ -86,7 +93,7 @@ export class PerfilPage {
 
     effect(() => {
       const { artista } = this.datos();
-      const portada = this.portada();
+      const portada = this.portafolio().portada.obra;
       this.tema.aplicar(artista);
       this.seo.aplicar({
         titulo: artista.nombre,

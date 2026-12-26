@@ -63,6 +63,12 @@
 .p-mural p { margin: 8px 0 0; color: var(--suave); font-size: 0.97rem; }
 @media (max-width: 760px) { .p-murales { grid-template-columns: 1fr; gap: 44px; } .p-mural--ancho img { aspect-ratio: 4 / 3; } }
 
+/* bloque compacto: su única obra ya está en la portada, sin repetir la foto */
+.p-compacto { padding: var(--esp-5) 0; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+.p-compacto h3 a { text-decoration: none; }
+.p-compacto h3 a:hover { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.p-compacto p { margin: var(--esp-2) 0 0; color: var(--suave); font-size: 0.97rem; }
+
 /* franja del mapa */
 .p-mapa { display: grid; grid-template-columns: auto 1fr auto; gap: 20px 24px; align-items: center; margin-top: 96px; padding: 32px 0; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
 .p-mapa h2 { font-size: clamp(1.6rem, 3vw, 2.2rem); }
