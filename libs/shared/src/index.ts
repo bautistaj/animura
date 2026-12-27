@@ -90,6 +90,27 @@ export interface Artista {
   portafolio?: PortafolioArtista;
 }
 
+// ── Idiomas ──────────────────────────────────────────────
+// Fuente única en idiomas.json (también la leen scripts/*.mjs). La URL es la fuente de verdad del
+// idioma: /es/…; un idioma soportado solo se publica cuando está en `activos` (y tiene traducciones).
+import idiomas from './idiomas.json';
+
+export type Locale = 'es' | 'en';
+export interface ConfigIdiomas {
+  porDefecto: Locale;
+  soportados: readonly Locale[];
+  activos: readonly Locale[];
+  /** Para <html lang> e inLanguage */
+  etiquetaBcp47: Record<Locale, string>;
+  /** Para og:locale */
+  ogLocale: Record<Locale, string>;
+}
+export const IDIOMAS = idiomas as ConfigIdiomas;
+
+export function esLocaleActivo(valor: string | null | undefined): valor is Locale {
+  return !!valor && (IDIOMAS.activos as readonly string[]).includes(valor);
+}
+
 export type TipoObra = 'mural' | 'ilustracion' | 'lienzo';
 export type EstadoObra = 'borrador' | 'publicado' | 'ya_no_existe';
 
@@ -188,7 +209,7 @@ export const ACENTO_POR_CATEGORIA: Record<string, string> = {
 };
 
 /** Handles que no pueden usarse porque chocan con rutas de la app. */
-export const HANDLES_RESERVADOS = ['m', 'ar', 'api', 'assets', 'media', 'panel'] as const;
+export const HANDLES_RESERVADOS = ['m', 'ar', 'api', 'assets', 'media', 'panel', 'es', 'en'] as const;
 
 /** Anchos que genera scripts/optimize-images.mjs (240: miniaturas y avatares). */
 export const TAMANOS_IMAGEN = [240, 480, 960, 1600] as const;

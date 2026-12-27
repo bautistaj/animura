@@ -1,4 +1,5 @@
-import { Component, input } from '@angular/core';
+import { Component, input, inject } from '@angular/core';
+import { Idioma } from '../../../core/i18n/idioma';
 import { RouterLink } from '@angular/router';
 import { Icono } from '../../../shared/ui/icono';
 import type { UbicacionFicha } from '../ficha.vista';
@@ -20,7 +21,7 @@ import type { UbicacionFicha } from '../ficha.vista';
         @if (u.comoLlegar || u.enMapa) {
           <div class="f-donde__acciones">
             @if (u.comoLlegar) { <a class="btn btn--contorno btn--chico" [href]="u.comoLlegar" target="_blank" rel="noopener"><app-icono nombre="llegar" /> Cómo llegar</a> }
-            @if (u.enMapa) { <a class="btn btn--contorno btn--chico" routerLink="/" [queryParams]="u.enMapa"><app-icono nombre="mapa" /> Ver en el mapa</a> }
+            @if (u.enMapa) { <a class="btn btn--contorno btn--chico" [routerLink]="idioma.ruta()" [queryParams]="u.enMapa"><app-icono nombre="mapa" /> Ver en el mapa</a> }
           </div>
         }
       </section>
@@ -28,5 +29,6 @@ import type { UbicacionFicha } from '../ficha.vista';
   `,
 })
 export class FUbicacion {
+  protected readonly idioma = inject(Idioma);
   readonly ubicacion = input<UbicacionFicha | null>(null);
 }

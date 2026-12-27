@@ -10,7 +10,7 @@ interface ArtistaDatos { handle: string; tienePortafolio: boolean }
 const leer = <T>(ruta: string): T => JSON.parse(readFileSync(ruta, 'utf8')) as T;
 const OBRAS = leer<{ obras: ObraDatos[] }>('data/obras.json').obras.filter((o) => o.estado !== 'borrador');
 const HANDLES = leer<{ artistas: ArtistaDatos[] }>('data/artistas.json').artistas.filter((a) => a.tienePortafolio).map((a) => a.handle);
-const RUTAS = ['/', ...HANDLES.flatMap((h) => [`/${h}`, `/${h}/mapa`]), ...OBRAS.map((o) => `/m/${o.slug}`), '/404/'];
+const RUTAS = ['/es', ...HANDLES.flatMap((h) => [`/es/${h}`, `/es/${h}/mapa`]), ...OBRAS.map((o) => `/es/m/${o.slug}`), '/404/'];
 
 const TESELA = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
 // El ancho se fija aquí: basta con un proyecto (escritorio), no hace falta repetirlo en el de celular.

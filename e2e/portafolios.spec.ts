@@ -32,15 +32,15 @@ function esSubsecuencia(hijo: string[], padre: string[]): boolean {
 
 test.describe('Standard', () => {
   for (const a of STANDARD) {
-    test(`/${a.handle} es Standard y no muestra bloques de Premium`, async ({ page }) => {
-      await page.goto(`/${a.handle}`, { waitUntil: 'networkidle' });
+    test(`/es/${a.handle} es Standard y no muestra bloques de Premium`, async ({ page }) => {
+      await page.goto(`/es/${a.handle}`, { waitUntil: 'networkidle' });
       await expect(page.locator('main')).toHaveAttribute('data-variante', 'standard');
       for (const id of ['proceso']) await expect(page.locator(`#${id}`)).toHaveCount(0);
       await expect(page.locator('.p-cifras, .p-destacada, .p-cita')).toHaveCount(0);
     });
 
-    test(`/${a.handle}: si un bloque solo tiene la obra de la portada, no repite su foto`, async ({ page }) => {
-      await page.goto(`/${a.handle}`, { waitUntil: 'networkidle' });
+    test(`/es/${a.handle}: si un bloque solo tiene la obra de la portada, no repite su foto`, async ({ page }) => {
+      await page.goto(`/es/${a.handle}`, { waitUntil: 'networkidle' });
       const portada = await page.locator('.p-portada__foto img').getAttribute('src');
       test.skip(!portada || (await page.locator('.p-compacto').count()) === 0, 'ningún bloque se reduce a la obra de la portada');
       // La imagen de la portada aparece una sola vez en <main>
@@ -56,8 +56,8 @@ test.describe('Premium', () => {
   });
 
   for (const a of PREMIUM) {
-    test(`/${a.handle} es Premium y pinta sus bloques en el orden configurado`, async ({ page }) => {
-      await page.goto(`/${a.handle}`, { waitUntil: 'networkidle' });
+    test(`/es/${a.handle} es Premium y pinta sus bloques en el orden configurado`, async ({ page }) => {
+      await page.goto(`/es/${a.handle}`, { waitUntil: 'networkidle' });
       await expect(page.locator('main')).toHaveAttribute('data-variante', 'premium');
       const bloques = await page.locator('main [data-bloque]').evaluateAll((els) => els.map((e) => e.getAttribute('data-bloque')!));
       expect(bloques.length).toBeGreaterThan(0);
@@ -66,8 +66,8 @@ test.describe('Premium', () => {
       await expect(page.locator('[aria-label="Trayectoria"]')).toHaveCount(0);
     });
 
-    test(`/${a.handle}: los bloques Premium configurados se ven`, async ({ page }) => {
-      await page.goto(`/${a.handle}`, { waitUntil: 'networkidle' });
+    test(`/es/${a.handle}: los bloques Premium configurados se ven`, async ({ page }) => {
+      await page.goto(`/es/${a.handle}`, { waitUntil: 'networkidle' });
       const tipos = new Set(ordenConfigurado(a));
       if (tipos.has('proceso')) {
         await page.locator('#proceso').scrollIntoViewIfNeeded();
@@ -87,7 +87,7 @@ test('Premium en escritorio: el botón de encargar flota cuando la cabecera sale
   test.skip(isMobile, 'en el celular el botón fijo ya existe en Standard');
   const a = PREMIUM.find((x) => ordenConfigurado(x).includes('contacto'));
   test.skip(!a, 'ningún Premium con contacto');
-  await page.goto(`/${a!.handle}`, { waitUntil: 'networkidle' });
+  await page.goto(`/es/${a!.handle}`, { waitUntil: 'networkidle' });
   const flotante = page.locator('.p-cta-fijo--premium');
   await expect(flotante).toHaveClass(/p-cta-fijo--arriba/);
   await page.evaluate(() => window.scrollTo(0, window.innerHeight * 1.5));

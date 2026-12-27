@@ -1,4 +1,5 @@
-import { Component, input } from '@angular/core';
+import { Component, input, inject } from '@angular/core';
+import { Idioma } from '../../../core/i18n/idioma';
 import { RouterLink } from '@angular/router';
 import { UNIRSE_URL } from '../../../core/plataforma';
 import type { VistaPerfil } from '../perfil.vista';
@@ -17,7 +18,7 @@ import type { VistaPerfil } from '../perfil.vista';
         </div>
         <ul class="p-otros" role="list">
           @for (o of vista().otros; track o.handle) {
-            <li><a [routerLink]="['/', o.handle]"><b>{{ o.nombre }}</b>@if (o.ciudad) { <span>{{ o.ciudad }}</span> }</a></li>
+            <li><a [routerLink]="idioma.ruta(o.handle)"><b>{{ o.nombre }}</b>@if (o.ciudad) { <span>{{ o.ciudad }}</span> }</a></li>
           }
         </ul>
         <a class="p-link" [href]="unirseUrl" target="_blank" rel="noopener">Quiero unirme a la beta →</a>
@@ -26,6 +27,7 @@ import type { VistaPerfil } from '../perfil.vista';
   `,
 })
 export class PComunidad {
+  protected readonly idioma = inject(Idioma);
   readonly vista = input.required<VistaPerfil>();
   protected readonly unirseUrl = UNIRSE_URL;
 }

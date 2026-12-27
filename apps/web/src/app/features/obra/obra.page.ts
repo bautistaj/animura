@@ -1,4 +1,5 @@
 import { Component, computed, effect, inject, input, viewChild } from '@angular/core';
+import { Idioma } from '../../core/i18n/idioma';
 import { RouterLink } from '@angular/router';
 import { imageUrl, type Media } from '@animura/shared';
 import { SeoService, absoluta } from '../../core/seo/seo.service';
@@ -51,12 +52,13 @@ import { FVivo } from './secciones/vivo';
     </main>
     <app-f-relacionadas [artista]="v.principal" [obras]="v.relacionadas" />
     <footer class="f-pie">
-      <a routerLink="/">Animura</a> · murales de Hidalgo, por quienes los pintan
+      <a [routerLink]="idioma.ruta()">Animura</a> · murales de Hidalgo, por quienes los pintan
     </footer>
     <app-lightbox />
   `,
 })
 export class ObraPage {
+  protected readonly idioma = inject(Idioma);
   readonly datos = input.required<DatosObra>();
   private readonly seo = inject(SeoService);
   private readonly tema = inject(TemaService);
@@ -76,9 +78,9 @@ export class ObraPage {
       this.seo.aplicar({
         titulo: `${obra.titulo} · ${unirNombres(autores.map((a) => a.artista.nombre))}`,
         descripcion: obra.descripcion,
-        ruta: `/m/${obra.slug}`,
+        ruta: this.idioma.url('m', obra.slug),
         imagen: portada,
-        datosEstructurados: ldObra(obra, autores.map((a) => a.artista), absoluta('')),
+        datosEstructurados: ldObra(obra, autores.map((a) => a.artista), absoluta(''), this.idioma.actual()),
       });
     });
   }

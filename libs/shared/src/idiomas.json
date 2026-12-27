@@ -1,0 +1,7 @@
+{
+  "porDefecto": "es",
+  "soportados": ["es", "en"],
+  "activos": ["es"],
+  "etiquetaBcp47": { "es": "es-MX", "en": "en" },
+  "ogLocale": { "es": "es_MX", "en": "en_US" }
+}

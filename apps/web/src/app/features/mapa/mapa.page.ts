@@ -1,5 +1,6 @@
 import { srcsetDe } from '../../shared/imagenes';
 import { Component, DOCUMENT, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import { Idioma } from '../../core/i18n/idioma';
 import { Location } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { imageUrl, type Handle, type Obra, type TipoObra } from '@animura/shared';
@@ -48,9 +49,9 @@ type EstadoHoja = 'contraido' | 'medio' | 'expandido';
       <header class="m-cabeza">
         <div class="m-buscador">
           @if (a) {
-            <a class="m-volver" [routerLink]="['/', a.handle]" [attr.aria-label]="'Volver al portafolio de ' + a.nombre"><app-icono nombre="volver" /></a>
+            <a class="m-volver" [routerLink]="idioma.ruta(a.handle)" [attr.aria-label]="'Volver al portafolio de ' + a.nombre"><app-icono nombre="volver" /></a>
           }
-          <a class="marca" routerLink="/" aria-label="Animura, mapa de obras">Ani<em>mura</em></a>
+          <a class="marca" [routerLink]="idioma.ruta()" aria-label="Animura, mapa de obras">Ani<em>mura</em></a>
           <label for="buscar" class="solo-lector">Buscar por obra, artista, categoría o municipio</label>
           <input id="buscar" type="search" placeholder="Buscar obras" autocomplete="off" enterkeyhint="search"
             [value]="filtros().q" (input)="cambiar({ q: $any($event.target).value })" />
@@ -131,9 +132,9 @@ type EstadoHoja = 'contraido' | 'medio' | 'expandido';
           <h1 id="t-mapa">{{ titulo() }}</h1>
           <p class="m-hoja__resumen" aria-live="polite">{{ resumen() }}</p>
           @if (a) {
-            <a class="m-portafolio" [routerLink]="['/', a.handle]">Ver el portafolio de {{ a.nombre }} →</a>
+            <a class="m-portafolio" [routerLink]="idioma.ruta(a.handle)">Ver el portafolio de {{ a.nombre }} →</a>
           } @else if (artistaFiltrado(); as af) {
-            <a class="m-portafolio" [routerLink]="['/', af.handle]">Ver el portafolio de {{ af.nombre }} →</a>
+            <a class="m-portafolio" [routerLink]="idioma.ruta(af.handle)">Ver el portafolio de {{ af.nombre }} →</a>
           }
         </div>
         @if (visibles().length) {
@@ -144,7 +145,7 @@ type EstadoHoja = 'contraido' | 'medio' | 'expandido';
               <li [id]="'obra-' + o.slug" (mouseenter)="resaltada.set(o.slug)" (mouseleave)="resaltada.set(null)"
                 (focusin)="resaltada.set(o.slug)" (focusout)="resaltada.set(null)">
                 <article class="m-tarjeta" [class.m-tarjeta--activa]="seleccionada() === o.slug">
-                  <a class="m-tarjeta__enlace" [routerLink]="['/m', o.slug]">
+                  <a class="m-tarjeta__enlace" [routerLink]="idioma.ruta('m', o.slug)">
                     @if (p) { <img [src]="img(p.id)" [srcset]="srcset(p.id)" sizes="84px" alt="" loading="lazy" width="84" height="84" /> }
                     @else { <span class="m-tarjeta__sin-foto" aria-hidden="true">{{ inicial(o.titulo) }}</span> }
                     <span class="m-tarjeta__texto">
@@ -178,6 +179,7 @@ type EstadoHoja = 'contraido' | 'medio' | 'expandido';
   `,
 })
 export class MapaPage {
+  protected readonly idioma = inject(Idioma);
   readonly datos = input.required<DatosMapa>();
   private readonly seo = inject(SeoService);
   private readonly tema = inject(TemaService);
@@ -366,10 +368,10 @@ export class MapaPage {
         descripcion: a
           ? `Encuentra en el mapa las obras de ${a.nombre}, conoce su historia y ve cómo llegar.`
           : 'Mapa de murales, ilustraciones y obras de artistas de Hidalgo: encuéntralas, conoce su historia y velas cobrar vida.',
-        ruta: a ? `/${a.handle}/mapa` : '/',
+        ruta: a ? this.idioma.url(a.handle, 'mapa') : this.idioma.url(),
         imagen: primera ? portadaDe(primera) : undefined,
         // WebSite en el mapa global; el del artista ya lo describe su perfil
-        datosEstructurados: a ? null : ldSitio(absoluta('')),
+        datosEstructurados: a ? null : ldSitio(absoluta(''), this.idioma.actual()),
       });
     });
 

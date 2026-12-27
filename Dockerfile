@@ -21,8 +21,10 @@ RUN npm run data \
 FROM nginx:alpine
 RUN rm /etc/nginx/conf.d/default.conf
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+# Redirecciones 301 de las URLs anteriores, generadas por npm run data
+COPY --from=build /repo/docker/redirecciones.generadas.conf /etc/nginx/animura/redirecciones.conf
 
-# Angular prerenderizado (/, /:artista, /m/:slug, /media/**)
+# Angular prerenderizado (/es, /es/:artista, /es/m/:slug, /media/**)
 COPY --from=build /repo/apps/web/dist/web/browser/ /app/
 # Visor AR (sin build step)
 COPY apps/ar/index.html apps/ar/viewer.html /app/ar/

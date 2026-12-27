@@ -14,7 +14,7 @@ export const ETIQUETA_ROL: Record<RolAutoria, string> = { autor: 'Autor', coauto
 export interface AutorFicha {
   artista: Artista;
   rol: RolAutoria;
-  /** Su portafolio en Animura… */
+  /** Su portafolio en Animura (partes de la ruta sin el idioma: ['btaj'])… */
   ruta: string[] | null;
   /** …o, si no tiene portafolio, su Instagram */
   url: string | null;
@@ -54,7 +54,7 @@ export interface VistaFicha {
   ubicacion: UbicacionFicha | null;
   /** Hasta 3 obras más del autor principal */
   relacionadas: Obra[];
-  /** Volver: al portafolio del autor principal o, si no tiene, al mapa */
+  /** Volver: al portafolio del autor principal o, si no tiene, al mapa (partes sin el idioma) */
   volverA: { ruta: string[]; etiqueta: string };
 }
 
@@ -64,7 +64,7 @@ export function vistaFicha({ obra, artistas, relacionadas = [] }: DatosObra): Vi
   const autores = obra.autores.flatMap((au): AutorFicha[] => {
     const artista = artistas.find((a) => a.handle === au.handle);
     if (!artista) return [];
-    const ruta = artista.tienePortafolio ? ['/', artista.handle] : null;
+    const ruta = artista.tienePortafolio ? [artista.handle] : null;
     const url = !ruta && artista.instagram ? instagramUrl(artista.instagram) : null;
     return [{ artista, rol: au.rol, ruta, url }];
   });
@@ -88,8 +88,8 @@ export function vistaFicha({ obra, artistas, relacionadas = [] }: DatosObra): Vi
     ubicacion: u?.publica ? ubicacionDe(obra) : null,
     relacionadas: relacionadas.filter((o) => o.slug !== obra.slug).slice(0, 3),
     volverA: principal?.tienePortafolio
-      ? { ruta: ['/', principal.handle], etiqueta: `Ir al portafolio de ${principal.nombre}` }
-      : { ruta: ['/'], etiqueta: 'Ir al mapa de murales' },
+      ? { ruta: [principal.handle], etiqueta: `Ir al portafolio de ${principal.nombre}` }
+      : { ruta: [], etiqueta: 'Ir al mapa de murales' },
   };
 }
 

@@ -164,10 +164,13 @@
     const show = id => $(id).classList.remove('gone', 'hidden');
     const hide = id => $(id).classList.add('gone');
 
-    /* ── Slug desde pathname: /m/{slug}/vivo (antes /ar/{slug}/) ── */
+    /* ── Idioma y slug desde pathname: /{idioma}/m/{slug}/vivo (antes /m/… y /ar/{slug}/) ── */
     const parts = location.pathname.replace(/\/$/, '').split('/');
     const slug  = parts[parts.length - 1] === 'vivo' ? parts[parts.length - 2] : parts[parts.length - 1];
-    const shareUrl = `${location.origin}/m/${slug}/vivo`;
+    const idioma = parts[2] === 'm' && /^[a-z]{2}$/.test(parts[1]) ? parts[1] : 'es';
+    const shareUrl = `${location.origin}/${idioma}/m/${slug}/vivo`;
+    // «Ver galería / todas las obras» lleva al mapa del mismo idioma (sin pasar por la 301 de /)
+    document.querySelectorAll('a[href="/"]').forEach((a) => a.setAttribute('href', `/${idioma}`));
 
     /* ── i18n: aplicar strings al chrome de UI ────────── */
     function applyI18n() {

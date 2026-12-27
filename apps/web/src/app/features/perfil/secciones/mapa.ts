@@ -1,4 +1,5 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, inject } from '@angular/core';
+import { Idioma } from '../../../core/i18n/idioma';
 import { RouterLink } from '@angular/router';
 import { Icono } from '../../../shared/ui/icono';
 import { numeroEnLetra } from '../../../shared/texto';
@@ -16,11 +17,12 @@ import type { VistaPerfil } from '../perfil.vista';
         <h2 id="t-mapa">{{ titulo() }}</h2>
         <p>Ve en el mapa dónde está cada barda y cómo llegar.</p>
       </div>
-      <a class="btn btn--contorno btn--chico" [routerLink]="['/', vista().artista.handle, 'mapa']">Abrir el mapa</a>
+      <a class="btn btn--contorno btn--chico" [routerLink]="idioma.ruta(vista().artista.handle, 'mapa')">Abrir el mapa</a>
     </section>
   `,
 })
 export class PMapa {
+  protected readonly idioma = inject(Idioma);
   readonly vista = input.required<VistaPerfil>();
   protected readonly titulo = computed(() => {
     const n = this.vista().municipios.length;

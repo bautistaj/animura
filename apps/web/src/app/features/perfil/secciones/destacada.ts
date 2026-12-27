@@ -1,4 +1,5 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, inject } from '@angular/core';
+import { Idioma } from '../../../core/i18n/idioma';
 import { RouterLink } from '@angular/router';
 import { imageUrl, type Obra } from '@animura/shared';
 import { Icono } from '../../../shared/ui/icono';
@@ -16,7 +17,7 @@ import { creditos, type VistaPerfil } from '../perfil.vista';
     @let p = foto();
     <section class="p-seccion p-destacada" [id]="'obra-' + o.slug" [attr.aria-labelledby]="'t-obra-' + o.slug">
       @if (!compacto()) {
-        <a class="p-destacada__foto" [routerLink]="['/m', o.slug]" tabindex="-1" aria-hidden="true">
+        <a class="p-destacada__foto" [routerLink]="idioma.ruta('m', o.slug)" tabindex="-1" aria-hidden="true">
           <img [src]="img(p.id)" [srcset]="srcset(p.id)" sizes="100vw" [alt]="p.alt" loading="lazy" />
         </a>
       }
@@ -33,8 +34,8 @@ import { creditos, type VistaPerfil } from '../perfil.vista';
           @if (o.cita) { <blockquote class="p-destacada__cita"><p>«{{ o.cita }}»</p></blockquote> }
           <p>{{ o.historia || o.descripcion }}</p>
           <div class="fila-botones">
-            <a class="btn btn--contorno" [routerLink]="['/m', o.slug]">Ver la obra</a>
-            @if (o.ar) { <a class="p-link" [href]="'/m/' + o.slug + '/vivo'"><app-icono nombre="vivo" [tamano]="18" /> Verla cobrar vida</a> }
+            <a class="btn btn--contorno" [routerLink]="idioma.ruta('m', o.slug)">Ver la obra</a>
+            @if (o.ar) { <a class="p-link" [href]="idioma.url('m', o.slug, 'vivo')"><app-icono nombre="vivo" [tamano]="18" /> Verla cobrar vida</a> }
           </div>
         </div>
       </div>
@@ -42,6 +43,7 @@ import { creditos, type VistaPerfil } from '../perfil.vista';
   `,
 })
 export class PDestacada {
+  protected readonly idioma = inject(Idioma);
   readonly vista = input.required<VistaPerfil>();
   readonly obra = input.required<Obra>();
   /** Es la obra de la portada: sin repetir la foto */

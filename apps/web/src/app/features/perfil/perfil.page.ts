@@ -1,5 +1,6 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, input, signal } from '@angular/core';
 import { SeoService, absoluta } from '../../core/seo/seo.service';
+import { Idioma } from '../../core/i18n/idioma';
 import { ldPerfil } from '../../core/seo/datos-estructurados';
 import { TemaService } from '../../core/tema/tema.service';
 import type { DatosPerfil } from '../../core/data/resolvers';
@@ -72,6 +73,7 @@ import { PProceso } from './secciones/proceso';
 export class PerfilPage {
   readonly datos = input.required<DatosPerfil>();
   private readonly seo = inject(SeoService);
+  private readonly idioma = inject(Idioma);
   private readonly tema = inject(TemaService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
@@ -116,9 +118,9 @@ export class PerfilPage {
       this.seo.aplicar({
         titulo: artista.nombre,
         descripcion: artista.bioCorta ?? `Murales e ilustración de ${artista.nombre}.`,
-        ruta: `/${artista.handle}`,
+        ruta: this.idioma.url(artista.handle),
         imagen: portada ? portadaDe(portada) : artista.fotoId ? { id: artista.fotoId, alt: artista.nombre } : undefined,
-        datosEstructurados: ldPerfil(artista, absoluta('')),
+        datosEstructurados: ldPerfil(artista, absoluta(''), this.idioma.actual()),
       });
     });
   }

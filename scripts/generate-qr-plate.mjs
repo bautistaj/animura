@@ -38,7 +38,9 @@ try {
 }
 
 const base    = process.env.PUBLIC_BASE_URL ?? 'https://animura.bautistaj.dev';
-const url     = `${base}/m/${slug}`;
+// Idioma por defecto (libs/shared/src/idiomas.json): /es/m/<slug>
+const idiomas = JSON.parse(readFileSync(join(__dir, '../libs/shared/src/idiomas.json'), 'utf8'));
+const url     = `${base}/${idiomas.porDefecto}/m/${slug}`;
 const title   = artwork.title.toUpperCase();
 const accent  = artwork.accent || '#178F82';
 const year    = artwork.year   || '';

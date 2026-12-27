@@ -26,24 +26,30 @@ revisar() { # descripción, esperado, obtenido
 estado() { curl -s -o /dev/null -w '%{http_code}' "$BASE$1"; }
 destino() { curl -s -o /dev/null -D - "$BASE$1" | tr -d '\r' | awk 'tolower($1)=="location:"{print $2}'; }
 
-for viejo in "/ar/$SLUG/" "/ar/$SLUG"; do
-  revisar "$viejo responde 301" 301 "$(estado "$viejo")"
-  # Ruta relativa: sin http://, sin host y sin el puerto interno del contenedor
-  revisar "$viejo redirige a /m/$SLUG/vivo (relativa)" "/m/$SLUG/vivo" "$(destino "$viejo")"
+HANDLE="$(node -e "const a=require('./data/artistas.json').artistas.find((a)=>a.tienePortafolio);process.stdout.write(a?a.handle:'')")"
+
+# URLs anteriores (sin idioma) → una sola 301, relativa (sin http://, host ni el puerto interno 3000)
+for par in "/:/es" "/es/:/es" "/$HANDLE:/es/$HANDLE" "/$HANDLE/:/es/$HANDLE" "/$HANDLE/mapa:/es/$HANDLE/mapa" \
+           "/m/$SLUG:/es/m/$SLUG" "/m/$SLUG/vivo:/es/m/$SLUG/vivo" "/ar/$SLUG/:/es/m/$SLUG/vivo" "/ar/$SLUG:/es/m/$SLUG/vivo" \
+           "/es/$HANDLE/:/es/$HANDLE"; do
+  viejo="${par%%:*}"; nuevo="${par#*:}"
+  revisar "$viejo → 301 $nuevo" "301 $nuevo" "$(estado "$viejo") $(destino "$viejo")"
 done
-revisar "/m/$SLUG/vivo sirve el visor" 200 "$(estado "/m/$SLUG/vivo")"
-revisar "/m/$SLUG sirve la ficha" 200 "$(estado "/m/$SLUG")"
-revisar "/ sirve el mapa" 200 "$(estado "/")"
-revisar "/esta-ruta-no-existe responde 404" 404 "$(estado "/esta-ruta-no-existe")"
+revisar "/es/m/$SLUG/vivo sirve el visor" 200 "$(estado "/es/m/$SLUG/vivo")"
+revisar "/es/m/$SLUG sirve la ficha" 200 "$(estado "/es/m/$SLUG")"
+revisar "/es/$HANDLE sirve el perfil" 200 "$(estado "/es/$HANDLE")"
+revisar "/es sirve el mapa" 200 "$(estado "/es")"
+revisar "/en no existe (idioma no activo)" 404 "$(estado "/en")"
+revisar "/esta-ruta-no-existe responde 404 (no se redirige)" 404 "$(estado "/esta-ruta-no-existe")"
 revisar "/robots.txt existe" 200 "$(estado /robots.txt)"
 revisar "/sitemap.xml existe" 200 "$(estado /sitemap.xml)"
 
 # Compresión: texto con gzip; las imágenes no (ya vienen comprimidas)
 cabecera() { curl -s -o /dev/null -D - -H 'Accept-Encoding: gzip' "$BASE$1" | tr -d '\r' | awk -v c="$2" 'tolower($1)==tolower(c)":"{sub(/^[^:]*: */,""); print}'; }
-MAIN="$(curl -s "$BASE/" | grep -oE 'main-[A-Za-z0-9_-]{8}\.js' | head -1)"
-CSS="$(curl -s "$BASE/" | grep -oE 'styles-[A-Za-z0-9_-]{8}\.css' | head -1)"
+MAIN="$(curl -s "$BASE/es" | grep -oE 'main-[A-Za-z0-9_-]{8}\.js' | head -1)"
+CSS="$(curl -s "$BASE/es" | grep -oE 'styles-[A-Za-z0-9_-]{8}\.css' | head -1)"
 FOTO="/media/$SLUG/$(ls "apps/web/public/media/$SLUG" 2>/dev/null | grep -m1 -- '-960.webp' || echo terminado-960.webp)"
-revisar "/ viaja con gzip" gzip "$(cabecera / Content-Encoding)"
+revisar "/es viaja con gzip" gzip "$(cabecera /es Content-Encoding)"
 revisar "/$MAIN viaja con gzip" gzip "$(cabecera "/$MAIN" Content-Encoding)"
 revisar "/$CSS viaja con gzip" gzip "$(cabecera "/$CSS" Content-Encoding)"
 revisar "$FOTO no se recomprime" "" "$(cabecera "$FOTO" Content-Encoding)"
@@ -52,7 +58,7 @@ revisar "$FOTO no se recomprime" "" "$(cabecera "$FOTO" Content-Encoding)"
 revisar "/$MAIN es inmutable (1 año)" "public, max-age=31536000, immutable" "$(cabecera "/$MAIN" Cache-Control)"
 revisar "$FOTO dura 7 días, sin immutable" "public, max-age=604800" "$(cabecera "$FOTO" Cache-Control)"
 revisar "/assets/js/ar-controller.js dura 7 días, sin immutable" "public, max-age=604800" "$(cabecera /assets/js/ar-controller.js Cache-Control)"
-revisar "/ no se guarda sin revalidar" "no-cache" "$(cabecera / Cache-Control)"
+revisar "/es no se guarda sin revalidar" "no-cache" "$(cabecera /es Cache-Control)"
 revisar "/robots.txt es texto" "text/plain" "$(cabecera /robots.txt Content-Type)"
 revisar "/sitemap.xml es XML" "application/xml" "$(cabecera /sitemap.xml Content-Type)"
 

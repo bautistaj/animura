@@ -16,7 +16,8 @@ data/
   artistas.json, obras.json   FUENTE DE VERDAD de artistas y obras
   media-src/<slug>/*.jpg      fotos originales
 scripts/
-  build-data.mjs        valida data/*.json y GENERA apps/ar/artworks.json (no editarlo a mano)
+  build-data.mjs        valida data/*.json y GENERA apps/ar/artworks.json, sitemap.xml, robots.txt y las
+                        redirecciones de Nginx (docker/redirecciones.generadas.conf); no editarlos a mano
   optimize-images.mjs   media-src → apps/web/public/media/<id>-<240|480|960|1600>.webp (sin EXIF)
   compile-target.mjs, stacked-alpha.sh, compress-video.sh, generate-qr-plate.mjs   (AR)
 ```
@@ -33,8 +34,8 @@ scripts/
 - Plantilla por artista: colores, acento y tipografía salen de `artistas.json → tema` (`preset`: papel, noche, barda, cempasuchil, maguey; `acento`; `tipografia`: cartel o limpia). En `perfil.css` usar solo variables del tema, nunca colores fijos.
 - Portafolio Standard / Premium: la variante sale solo de `artistas.json → portafolio` (sin el campo, Standard), resuelta por `resolverPortafolio()`; nunca condiciones por handle. Ver `docs/ANIMURA-PORTAFOLIOS.md`.
 - Sin artista (`/`, `/404`, fichas sin portafolio) rige el tema fijo de Animura: oscuro, acento `#FF6A2A`, sin botón de modo. Variables de plataforma (`--animura-*`, `--radio*`, `--esp-*`, `--capa-*`, `--dur*`) en `styles/tema.css`; ver `docs/ANIMURA-DESIGN-SYSTEM.md` §11. Píldoras solo en chips y filtros.
-- Slugs y handles: minúsculas, números y guiones, sin acentos. Handles reservados: `m`, `ar`, `api`, `assets`, `media`, `panel`.
-- Rutas públicas estables (los QR dependen de ellas): `/`, `/:artista`, `/:artista/mapa`, `/m/:slug`, `/m/:slug/vivo`.
+- Slugs y handles: minúsculas, números y guiones, sin acentos. Handles reservados: `m`, `ar`, `api`, `assets`, `media`, `panel` y los códigos de idioma (`es`, `en`).
+- Rutas públicas con idioma (`docs/INTERNATIONALIZATION-SEO-ROADMAP.md`): `/es`, `/es/:artista`, `/es/:artista/mapa`, `/es/m/:slug`, `/es/m/:slug/vivo`. Idiomas en `libs/shared/src/idiomas.json` (`activos: ['es']`; el inglés se activa ahí cuando haya traducciones revisadas). Enlaces internos solo con `Idioma.ruta()` / `Idioma.url()`, nunca `'/…'` a mano. Las URLs anteriores sin idioma (`/btaj`, `/m/:slug`, `/ar/:slug/`) redirigen con 301 desde un mapa explícito (`scripts/lib/redirecciones.mjs`); los QR nuevos apuntan a `/es/m/:slug`.
 - En Angular, nada de `window`/`document`/`localStorage` fuera de `afterNextRender` o `isPlatformBrowser` (prerender).
 - Commits en Conventional Commits en español: `feat: …`, `fix: …`, `chore: …`.
 

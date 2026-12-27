@@ -29,19 +29,19 @@ const obra = (o: Partial<Obra> = {}): Obra => ({
 
 describe('datos estructurados', () => {
   it('sitio', () => {
-    expect(ldSitio(BASE)).toMatchObject({ '@type': 'WebSite', name: 'Animura', url: 'https://ejemplo.mx/' });
+    expect(ldSitio(BASE)).toMatchObject({ '@type': 'WebSite', name: 'Animura', url: 'https://ejemplo.mx/es' });
   });
 
   it('perfil: persona con portafolio, Instagram, bio, foto y ciudad', () => {
     expect(ldPerfil(ana, BASE)).toEqual({
       '@context': 'https://schema.org',
       '@type': 'ProfilePage',
-      url: 'https://ejemplo.mx/ana',
+      url: 'https://ejemplo.mx/es/ana',
       inLanguage: 'es-MX',
       mainEntity: {
         '@type': 'Person',
         name: 'Ana',
-        url: 'https://ejemplo.mx/ana',
+        url: 'https://ejemplo.mx/es/ana',
         sameAs: ['https://www.instagram.com/ana.pinta/'],
         description: 'Pinto bardas.',
         image: 'https://ejemplo.mx/media/artistas/ana-og.jpg',
@@ -55,7 +55,7 @@ describe('datos estructurados', () => {
     expect(ld).toMatchObject({
       '@type': 'VisualArtwork',
       name: 'Mural',
-      url: 'https://ejemplo.mx/m/mural',
+      url: 'https://ejemplo.mx/es/m/mural',
       image: 'https://ejemplo.mx/media/mural/terminado-og.jpg',
       artform: 'Mural',
       dateCreated: '2026',

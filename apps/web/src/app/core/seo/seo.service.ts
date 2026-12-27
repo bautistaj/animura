@@ -1,6 +1,7 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { OG_IMAGEN, ogImageUrl } from '@animura/shared';
+import { Idioma } from '../i18n/idioma';
 
 export interface DatosSeo {
   titulo: string;
@@ -18,6 +19,7 @@ export class SeoService {
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
   private readonly doc = inject(DOCUMENT);
+  private readonly idioma = inject(Idioma);
 
   aplicar({ titulo, descripcion, ruta, imagen, datosEstructurados = null }: DatosSeo): void {
     const url = absoluta(ruta);
@@ -28,7 +30,9 @@ export class SeoService {
     this.meta.updateTag({ property: 'og:description', content: descripcion });
     this.meta.updateTag({ property: 'og:url', content: url });
     this.meta.updateTag({ property: 'og:type', content: 'website' });
-    this.meta.updateTag({ property: 'og:locale', content: 'es_MX' });
+    // Idioma de la página según su URL (/es/…): <html lang> y og:locale
+    this.doc.documentElement.lang = this.idioma.bcp47();
+    this.meta.updateTag({ property: 'og:locale', content: this.idioma.ogLocale() });
     this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
     if (imagen) {
       this.meta.updateTag({ property: 'og:image', content: absoluta(ogImageUrl(imagen.id)) });

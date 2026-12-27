@@ -3,6 +3,7 @@ import { Location } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { imageUrl, type Media } from '@animura/shared';
 import { absoluta } from '../../../core/seo/seo.service';
+import { Idioma } from '../../../core/i18n/idioma';
 import { srcsetDe } from '../../../shared/imagenes';
 import { Icono } from '../../../shared/ui/icono';
 import type { VistaFicha } from '../ficha.vista';
@@ -18,7 +19,7 @@ import type { VistaFicha } from '../ficha.vista';
       <button type="button" class="f-foto__abrir" (click)="ver.emit(v.portada)">
         <img [src]="img(v.portada.id)" [srcset]="srcset(v.portada.id)" sizes="(min-width: 760px) 1180px, 100vw" [alt]="v.portada.alt" fetchpriority="high" />
       </button>
-      <a class="f-flotante f-flotante--izq" [routerLink]="v.volverA.ruta" [attr.aria-label]="v.volverA.etiqueta" (click)="volver($event)"><app-icono nombre="volver" /></a>
+      <a class="f-flotante f-flotante--izq" [routerLink]="idioma.rutaDe(v.volverA.ruta)" [attr.aria-label]="v.volverA.etiqueta" (click)="volver($event)"><app-icono nombre="volver" /></a>
       <button type="button" class="f-flotante f-flotante--der" aria-label="Compartir" (click)="compartir()"><app-icono nombre="compartir" /></button>
       @if (aviso()) { <span class="f-aviso" role="status">{{ aviso() }}</span> }
     </figure>
@@ -27,6 +28,7 @@ import type { VistaFicha } from '../ficha.vista';
 export class FFoto {
   readonly vista = input.required<VistaFicha>();
   readonly ver = output<Media>();
+  protected readonly idioma = inject(Idioma);
   private readonly router = inject(Router);
   private readonly location = inject(Location);
   protected readonly aviso = signal('');
@@ -46,7 +48,7 @@ export class FFoto {
   /** Se llama desde un click: solo corre en el navegador. */
   protected async compartir(): Promise<void> {
     const o = this.vista().obra;
-    const url = absoluta(`/m/${o.slug}`);
+    const url = absoluta(this.idioma.url('m', o.slug));
     try {
       if (navigator.share) {
         await navigator.share({ title: o.titulo, text: o.descripcion, url });

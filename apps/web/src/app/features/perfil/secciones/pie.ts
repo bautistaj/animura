@@ -1,4 +1,5 @@
-import { Component, input } from '@angular/core';
+import { Component, input, inject } from '@angular/core';
+import { Idioma } from '../../../core/i18n/idioma';
 import { RouterLink } from '@angular/router';
 import type { VistaPerfil } from '../perfil.vista';
 
@@ -16,12 +17,13 @@ import type { VistaPerfil } from '../perfil.vista';
         <nav aria-label="Enlaces">
           @if (v.instagram; as ig) { <a [href]="ig" target="_blank" rel="noopener">Instagram</a> }
           @for (e of a.enlaces ?? []; track e.url) { <a [href]="e.url" target="_blank" rel="noopener">{{ e.etiqueta }}</a> }
-          <a routerLink="/">Hecho con Animura</a>
+          <a [routerLink]="idioma.ruta()">Hecho con Animura</a>
         </nav>
       </div>
     </footer>
   `,
 })
 export class PPie {
+  protected readonly idioma = inject(Idioma);
   readonly vista = input.required<VistaPerfil>();
 }

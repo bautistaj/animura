@@ -1,4 +1,5 @@
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
+import { Idioma } from '../../../core/i18n/idioma';
 import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { imageUrl } from '@animura/shared';
@@ -27,7 +28,7 @@ import { ETIQUETA_ROL, type VistaFicha } from '../ficha.vista';
                 <span class="f-autor__texto"><b>{{ a.nombre }}</b><small>{{ rol[au.rol] }}</small></span>
               </ng-template>
               @if (au.ruta) {
-                <a class="f-autor" [routerLink]="au.ruta"><ng-container *ngTemplateOutlet="contenido" /></a>
+                <a class="f-autor" [routerLink]="idioma.rutaDe(au.ruta)"><ng-container *ngTemplateOutlet="contenido" /></a>
               } @else if (au.url) {
                 <a class="f-autor" [href]="au.url" target="_blank" rel="noopener"><ng-container *ngTemplateOutlet="contenido" /></a>
               } @else {
@@ -41,6 +42,7 @@ import { ETIQUETA_ROL, type VistaFicha } from '../ficha.vista';
   `,
 })
 export class FTitulo {
+  protected readonly idioma = inject(Idioma);
   readonly vista = input.required<VistaFicha>();
   protected readonly rol = ETIQUETA_ROL;
   protected img(id: string): string {

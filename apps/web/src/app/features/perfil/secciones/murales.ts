@@ -1,4 +1,5 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, inject } from '@angular/core';
+import { Idioma } from '../../../core/i18n/idioma';
 import type { PresentacionGaleria } from '@animura/shared';
 import { RouterLink } from '@angular/router';
 import { imageUrl, type Obra } from '@animura/shared';
@@ -27,11 +28,11 @@ import { creditos, type VistaPerfil } from '../perfil.vista';
           <!-- La foto ya está en la portada: aquí solo el dato, sin repetirla -->
           @for (o of obras(); track o.slug) {
             <article class="p-compacto">
-              <h3><a [routerLink]="['/m', o.slug]">{{ o.titulo }}</a></h3>
+              <h3><a [routerLink]="idioma.ruta('m', o.slug)">{{ o.titulo }}</a></h3>
               <p>
                 @if (o.ubicacion; as u) { {{ lugar(u) }}, {{ u.estado }} }
                 @if (o.autores.length > 1) { · con {{ conQuien(o) }} }
-                @if (o.ar) { · <a class="p-link" [href]="'/m/' + o.slug + '/vivo'">cobra vida</a> }
+                @if (o.ar) { · <a class="p-link" [href]="idioma.url('m', o.slug, 'vivo')">cobra vida</a> }
               </p>
             </article>
           }
@@ -41,7 +42,7 @@ import { creditos, type VistaPerfil } from '../perfil.vista';
             @let p = portada(o);
             @let ancho = esAncho(i, n);
             <article class="p-mural" [class.p-mural--ancho]="ancho" [class.p-mural--mayor]="esMayor(i, n)">
-              <a [routerLink]="['/m', o.slug]">
+              <a [routerLink]="idioma.ruta('m', o.slug)">
                 <img [src]="img(p.id, ancho || presentacion() === 'lista-grande' ? 1600 : 960)" [srcset]="srcset(p.id)"
                   [attr.sizes]="tamanos(ancho, esMayor(i, n))" [alt]="p.alt" loading="lazy" />
                 <h3>{{ o.titulo }}</h3>
@@ -49,7 +50,7 @@ import { creditos, type VistaPerfil } from '../perfil.vista';
               <p>
                 @if (o.ubicacion; as u) { {{ lugar(u) }}, {{ u.estado }} }
                 @if (o.autores.length > 1) { · con {{ conQuien(o) }} }
-                @if (o.ar) { · <a class="p-link" [href]="'/m/' + o.slug + '/vivo'">cobra vida</a> }
+                @if (o.ar) { · <a class="p-link" [href]="idioma.url('m', o.slug, 'vivo')">cobra vida</a> }
               </p>
               @if (presentacion() === 'lista-grande' && o.descripcion) { <p class="p-mural__desc">{{ o.descripcion }}</p> }
             </article>
@@ -61,6 +62,7 @@ import { creditos, type VistaPerfil } from '../perfil.vista';
   `,
 })
 export class PMurales {
+  protected readonly idioma = inject(Idioma);
   readonly vista = input.required<VistaPerfil>();
   readonly obras = input.required<Obra[]>();
   /** Su única obra es la de la portada: sin repetir la foto */
