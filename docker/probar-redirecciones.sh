@@ -7,13 +7,14 @@
 set -euo pipefail
 
 IMAGEN="${1:-animura:ci}"
-PUERTO=38080
-BASE="http://localhost:${PUERTO}"
 SLUG="$(node -e "const o=require('./data/obras.json').obras.find((o)=>o.ar&&o.estado!=='borrador');process.stdout.write(o?o.slug:'')")"
 [ -n "$SLUG" ] || { echo "No hay obras con AR en data/obras.json"; exit 1; }
 
-ID="$(docker run -d --rm -p "${PUERTO}:3000" "$IMAGEN")"
+# Puerto libre que elige Docker (uno fijo puede estar ocupado en el runner)
+ID="$(docker run -d --rm -p 127.0.0.1::3000 "$IMAGEN")"
 trap 'docker stop "$ID" >/dev/null' EXIT
+PUERTO="$(docker port "$ID" 3000/tcp | head -1 | sed 's/.*://')"
+BASE="http://127.0.0.1:${PUERTO}"
 
 for _ in $(seq 1 30); do curl -fsS -o /dev/null "$BASE/404/" 2>/dev/null && break; sleep 1; done
 
