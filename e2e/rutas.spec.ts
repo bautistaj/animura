@@ -70,7 +70,7 @@ test.describe('rutas públicas', () => {
       expect(meta.descripcion.length).toBeGreaterThan(20);
       expect(meta.ogTitulo).toBe(meta.titulo);
       expect(new URL(meta.canonical).pathname).toBe(ruta);
-      if (conImagen) expect(meta.ogImagen).toMatch(/^https?:\/\/.+\.webp$/);
+      if (conImagen) expect(meta.ogImagen).toMatch(/^https?:\/\/.+-og\.jpg$/);
 
       expect(errores, 'sin errores en consola').toEqual([]);
     });
@@ -122,4 +122,62 @@ test.describe('no encontrado', () => {
       expect(errores.filter((e) => !e.includes('status of 404'))).toEqual([]);
     });
   }
+});
+
+/** maplibre-gl.css es una hoja aparte (/maplibre.css) que solo carga el componente del mapa. */
+test.describe('CSS de MapLibre', () => {
+  for (const [ruta, conMapa] of [['/', true], [`/${HANDLES[0]}`, false], [`/m/${OBRAS[0].slug}`, false]] as const) {
+    test(`${ruta} ${conMapa ? 'lo descarga con el mapa' : 'no lo descarga'}`, async ({ page }) => {
+      const hojas: string[] = [];
+      page.on('request', (r) => r.resourceType() === 'stylesheet' && hojas.push(new URL(r.url()).pathname));
+      await abrir(page, ruta);
+      if (conMapa) await expect(page.locator('.maplibregl-ctrl-group').first()).toBeVisible();
+      expect(hojas.includes('/maplibre.css')).toBe(conMapa);
+    });
+  }
+});
+
+/** SEO en el HTML prerenderizado: imagen para compartir, datos estructurados, sitemap y robots. */
+test.describe('SEO', () => {
+  const tipoLd = (ruta: string) => (ruta === '/' ? 'WebSite' : ruta.startsWith('/m/') ? 'VisualArtwork' : ruta.endsWith('/mapa') ? null : 'ProfilePage');
+  const atributo = (html: string, prop: string) => html.match(new RegExp(`<meta property="${prop}" content="([^"]*)"`))?.[1] ?? null;
+
+  for (const { ruta } of RUTAS) {
+    test(`${ruta}: og:image JPG de 1200×630 que existe, y JSON-LD válido`, async ({ request }) => {
+      const html = await (await request.get(ruta)).text();
+      const og = atributo(html, 'og:image');
+      expect(og).toMatch(/-og\.jpg$/);
+      expect(atributo(html, 'og:image:width')).toBe('1200');
+      expect(atributo(html, 'og:image:height')).toBe('630');
+      expect(atributo(html, 'og:image:alt')?.length).toBeGreaterThan(5);
+      const img = await request.get(new URL(og!).pathname);
+      expect(img.status(), `${og} existe`).toBe(200);
+      expect(img.headers()['content-type']).toContain('image/jpeg');
+
+      const ld = html.match(/<script id="datos-estructurados" type="application\/ld\+json">([^<]*)<\/script>/)?.[1];
+      const tipo = tipoLd(ruta);
+      if (!tipo) {
+        expect(ld).toBeUndefined();
+        return;
+      }
+      const datos = JSON.parse(ld!);
+      expect(datos['@context']).toBe('https://schema.org');
+      expect(datos['@type']).toBe(tipo);
+    });
+  }
+
+  test('sitemap.xml lista exactamente las rutas públicas y robots.txt lo anuncia', async ({ request }) => {
+    const xml = await (await request.get('/sitemap.xml')).text();
+    const rutas = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+    expect(rutas.sort()).toEqual(RUTAS.map((r) => r.ruta).sort());
+    const robots = await (await request.get('/robots.txt')).text();
+    expect(robots).toMatch(/^Sitemap: https?:\/\/.+\/sitemap\.xml$/m);
+    expect(robots).toContain('Disallow: /m/*/vivo');
+  });
+
+  test('la página 404 no lleva imagen ni datos estructurados', async ({ request }) => {
+    const html = await (await request.get('/404/')).text();
+    expect(html).not.toContain('property="og:image"');
+    expect(html).not.toContain('datos-estructurados');
+  });
 });

@@ -130,8 +130,18 @@ dialog.lightbox::backdrop { background: color-mix(in srgb, var(--animura-carbon)
   padding: 1px 7px; border: 1px solid var(--animura-acento); border-radius: var(--radio-pildora);
   color: var(--animura-acento); font-size: 0.72rem; font-weight: 600;
 }
-.barra-animura nav { display: flex; align-items: center; gap: var(--esp-4); white-space: nowrap; }
-.barra-animura nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--texto-suave); text-decoration: none; }
-.barra-animura nav a:hover { color: var(--texto); text-decoration: underline; text-underline-offset: 4px; }
+.barra-animura__enlaces { display: flex; align-items: center; gap: var(--esp-4); white-space: nowrap; }
+.barra-animura__enlaces a { display: inline-flex; align-items: center; min-height: 44px; color: var(--texto-suave); text-decoration: none; }
+.barra-animura__enlaces a:hover { color: var(--texto); text-decoration: underline; text-underline-offset: 4px; }
 .barra-animura .modo:hover { background: color-mix(in srgb, var(--animura-crema) 10%, transparent); }
 @media (max-width: 620px) { .barra-animura__largo { display: none; } }
+
+/* «Saltar al contenido» (shared/ui/saltar): invisible hasta recibir el foco con el teclado */
+.saltar {
+  position: absolute; left: var(--esp-3); top: var(--esp-3); z-index: var(--capa-dialogo);
+  padding: var(--esp-2) var(--esp-3); background: var(--bg); color: var(--texto); font-weight: 700;
+  border: 2px solid var(--borde); border-radius: var(--radio); transform: translateY(-200%);
+}
+.saltar:focus-visible { transform: none; }
+/* El <main> recibe el foco por programa (tabindex="-1"); no necesita anillo de foco */
+#contenido:focus { outline: none; }

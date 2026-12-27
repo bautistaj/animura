@@ -1,21 +1,25 @@
 import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
+import { OG_IMAGEN, ogImageUrl } from '@animura/shared';
 
 export interface DatosSeo {
   titulo: string;
   descripcion: string;
   ruta: string; // '/m/ixchel'
-  imagen?: string; // '/media/ixchel/terminado-1600.webp'
+  /** Media para compartir: se publica su JPG de 1200×630 (scripts/optimize-images.mjs) */
+  imagen?: { id: string; alt: string };
+  /** Datos estructurados schema.org (core/seo/datos-estructurados.ts); null los quita */
+  datosEstructurados?: Record<string, unknown> | null;
 }
 
-/** Título, descripción, Open Graph y canonical de cada página (se prerenderizan). */
+/** Título, descripción, Open Graph, canonical y JSON-LD de cada página (se prerenderizan). */
 @Injectable({ providedIn: 'root' })
 export class SeoService {
   private readonly title = inject(Title);
   private readonly meta = inject(Meta);
   private readonly doc = inject(DOCUMENT);
 
-  aplicar({ titulo, descripcion, ruta, imagen }: DatosSeo): void {
+  aplicar({ titulo, descripcion, ruta, imagen, datosEstructurados = null }: DatosSeo): void {
     const url = absoluta(ruta);
     const tituloCompleto = `${titulo} · Animura`;
     this.title.setTitle(tituloCompleto);
@@ -27,9 +31,13 @@ export class SeoService {
     this.meta.updateTag({ property: 'og:locale', content: 'es_MX' });
     this.meta.updateTag({ name: 'twitter:card', content: 'summary_large_image' });
     if (imagen) {
-      this.meta.updateTag({ property: 'og:image', content: absoluta(imagen) });
+      this.meta.updateTag({ property: 'og:image', content: absoluta(ogImageUrl(imagen.id)) });
+      this.meta.updateTag({ property: 'og:image:type', content: OG_IMAGEN.tipo });
+      this.meta.updateTag({ property: 'og:image:width', content: String(OG_IMAGEN.ancho) });
+      this.meta.updateTag({ property: 'og:image:height', content: String(OG_IMAGEN.alto) });
+      this.meta.updateTag({ property: 'og:image:alt', content: imagen.alt });
     } else {
-      this.meta.removeTag("property='og:image'");
+      for (const p of ['og:image', 'og:image:type', 'og:image:width', 'og:image:height', 'og:image:alt']) this.meta.removeTag(`property='${p}'`);
     }
 
     let link = this.doc.head.querySelector<HTMLLinkElement>('link[rel="canonical"]');
@@ -39,6 +47,20 @@ export class SeoService {
       this.doc.head.appendChild(link);
     }
     link.href = url;
+
+    let ld = this.doc.head.querySelector<HTMLScriptElement>('script#datos-estructurados');
+    if (!datosEstructurados) {
+      ld?.remove();
+      return;
+    }
+    if (!ld) {
+      ld = this.doc.createElement('script');
+      ld.id = 'datos-estructurados';
+      ld.type = 'application/ld+json';
+      this.doc.head.appendChild(ld);
+    }
+    // < escapado: el texto viene de los datos y no debe poder cerrar el <script>
+    ld.textContent = JSON.stringify(datosEstructurados).replace(/</g, '\\u003c');
   }
 }
 

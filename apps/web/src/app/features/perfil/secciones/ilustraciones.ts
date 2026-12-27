@@ -32,7 +32,7 @@ import { portadaDe } from '../../../shared/texto';
             @let p = portada(o);
             <li [class.p-ilu--mayor]="presentacion() === 'mosaico' && $first && obras().length > 1">
               <a [routerLink]="['/m', o.slug]">
-                <img [src]="img(p.id)" [srcset]="srcset(p.id)" [attr.sizes]="presentacion() === 'cuadricula' ? '(min-width: 860px) 30vw, 92vw' : '(min-width: 860px) 60vw, 92vw'" [alt]="p.alt" loading="lazy" />
+                <img [src]="img(p.id)" [srcset]="srcset(p.id)" [attr.sizes]="tamanos($first && obras().length > 1)" [alt]="p.alt" loading="lazy" />
                 <h3>{{ o.titulo }}</h3>
               </a>
               <p>{{ o.descripcion }}</p>
@@ -51,6 +51,17 @@ export class PIlustraciones {
   readonly presentacion = input<PresentacionGaleria | 'cuadricula'>('cuadricula');
   protected readonly portada = portadaDe;
   protected readonly srcset = srcsetDe;
+  /** Ancho que ocupa cada ilustración (cuadrícula de 3, mosaico con una mayor, o una por fila). */
+  protected tamanos(primeraDeVarias: boolean): string {
+    switch (this.presentacion()) {
+      case 'mosaico':
+        return primeraDeVarias ? '(min-width: 860px) 776px, 92vw' : '(min-width: 860px) 372px, (min-width: 560px) 46vw, 92vw';
+      case 'lista-grande':
+        return '(min-width: 860px) 560px, 92vw';
+      default:
+        return '(min-width: 860px) 372px, (min-width: 560px) 46vw, 92vw';
+    }
+  }
   protected img(id: string): string {
     return imageUrl(id, 960);
   }

@@ -261,7 +261,10 @@
 
 /* contacto Premium: franja a lo ancho con el color de banda */
 .p-contacto--destacado {
-  margin-top: 96px; padding-top: 0; background: var(--banda); color: var(--sobre-banda);
+  margin-top: 96px; padding-top: 0; background: var(--banda-2); color: var(--sobre-banda);
+  /* --banda-2 y el filete la separan del fondo también en los temas oscuros, donde --banda casi
+     coincide con --bg (contraste 1.13 en papel oscuro). El texto suave sigue arriba de 5.8:1. */
+  border-block: 1px solid color-mix(in srgb, var(--sobre-banda) 18%, transparent);
   --texto: var(--sobre-banda); --suave: var(--sobre-banda-suave); --tenue: var(--sobre-banda-suave);
   --linea: color-mix(in srgb, var(--sobre-banda) 22%, transparent);
 }

@@ -1,8 +1,10 @@
+import { srcsetDe } from '../../shared/imagenes';
 import { Component, DOCUMENT, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { imageUrl, type Handle, type Obra, type TipoObra } from '@animura/shared';
-import { SeoService } from '../../core/seo/seo.service';
+import { SeoService, absoluta } from '../../core/seo/seo.service';
+import { ldSitio } from '../../core/seo/datos-estructurados';
 import { TemaService } from '../../core/tema/tema.service';
 import type { DatosMapa } from '../../core/data/resolvers';
 import { estadoUbicacion, nombresDeAutores, tienePin } from '../../core/data/filtros';
@@ -18,6 +20,7 @@ import {
   type FiltrosExplorer,
 } from '../../core/data/explorer';
 import { Icono } from '../../shared/ui/icono';
+import { Saltar } from '../../shared/ui/saltar';
 import { MapaMurales, type EstadoMapa, type MarcaPin } from '../../shared/ui/mapa-murales';
 import { portadaDe, unirNombres } from '../../shared/texto';
 
@@ -30,11 +33,12 @@ type EstadoHoja = 'contraido' | 'medio' | 'expandido';
  */
 @Component({
   selector: 'app-mapa-page',
-  imports: [MapaMurales, RouterLink, Icono],
+  imports: [MapaMurales, RouterLink, Icono, Saltar],
   host: { '(document:keydown.escape)': 'filtrosAbiertos.set(false)' },
   template: `
     @let a = datos().artista;
     @let op = opciones();
+    <app-saltar />
     <div class="m-pantalla" #pantalla [attr.data-hoja]="hoja()" [class.m-pantalla--con-activos]="activos() > 0">
       <div class="m-mapa">
         <app-mapa-murales #mapa [obras]="visibles()" [marcas]="marcas()" [seleccionada]="seleccionada()" [resaltada]="resaltada()"
@@ -117,7 +121,7 @@ type EstadoHoja = 'contraido' | 'medio' | 'expandido';
         </div>
       </header>
 
-      <section class="m-hoja" aria-labelledby="t-mapa">
+      <main class="m-hoja" id="contenido" tabindex="-1" aria-labelledby="t-mapa">
         <button type="button" class="m-hoja__asa" aria-controls="m-lista" [attr.aria-expanded]="hoja() === 'expandido'"
           (click)="alternarHoja()" (pointerdown)="arrastrarInicio($event)" (pointermove)="arrastrar($event)"
           (pointerup)="arrastrarFin($event)" (pointercancel)="arrastrarFin($event)">
@@ -141,7 +145,7 @@ type EstadoHoja = 'contraido' | 'medio' | 'expandido';
                 (focusin)="resaltada.set(o.slug)" (focusout)="resaltada.set(null)">
                 <article class="m-tarjeta" [class.m-tarjeta--activa]="seleccionada() === o.slug">
                   <a class="m-tarjeta__enlace" [routerLink]="['/m', o.slug]">
-                    @if (p) { <img [src]="img(p.id)" alt="" loading="lazy" width="84" height="84" /> }
+                    @if (p) { <img [src]="img(p.id)" [srcset]="srcset(p.id)" sizes="84px" alt="" loading="lazy" width="84" height="84" /> }
                     @else { <span class="m-tarjeta__sin-foto" aria-hidden="true">{{ inicial(o.titulo) }}</span> }
                     <span class="m-tarjeta__texto">
                       <strong>{{ o.titulo }}</strong>
@@ -169,7 +173,7 @@ type EstadoHoja = 'contraido' | 'medio' | 'expandido';
             <button type="button" class="btn btn--contorno btn--chico" (click)="limpiar()">Limpiar búsqueda y filtros</button>
           </div>
         }
-      </section>
+      </main>
     </div>
   `,
 })
@@ -258,8 +262,9 @@ export class MapaPage {
   }
 
   protected img(id: string): string {
-    return imageUrl(id, 480);
+    return imageUrl(id, 240);
   }
+  protected readonly srcset = srcsetDe;
 
   // ---------- filtros ----------
 
@@ -362,7 +367,9 @@ export class MapaPage {
           ? `Encuentra en el mapa las obras de ${a.nombre}, conoce su historia y ve cómo llegar.`
           : 'Mapa de murales, ilustraciones y obras de artistas de Hidalgo: encuéntralas, conoce su historia y velas cobrar vida.',
         ruta: a ? `/${a.handle}/mapa` : '/',
-        imagen: primera ? imageUrl(portadaDe(primera).id, 1600) : undefined,
+        imagen: primera ? portadaDe(primera) : undefined,
+        // WebSite en el mapa global; el del artista ya lo describe su perfil
+        datosEstructurados: a ? null : ldSitio(absoluta('')),
       });
     });
 

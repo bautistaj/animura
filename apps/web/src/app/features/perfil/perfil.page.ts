@@ -1,10 +1,12 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, input, signal } from '@angular/core';
-import { imageUrl } from '@animura/shared';
-import { SeoService } from '../../core/seo/seo.service';
+import { SeoService, absoluta } from '../../core/seo/seo.service';
+import { ldPerfil } from '../../core/seo/datos-estructurados';
 import { TemaService } from '../../core/tema/tema.service';
 import type { DatosPerfil } from '../../core/data/resolvers';
 import { resolverPortafolio, type BloqueResuelto } from '../../core/portafolio/portafolio';
+import { RouterLink } from '@angular/router';
 import { BarraAnimura } from '../../shared/ui/barra-animura';
+import { Saltar } from '../../shared/ui/saltar';
 import { portadaDe } from '../../shared/texto';
 import { vistaPerfil } from './perfil.vista';
 import { PCabecera } from './secciones/cabecera';
@@ -29,15 +31,16 @@ import { PProceso } from './secciones/proceso';
  */
 @Component({
   selector: 'app-perfil-page',
-  imports: [BarraAnimura, PCabecera, PPortada, PConfianza, PMurales, PMapa, PProceso, PIlustraciones, PFirma, PContacto, PComunidad, PPie, PCifras, PDestacada, PCita],
+  imports: [RouterLink, Saltar, BarraAnimura, PCabecera, PPortada, PConfianza, PMurales, PMapa, PProceso, PIlustraciones, PFirma, PContacto, PComunidad, PPie, PCifras, PDestacada, PCita],
   template: `
     @let v = vista();
     @let pf = portafolio();
     <div class="perfil">
+      <app-saltar />
       <app-barra-animura [conArtistas]="v.otros.length > 0" />
       <app-p-cabecera [vista]="v" [conMurales]="tiene('murales')" [conProceso]="tiene('proceso')" [conContacto]="tiene('contacto')" />
 
-      <main [attr.data-variante]="pf.variante">
+      <main id="contenido" tabindex="-1" [attr.data-variante]="pf.variante">
         <app-p-portada [vista]="v" [obra]="pf.portada.obra" [estilo]="pf.portada.estilo" />
         @if (pf.variante === 'standard') { <app-p-confianza [vista]="v" /> }
         @for (b of pf.bloques; track $index) {
@@ -59,9 +62,9 @@ import { PProceso } from './secciones/proceso';
       <app-p-pie [vista]="v" />
 
       @if (tiene('contacto')) {
-        <div class="p-cta-fijo" [class.p-cta-fijo--premium]="pf.variante === 'premium'" [class.p-cta-fijo--oculto]="contactoVisible()" [class.p-cta-fijo--arriba]="cabeceraVisible()" [attr.inert]="contactoVisible() ? '' : null">
-          <a class="btn btn--acento" href="#contacto">Encargar un mural</a>
-        </div>
+        <aside class="p-cta-fijo" aria-label="Encargar un mural" [class.p-cta-fijo--premium]="pf.variante === 'premium'" [class.p-cta-fijo--oculto]="contactoVisible()" [class.p-cta-fijo--arriba]="cabeceraVisible()" [attr.inert]="contactoVisible() ? '' : null">
+          <a class="btn btn--acento" [routerLink]="[]" fragment="contacto">Encargar un mural</a>
+        </aside>
       }
     </div>
   `,
@@ -114,7 +117,8 @@ export class PerfilPage {
         titulo: artista.nombre,
         descripcion: artista.bioCorta ?? `Murales e ilustración de ${artista.nombre}.`,
         ruta: `/${artista.handle}`,
-        imagen: portada ? imageUrl(portadaDe(portada).id, 1600) : artista.fotoId ? imageUrl(artista.fotoId, 1600) : undefined,
+        imagen: portada ? portadaDe(portada) : artista.fotoId ? { id: artista.fotoId, alt: artista.nombre } : undefined,
+        datosEstructurados: ldPerfil(artista, absoluta('')),
       });
     });
   }

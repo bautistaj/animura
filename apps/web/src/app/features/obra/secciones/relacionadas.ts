@@ -1,5 +1,6 @@
 import { Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { srcsetDe } from '../../../shared/imagenes';
 import { imageUrl, type Artista, type Obra } from '@animura/shared';
 import { lugarYMunicipio, portadaDe } from '../../../shared/texto';
 import { ETIQUETA_TIPO } from '../../../core/data/explorer';
@@ -22,7 +23,7 @@ import { ETIQUETA_TIPO } from '../../../core/data/explorer';
               @let p = portada(o);
               <li>
                 <a [routerLink]="['/m', o.slug]">
-                  <img [src]="img(p.id)" [alt]="p.alt" loading="lazy" />
+                  <img [src]="img(p.id)" [srcset]="srcset(p.id)" sizes="(min-width: 760px) 380px, 112px" [alt]="p.alt" loading="lazy" />
                   <h3>{{ o.titulo }}</h3>
                 </a>
                 <p>{{ o.ubicacion?.publica ? lugar(o.ubicacion!) : tipo[o.tipo].una }}</p>
@@ -40,6 +41,7 @@ export class FRelacionadas {
   protected readonly portada = portadaDe;
   protected readonly lugar = lugarYMunicipio;
   protected readonly tipo = ETIQUETA_TIPO;
+  protected readonly srcset = srcsetDe;
   protected img(id: string): string {
     return imageUrl(id, 480);
   }

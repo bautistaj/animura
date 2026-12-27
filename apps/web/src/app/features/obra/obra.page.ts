@@ -1,13 +1,15 @@
 import { Component, computed, effect, inject, input, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { imageUrl, type Media } from '@animura/shared';
-import { SeoService } from '../../core/seo/seo.service';
+import { SeoService, absoluta } from '../../core/seo/seo.service';
+import { ldObra } from '../../core/seo/datos-estructurados';
 import { TemaService } from '../../core/tema/tema.service';
 import type { DatosObra } from '../../core/data/resolvers';
 import { Lightbox } from '../../shared/ui/lightbox';
 import { ETIQUETA_ETAPA, unirNombres } from '../../shared/texto';
 import { vistaFicha } from './ficha.vista';
 import { BarraAnimura } from '../../shared/ui/barra-animura';
+import { Saltar } from '../../shared/ui/saltar';
 import { FDatos } from './secciones/datos';
 import { FEncargo } from './secciones/encargo';
 import { FFoto } from './secciones/foto';
@@ -24,13 +26,15 @@ import { FVivo } from './secciones/vivo';
  */
 @Component({
   selector: 'app-obra-page',
-  imports: [RouterLink, Lightbox, BarraAnimura, FFoto, FTitulo, FVivo, FHistoria, FFotos, FDatos, FUbicacion, FEncargo, FRelacionadas],
+  imports: [RouterLink, Lightbox, Saltar, BarraAnimura, FFoto, FTitulo, FVivo, FHistoria, FFotos, FDatos, FUbicacion, FEncargo, FRelacionadas],
   template: `
     @let v = vista();
+    <app-saltar />
     <app-barra-animura />
+    <main id="contenido" tabindex="-1">
     <app-f-foto [vista]="v" (ver)="ver($event)" />
 
-    <main class="f-cuerpo">
+    <div class="f-cuerpo">
       <div class="f-columna">
         <app-f-titulo [vista]="v" />
         <app-f-vivo [obra]="v.obra" />
@@ -43,6 +47,7 @@ import { FVivo } from './secciones/vivo';
         <app-f-ubicacion [ubicacion]="v.ubicacion" />
         <app-f-encargo [artista]="v.principal" />
       </aside>
+    </div>
     </main>
     <app-f-relacionadas [artista]="v.principal" [obras]="v.relacionadas" />
     <footer class="f-pie">
@@ -72,7 +77,8 @@ export class ObraPage {
         titulo: `${obra.titulo} · ${unirNombres(autores.map((a) => a.artista.nombre))}`,
         descripcion: obra.descripcion,
         ruta: `/m/${obra.slug}`,
-        imagen: imageUrl(portada.id, 1600),
+        imagen: portada,
+        datosEstructurados: ldObra(obra, autores.map((a) => a.artista), absoluta('')),
       });
     });
   }

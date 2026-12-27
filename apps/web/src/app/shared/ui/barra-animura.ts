@@ -12,17 +12,17 @@ import { ModoToggle } from './modo-toggle';
   selector: 'app-barra-animura',
   imports: [RouterLink, ModoToggle],
   template: `
-    <div class="barra-animura">
+    <nav class="barra-animura" aria-label="Animura">
       <div class="wrap">
         <a routerLink="/" class="barra-animura__marca">Animura <span>Beta</span></a>
-        <nav aria-label="Animura">
+        <div class="barra-animura__enlaces">
           <a routerLink="/"><span>Mapa<span class="barra-animura__largo"> de murales</span></span></a>
-          @if (conArtistas()) { <a href="#artistas" class="barra-animura__largo">Artistas</a> }
+          @if (conArtistas()) { <a [routerLink]="[]" fragment="artistas" class="barra-animura__largo">Artistas</a> }
           <a [href]="unirseUrl" target="_blank" rel="noopener">Soy artista</a>
           <app-modo-toggle />
-        </nav>
+        </div>
       </div>
-    </div>
+    </nav>
   `,
 })
 export class BarraAnimura {

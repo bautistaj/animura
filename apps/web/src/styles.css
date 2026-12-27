@@ -1,4 +1,4 @@
-@import 'maplibre-gl/dist/maplibre-gl.css';
+/* maplibre-gl.css no va aquí: es la hoja aparte «maplibre» (angular.json, inject: false) y la carga MapaMurales. */
 @import '@fontsource/anton/400.css';
 @import '@fontsource/archivo/400.css';
 @import '@fontsource/archivo/600.css';
