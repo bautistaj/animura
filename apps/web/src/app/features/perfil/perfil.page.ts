@@ -1,7 +1,8 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, input, signal } from '@angular/core';
 import { SeoService, absoluta } from '../../core/seo/seo.service';
 import { Idioma } from '../../core/i18n/idioma';
-import { ldPerfil } from '../../core/seo/datos-estructurados';
+import { ldMigas, ldPerfil } from '../../core/seo/datos-estructurados';
+import { descripcionPerfil, tituloPerfil } from '../../core/seo/textos-seo';
 import { TemaService } from '../../core/tema/tema.service';
 import type { DatosPerfil } from '../../core/data/resolvers';
 import { resolverPortafolio, type BloqueResuelto } from '../../core/portafolio/portafolio';
@@ -116,11 +117,17 @@ export class PerfilPage {
       const portada = this.portafolio().portada.obra;
       this.tema.aplicar(artista);
       this.seo.aplicar({
-        titulo: artista.nombre,
-        descripcion: artista.bioCorta ?? `Murales e ilustración de ${artista.nombre}.`,
+        titulo: tituloPerfil(artista, this.vista().oficio),
+        descripcion: descripcionPerfil(artista, this.vista().oficio),
         ruta: this.idioma.url(artista.handle),
         imagen: portada ? portadaDe(portada) : artista.fotoId ? { id: artista.fotoId, alt: artista.nombre } : undefined,
-        datosEstructurados: ldPerfil(artista, absoluta(''), this.idioma.actual()),
+        datosEstructurados: [
+          ldPerfil(artista, absoluta(''), this.idioma.actual()),
+          ldMigas([
+            { nombre: 'Animura', url: absoluta(this.idioma.url()) },
+            { nombre: artista.nombre, url: absoluta(this.idioma.url(artista.handle)) },
+          ]),
+        ],
       });
     });
   }

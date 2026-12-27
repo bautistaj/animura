@@ -70,3 +70,12 @@ export function ldObra(o: Obra, autores: Artista[], base: string, locale: Locale
       : {}),
   };
 }
+
+/** Migas de pan: Animura › artista › obra. Cada paso con su URL absoluta. */
+export function ldMigas(pasos: { nombre: string; url: string }[]): Ld {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: pasos.map((p, i) => ({ '@type': 'ListItem', position: i + 1, name: p.nombre, item: p.url })),
+  };
+}

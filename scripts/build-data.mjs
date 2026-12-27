@@ -13,7 +13,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { validarPortafolio } from './lib/validar-portafolio.mjs';
-import { robotsTxt, rutasPublicas, sitemapXml } from './lib/sitemap.mjs';
+import { imagenesPorRuta, robotsTxt, rutasPublicas, sitemapXml } from './lib/sitemap.mjs';
 import { IDIOMAS, nginxRedirecciones } from './lib/redirecciones.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -137,7 +137,7 @@ console.log(`✓ apps/ar/artworks.json con ${artworks.length} obras AR`);
 
 const rutas = rutasPublicas(artistas, obras, IDIOMAS.activos);
 mkdirSync(join(root, 'apps/web/public'), { recursive: true }); // en un clon nuevo no existe (media/ va en .gitignore)
-writeFileSync(join(root, 'apps/web/public/sitemap.xml'), sitemapXml(BASE, rutas));
+writeFileSync(join(root, 'apps/web/public/sitemap.xml'), sitemapXml(BASE, rutas, imagenesPorRuta(obras, BASE, IDIOMAS.activos)));
 writeFileSync(join(root, 'apps/web/public/robots.txt'), robotsTxt(BASE));
 console.log(`✓ sitemap.xml con ${rutas.length} rutas y robots.txt`);
 

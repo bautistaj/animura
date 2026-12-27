@@ -10,7 +10,7 @@ export interface DatosSeo {
   /** Media para compartir: se publica su JPG de 1200×630 (scripts/optimize-images.mjs) */
   imagen?: { id: string; alt: string };
   /** Datos estructurados schema.org (core/seo/datos-estructurados.ts); null los quita */
-  datosEstructurados?: Record<string, unknown> | null;
+  datosEstructurados?: Record<string, unknown> | Record<string, unknown>[] | null;
 }
 
 /** Título, descripción, Open Graph, canonical y JSON-LD de cada página (se prerenderizan). */

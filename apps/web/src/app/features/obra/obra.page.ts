@@ -3,11 +3,12 @@ import { Idioma } from '../../core/i18n/idioma';
 import { RouterLink } from '@angular/router';
 import { imageUrl, type Media } from '@animura/shared';
 import { SeoService, absoluta } from '../../core/seo/seo.service';
-import { ldObra } from '../../core/seo/datos-estructurados';
+import { ldMigas, ldObra } from '../../core/seo/datos-estructurados';
+import { descripcionObra, tituloObra } from '../../core/seo/textos-seo';
 import { TemaService } from '../../core/tema/tema.service';
 import type { DatosObra } from '../../core/data/resolvers';
 import { Lightbox } from '../../shared/ui/lightbox';
-import { ETIQUETA_ETAPA, unirNombres } from '../../shared/texto';
+import { ETIQUETA_ETAPA } from '../../shared/texto';
 import { vistaFicha } from './ficha.vista';
 import { BarraAnimura } from '../../shared/ui/barra-animura';
 import { Saltar } from '../../shared/ui/saltar';
@@ -76,11 +77,18 @@ export class ObraPage {
       // El tema del autor principal pinta la ficha; sin portafolio rige el tema fijo de Animura
       this.tema.aplicar(principal?.tienePortafolio ? principal : null);
       this.seo.aplicar({
-        titulo: `${obra.titulo} · ${unirNombres(autores.map((a) => a.artista.nombre))}`,
-        descripcion: obra.descripcion,
+        titulo: tituloObra(obra, autores.map((a) => a.artista.nombre)),
+        descripcion: descripcionObra(obra, autores.map((a) => a.artista.nombre)),
         ruta: this.idioma.url('m', obra.slug),
         imagen: portada,
-        datosEstructurados: ldObra(obra, autores.map((a) => a.artista), absoluta(''), this.idioma.actual()),
+        datosEstructurados: [
+          ldObra(obra, autores.map((a) => a.artista), absoluta(''), this.idioma.actual()),
+          ldMigas([
+            { nombre: 'Animura', url: absoluta(this.idioma.url()) },
+            ...(principal?.tienePortafolio ? [{ nombre: principal.nombre, url: absoluta(this.idioma.url(principal.handle)) }] : []),
+            { nombre: obra.titulo, url: absoluta(this.idioma.url('m', obra.slug)) },
+          ]),
+        ],
       });
     });
   }

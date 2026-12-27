@@ -163,9 +163,16 @@ test.describe('SEO', () => {
         expect(ld).toBeUndefined();
         return;
       }
-      const datos = JSON.parse(ld!);
-      expect(datos['@context']).toBe('https://schema.org');
-      expect(datos['@type']).toBe(tipo);
+      // Uno o varios bloques (la entidad y, en perfil y ficha, sus migas de pan)
+      const datos = ([] as Record<string, unknown>[]).concat(JSON.parse(ld!));
+      expect(datos.every((d) => d['@context'] === 'https://schema.org')).toBe(true);
+      expect(datos.map((d) => d['@type'])).toContain(tipo);
+      if (tipo !== 'WebSite') {
+        const migas = datos.find((d) => d['@type'] === 'BreadcrumbList') as { itemListElement: { item: string }[] } | undefined;
+        expect(migas, 'migas de pan').toBeDefined();
+        // La última miga es la propia página
+        expect(new URL(migas!.itemListElement.at(-1)!.item).pathname).toBe(ruta);
+      }
     });
   }
 

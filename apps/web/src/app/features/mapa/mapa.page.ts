@@ -6,6 +6,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { imageUrl, type Handle, type Obra, type TipoObra } from '@animura/shared';
 import { SeoService, absoluta } from '../../core/seo/seo.service';
 import { ldSitio } from '../../core/seo/datos-estructurados';
+import { tituloMapa } from '../../core/seo/textos-seo';
 import { TemaService } from '../../core/tema/tema.service';
 import type { DatosMapa } from '../../core/data/resolvers';
 import { estadoUbicacion, nombresDeAutores, tienePin } from '../../core/data/filtros';
@@ -364,7 +365,7 @@ export class MapaPage {
       const primera = this.datos().obras.find((o) => tienePin(o) && o.media.length) ?? this.datos().obras.find((o) => o.media.length);
       this.tema.aplicar(a);
       this.seo.aplicar({
-        titulo: this.titulo(),
+        titulo: tituloMapa(this.datos().obras, a),
         descripcion: a
           ? `Encuentra en el mapa las obras de ${a.nombre}, conoce su historia y ve cómo llegar.`
           : 'Mapa de murales, ilustraciones y obras de artistas de Hidalgo: encuéntralas, conoce su historia y velas cobrar vida.',
