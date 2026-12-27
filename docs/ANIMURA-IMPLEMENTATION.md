@@ -154,6 +154,13 @@ Inspeccionar antes de cambiar:
 
 **Aceptación:** sin errores críticos, sin regresiones conocidas y con checklist de QA completado.
 
+**Implementado (diciembre 2026):** checklist, mediciones y pendientes en `docs/ANIMURA-QA.md`.
+- nginx con gzip y caché inmutable solo para archivos con hash. `docker/probar-nginx.sh` lo verifica en CI.
+- CSS de MapLibre solo con el mapa; presupuestos de tamaño más estrictos; imágenes de 240 px, WebP 72 y `sizes` ajustados.
+- `robots.txt` y `sitemap.xml` generados; `og:image` JPG de 1200×630; JSON-LD.
+- axe sin hallazgos en todas las rutas; «Saltar al contenido»; landmarks.
+- Firefox y WebKit en CI; sin desborde a 320 ni a 1920 px.
+
 ## 6. Estrategia de pruebas
 
 ### Unitarias
