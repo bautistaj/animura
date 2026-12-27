@@ -50,10 +50,15 @@ Leyenda: ✅ hecho y verificado · ⚠️ hecho con una limitación (ver nota) �
 - ✅ El 404 responde 404, mantiene la URL y no lleva imagen ni datos estructurados.
 - ⏳ Registrar el sitemap en Google Search Console: ver §4.
 
+### Idioma (roadmap de i18n, Fase 1)
+- ✅ Español bajo `/es`; `<html lang="es-MX">` y `og:locale` `es_MX`; sin rutas ni `hreflang` en inglés (`/en` responde 404).
+- ✅ Textos de interfaz en `core/i18n/mensajes.ts`; una prueba falla si una plantilla vuelve a tener texto escrito a mano.
+- ✅ Contenido listo para traducciones (`traducciones` en artistas y obras), validado en `npm run data`, sin respaldo silencioso.
+
 ### Rutas y AR (preservación)
-- ✅ `/`, `/:artista`, `/:artista/mapa`, `/m/:slug` y `/m/:slug/vivo` responden en producción.
+- ✅ `/es`, `/es/:artista`, `/es/:artista/mapa`, `/es/m/:slug` y `/es/m/:slug/vivo` responden en producción; las URLs anteriores sin idioma redirigen con una sola 301 (`e2e/redirecciones.spec.ts`, `docker/probar-nginx.sh`).
 - ✅ Corregido: los QR viejos `/ar/:slug/` redirigían a `http://…:3000`, que no respondía. Ahora llegan al visor (`absolute_redirect off`).
-- ✅ El botón «Verlo cobrar vida» solo aparece en las obras con AR y apunta a `/m/:slug/vivo`.
+- ✅ El botón «Verlo cobrar vida» solo aparece en las obras con AR y apunta a `/es/m/:slug/vivo`.
 - ✅ `apps/ar` no se tocó en la Fase 6.
 
 ## 2. Lighthouse (producción, perfil móvil)

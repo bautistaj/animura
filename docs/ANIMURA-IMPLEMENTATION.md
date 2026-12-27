@@ -32,7 +32,7 @@ No empieces la siguiente fase si la anterior deja fallos o regresiones.
 - `JsonObrasRepository` es la implementación actual.
 - `MapaPage` usa `MapaMurales`.
 - `MapaMurales` carga MapLibre con import dinámico dentro de `afterNextRender`.
-- Rutas actuales: `/`, `/m/:slug`, `/404`, `/:artista`, `/:artista/mapa`, fallback.
+- Rutas actuales: `/`, `/m/:slug`, `/404`, `/:artista`, `/:artista/mapa`, fallback. *(Desde el 27 de diciembre de 2026, bajo `/es/`: ver `docs/INTERNATIONALIZATION-SEO-ROADMAP.md` §13.)*
 - Rutas prerender definidas en `app.routes.server.ts`.
 - Los estilos están divididos en `styles/base.css`, `tema.css`, `mapa.css`, `perfil.css`, `obra.css`.
 
