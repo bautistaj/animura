@@ -4,14 +4,40 @@
  * coinciden con el canonical de cada página: /es, /es/btaj… sin barra final.
  */
 
-/** Rutas públicas indexables: el mapa, cada portafolio con su mapa y cada obra publicada. */
+import { IDIOMAS } from './redirecciones.mjs';
+
+/** ¿Existe en ese idioma? El idioma por defecto siempre; los demás, solo con traducción (sin respaldo). */
+const existeEn = (e, l) => l === IDIOMAS.porDefecto || !!e.traducciones?.[l];
+
+/** Cada página indexable con su ruta en cada idioma donde existe: [{ es: '/es/btaj', en: '/en/btaj' }, …]. */
+function paginas(artistas, obras, activos) {
+  const en = (e, ruta) => Object.fromEntries(activos.filter((l) => !e || existeEn(e, l)).map((l) => [l, `/${l}${ruta}`]));
+  return [
+    en(null, ''),
+    ...artistas.filter((a) => a.tienePortafolio).flatMap((a) => [en(a, `/${a.handle}`), en(a, `/${a.handle}/mapa`)]),
+    ...obras.filter((o) => o.estado !== 'borrador').map((o) => en(o, `/m/${o.slug}`)),
+  ];
+}
+
+/** Rutas públicas indexables por idioma activo: el mapa, cada portafolio con su mapa y cada obra publicada. */
 export function rutasPublicas(artistas, obras, activos = ['es']) {
-  const conPortafolio = artistas.filter((a) => a.tienePortafolio);
-  return activos.flatMap((l) => [
-    `/${l}`,
-    ...conPortafolio.flatMap((a) => [`/${l}/${a.handle}`, `/${l}/${a.handle}/mapa`]),
-    ...obras.filter((o) => o.estado !== 'borrador').map((o) => `/${l}/m/${o.slug}`),
-  ]);
+  const ps = paginas(artistas, obras, activos);
+  return activos.flatMap((l) => ps.filter((p) => p[l]).map((p) => p[l]));
+}
+
+/**
+ * hreflang del sitemap: para cada ruta que existe en más de un idioma, sus equivalentes (incluida ella
+ * misma) y x-default al idioma por defecto. Con un solo idioma activo, vacío.
+ */
+export function alternosPorRuta(artistas, obras, activos = ['es']) {
+  const mapa = {};
+  for (const p of paginas(artistas, obras, activos)) {
+    const idiomas = Object.keys(p);
+    if (idiomas.length < 2) continue;
+    const alternos = [...idiomas.map((l) => ({ hreflang: IDIOMAS.etiquetaBcp47[l], ruta: p[l] })), ...(p[IDIOMAS.porDefecto] ? [{ hreflang: 'x-default', ruta: p[IDIOMAS.porDefecto] }] : [])];
+    for (const l of idiomas) mapa[p[l]] = alternos;
+  }
+  return mapa;
 }
 
 /**
@@ -29,14 +55,15 @@ export function imagenesPorRuta(obras, base, activos = ['es']) {
 
 const escapar = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-export function sitemapXml(base, rutas, imagenes = {}) {
+export function sitemapXml(base, rutas, imagenes = {}, alternos = {}) {
   const url = (r) => {
     const fotos = (imagenes[r] ?? []).map((src) => `<image:image><image:loc>${escapar(src)}</image:loc></image:image>`).join('');
-    return `  <url><loc>${escapar(base + r)}</loc>${fotos}</url>`;
+    const otros = (alternos[r] ?? []).map((a) => `<xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${escapar(base + a.ruta)}"/>`).join('');
+    return `  <url><loc>${escapar(base + r)}</loc>${otros}${fotos}</url>`;
   };
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
-    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
     ...rutas.map(url),
     '</urlset>',
     '',

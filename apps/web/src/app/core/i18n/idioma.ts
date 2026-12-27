@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { CanMatchFn } from '@angular/router';
-import { IDIOMAS, esLocaleActivo, type Locale } from '@animura/shared';
+import { IDIOMAS, esLocaleActivo, tieneTraduccion, type Locale, type Traducciones } from '@animura/shared';
 import { ES, MENSAJES, type Mensajes } from './mensajes';
 
 /**
@@ -43,6 +43,21 @@ export class Idioma {
   ogLocale(): string {
     return IDIOMAS.ogLocale[this._actual()];
   }
+}
+
+/**
+ * hreflang de una página: la misma ruta en cada idioma activo donde existe (si hay entidad, solo donde
+ * está traducida), más x-default al idioma por defecto. Con menos de dos idiomas, vacía: no se publica.
+ */
+export function alternativasDe(
+  partes: readonly string[],
+  entidad?: { traducciones?: Traducciones<object> },
+  activos: readonly Locale[] = IDIOMAS.activos,
+): { hreflang: string; ruta: string }[] {
+  const existe = activos.filter((l) => !entidad || tieneTraduccion(entidad, l));
+  if (existe.length < 2) return [];
+  const ruta = (l: Locale) => '/' + [l, ...partes].join('/');
+  return [...existe.map((l) => ({ hreflang: IDIOMAS.etiquetaBcp47[l], ruta: ruta(l) })), { hreflang: 'x-default', ruta: ruta(IDIOMAS.porDefecto) }];
 }
 
 /** Solo hacen match los idiomas activos: /en/… responde 404 hasta que el inglés se active. */

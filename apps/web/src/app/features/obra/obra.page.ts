@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, input, viewChild } from '@angular/core';
-import { Idioma } from '../../core/i18n/idioma';
+import { Idioma, alternativasDe } from '../../core/i18n/idioma';
 import { RouterLink } from '@angular/router';
 import { imageUrl, type Media } from '@animura/shared';
 import { SeoService, absoluta } from '../../core/seo/seo.service';
@@ -80,6 +80,7 @@ export class ObraPage {
         titulo: tituloObra(obra, autores.map((a) => a.artista.nombre), this.t()),
         descripcion: descripcionObra(obra, autores.map((a) => a.artista.nombre), this.t()),
         ruta: this.idioma.url('m', obra.slug),
+        alternativas: alternativasDe(['m', obra.slug], obra),
         imagen: portada,
         datosEstructurados: [
           ldObra(obra, autores.map((a) => a.artista), absoluta(''), this.idioma.actual()),

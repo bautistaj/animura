@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { imagenesPorRuta, robotsTxt, rutasPublicas, sitemapXml } from './sitemap.mjs';
+import { alternosPorRuta, imagenesPorRuta, robotsTxt, rutasPublicas, sitemapXml } from './sitemap.mjs';
 
 const artistas = [
   { handle: 'ana', tienePortafolio: true },
@@ -14,7 +14,22 @@ const obras = [
 
 test('rutas públicas por idioma activo: mapa, portafolios con su mapa y obras que no son borrador', () => {
   assert.deepEqual(rutasPublicas(artistas, obras), ['/es', '/es/ana', '/es/ana/mapa', '/es/m/mural', '/es/m/ya-no']);
-  assert.equal(rutasPublicas(artistas, obras, ['es', 'en']).filter((r) => r.startsWith('/en')).length, 5);
+  // En inglés solo lo traducido: sin traducciones, únicamente el mapa
+  assert.deepEqual(rutasPublicas(artistas, obras, ['es', 'en']).filter((r) => r.startsWith('/en')), ['/en']);
+});
+
+test('con un idioma más activo: solo las páginas traducidas, con hreflang recíproco y x-default', () => {
+  const ana = { handle: 'ana', tienePortafolio: true, traducciones: { en: { bioCorta: 'I paint.' } } };
+  const mural = { slug: 'mural', estado: 'publicado', traducciones: { en: null } };
+  const rutas = rutasPublicas([ana], [mural], ['es', 'en']);
+  assert.deepEqual(rutas.filter((r) => r.startsWith('/en')), ['/en', '/en/ana', '/en/ana/mapa']); // la obra sin traducir no
+  const alt = alternosPorRuta([ana], [mural], ['es', 'en']);
+  assert.deepEqual(alt['/es/ana'], [{ hreflang: 'es-MX', ruta: '/es/ana' }, { hreflang: 'en', ruta: '/en/ana' }, { hreflang: 'x-default', ruta: '/es/ana' }]);
+  assert.deepEqual(alt['/en/ana'], alt['/es/ana']); // recíproco
+  assert.equal(alt['/es/m/mural'], undefined); // solo en español: sin alternativas
+  assert.match(sitemapXml('https://e.mx', ['/es/ana'], {}, alt), /<xhtml:link rel="alternate" hreflang="en" href="https:\/\/e.mx\/en\/ana"\/>/);
+  // Con solo español, ningún hreflang
+  assert.deepEqual(alternosPorRuta([ana], [mural], ['es']), {});
 });
 
 test('sitemap con URL absolutas, sin barra final', () => {

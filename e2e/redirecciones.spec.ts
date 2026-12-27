@@ -52,6 +52,7 @@ test('ningún idioma inactivo se publica ni aparece en el sitemap', async ({ req
   const rutas = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
   expect(rutas.length).toBeGreaterThan(0);
   expect(rutas.every((r) => r === '/es' || r.startsWith('/es/'))).toBe(true);
+  expect(xml).not.toContain('hreflang');
 });
 
 test('el HTML prerenderizado declara español de México y enlaza dentro de /es', async ({ request }) => {
@@ -59,6 +60,8 @@ test('el HTML prerenderizado declara español de México y enlaza dentro de /es'
     const html = await (await request.get(ruta)).text();
     expect(html, ruta).toMatch(/<html lang="es-MX"/);
     expect(html).toContain('<meta property="og:locale" content="es_MX">');
+    // Con solo español activo no se publica ningún hreflang (ni en el sitemap)
+    expect(html, `${ruta} sin hreflang`).not.toContain('hreflang');
     // Los enlaces internos ya llevan el idioma: ninguno apunta a una URL que redirige
     const internos = [...html.matchAll(/<a [^>]*href="(\/[^"#?]*)/g)].map((m) => m[1]).filter((h) => !/^\/(assets|media|maplibre\.css|styles-|main-|chunk-)/.test(h));
     expect(internos.length).toBeGreaterThan(0);

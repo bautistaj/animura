@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import type { Artista, FiltroObras, Handle, Obra, ObrasRepository, Slug } from '@animura/shared';
+import { tieneTraduccion, type Artista, type FiltroObras, type Handle, type Locale, type Obra, type ObrasRepository, type Slug } from '@animura/shared';
 import artistasData from '../../../../../../data/artistas.json';
 import obrasData from '../../../../../../data/obras.json';
 import { esDeArtista, tienePin } from './filtros';
@@ -30,6 +30,8 @@ export class JsonObrasRepository implements ObrasRepository {
   }
 }
 
-/** Para getPrerenderParams: qué rutas generar al compilar. */
+/** Para getPrerenderParams: qué rutas generar al compilar en cada idioma (solo lo que tiene versión en él). */
 export const SLUGS_OBRAS = OBRAS.map((o) => o.slug);
 export const HANDLES_CON_PORTAFOLIO = ARTISTAS.filter((a) => a.tienePortafolio).map((a) => a.handle);
+export const slugsObrasEn = (locale: Locale) => OBRAS.filter((o) => tieneTraduccion(o, locale)).map((o) => o.slug);
+export const handlesConPortafolioEn = (locale: Locale) => ARTISTAS.filter((a) => a.tienePortafolio && tieneTraduccion(a, locale)).map((a) => a.handle);

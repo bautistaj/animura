@@ -1,6 +1,6 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, input, signal } from '@angular/core';
 import { SeoService, absoluta } from '../../core/seo/seo.service';
-import { Idioma } from '../../core/i18n/idioma';
+import { Idioma, alternativasDe } from '../../core/i18n/idioma';
 import { ldMigas, ldPerfil } from '../../core/seo/datos-estructurados';
 import { descripcionPerfil, tituloPerfil } from '../../core/seo/textos-seo';
 import { TemaService } from '../../core/tema/tema.service';
@@ -121,6 +121,7 @@ export class PerfilPage {
         titulo: tituloPerfil(artista, this.vista().oficio, this.t()),
         descripcion: descripcionPerfil(artista, this.vista().oficio, this.t()),
         ruta: this.idioma.url(artista.handle),
+        alternativas: alternativasDe([artista.handle], artista),
         imagen: portada ? portadaDe(portada) : artista.fotoId ? { id: artista.fotoId, alt: artista.nombre } : undefined,
         datosEstructurados: [
           ldPerfil(artista, absoluta(''), this.idioma.actual()),

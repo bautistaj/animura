@@ -1,6 +1,6 @@
 import { srcsetDe } from '../../shared/imagenes';
 import { Component, DOCUMENT, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, input, signal, viewChild } from '@angular/core';
-import { Idioma } from '../../core/i18n/idioma';
+import { Idioma, alternativasDe } from '../../core/i18n/idioma';
 import { Location } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { imageUrl, type Handle, type Obra, type TipoObra } from '@animura/shared';
@@ -372,6 +372,7 @@ export class MapaPage {
         titulo: tituloMapa(this.datos().obras, a, this.t()),
         descripcion: this.t().mapa.descripcion(a?.nombre ?? null),
         ruta: a ? this.idioma.url(a.handle, 'mapa') : this.idioma.url(),
+        alternativas: a ? alternativasDe([a.handle, 'mapa'], a) : alternativasDe([]),
         imagen: primera ? portadaDe(primera) : undefined,
         // WebSite en el mapa global; el del artista ya lo describe su perfil
         datosEstructurados: a ? null : ldSitio(absoluta(''), this.idioma.actual()),

@@ -13,8 +13,9 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { validarPortafolio } from './lib/validar-portafolio.mjs';
-import { imagenesPorRuta, robotsTxt, rutasPublicas, sitemapXml } from './lib/sitemap.mjs';
+import { alternosPorRuta, imagenesPorRuta, robotsTxt, rutasPublicas, sitemapXml } from './lib/sitemap.mjs';
 import { IDIOMAS, nginxRedirecciones } from './lib/redirecciones.mjs';
+import { validarTraducciones } from './lib/validar-traducciones.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = (process.env.PUBLIC_BASE_URL ?? 'https://animura.bautistaj.dev').replace(/\/$/, '');
@@ -97,6 +98,8 @@ for (const a of artistas) {
 
 // Portafolio Standard / Premium (docs/ANIMURA-PORTAFOLIOS.md)
 for (const a of artistas) errores.push(...validarPortafolio(a, obras));
+for (const a of artistas) errores.push(...validarTraducciones(a, 'artista'));
+for (const o of obras) errores.push(...validarTraducciones(o, 'obra'));
 
 if (avisos.length) console.warn(avisos.map((a) => `⚠ ${a}`).join('\n'));
 if (errores.length) {
@@ -137,7 +140,7 @@ console.log(`✓ apps/ar/artworks.json con ${artworks.length} obras AR`);
 
 const rutas = rutasPublicas(artistas, obras, IDIOMAS.activos);
 mkdirSync(join(root, 'apps/web/public'), { recursive: true }); // en un clon nuevo no existe (media/ va en .gitignore)
-writeFileSync(join(root, 'apps/web/public/sitemap.xml'), sitemapXml(BASE, rutas, imagenesPorRuta(obras, BASE, IDIOMAS.activos)));
+writeFileSync(join(root, 'apps/web/public/sitemap.xml'), sitemapXml(BASE, rutas, imagenesPorRuta(obras, BASE, IDIOMAS.activos), alternosPorRuta(artistas, obras, IDIOMAS.activos)));
 writeFileSync(join(root, 'apps/web/public/robots.txt'), robotsTxt(BASE));
 console.log(`✓ sitemap.xml con ${rutas.length} rutas y robots.txt`);
 

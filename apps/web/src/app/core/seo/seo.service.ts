@@ -11,6 +11,8 @@ export interface DatosSeo {
   imagen?: { id: string; alt: string };
   /** Datos estructurados schema.org (core/seo/datos-estructurados.ts); null los quita */
   datosEstructurados?: Record<string, unknown> | Record<string, unknown>[] | null;
+  /** hreflang (core/i18n/idioma.ts → alternativasDe); vacío con un solo idioma activo */
+  alternativas?: { hreflang: string; ruta: string }[];
 }
 
 /** Título, descripción, Open Graph, canonical y JSON-LD de cada página (se prerenderizan). */
@@ -21,7 +23,7 @@ export class SeoService {
   private readonly doc = inject(DOCUMENT);
   private readonly idioma = inject(Idioma);
 
-  aplicar({ titulo, descripcion, ruta, imagen, datosEstructurados = null }: DatosSeo): void {
+  aplicar({ titulo, descripcion, ruta, imagen, datosEstructurados = null, alternativas = [] }: DatosSeo): void {
     const url = absoluta(ruta);
     const tituloCompleto = `${titulo} · Animura`;
     this.title.setTitle(tituloCompleto);
@@ -51,6 +53,16 @@ export class SeoService {
       this.doc.head.appendChild(link);
     }
     link.href = url;
+
+    // hreflang: se reescriben en cada página; sin equivalentes en otro idioma, ninguno
+    this.doc.head.querySelectorAll('link[rel="alternate"][hreflang]').forEach((l) => l.remove());
+    for (const a of alternativas) {
+      const alt = this.doc.createElement('link');
+      alt.rel = 'alternate';
+      alt.hreflang = a.hreflang;
+      alt.href = absoluta(a.ruta);
+      this.doc.head.appendChild(alt);
+    }
 
     let ld = this.doc.head.querySelector<HTMLScriptElement>('script#datos-estructurados');
     if (!datosEstructurados) {

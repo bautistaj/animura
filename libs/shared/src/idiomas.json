@@ -1,7 +1,44 @@
 {
   "porDefecto": "es",
-  "soportados": ["es", "en"],
-  "activos": ["es"],
-  "etiquetaBcp47": { "es": "es-MX", "en": "en" },
-  "ogLocale": { "es": "es_MX", "en": "en_US" }
+  "soportados": [
+    "es",
+    "en"
+  ],
+  "activos": [
+    "es"
+  ],
+  "etiquetaBcp47": {
+    "es": "es-MX",
+    "en": "en"
+  },
+  "ogLocale": {
+    "es": "es_MX",
+    "en": "en_US"
+  },
+  "camposTraducibles": {
+    "artista": [
+      "ciudad",
+      "frase",
+      "bioCorta",
+      "bioLarga",
+      "pasosEncargo",
+      "reconocimientos"
+    ],
+    "obra": [
+      "titulo",
+      "descripcion",
+      "historia",
+      "cita",
+      "categoria",
+      "tema",
+      "tecnica",
+      "evento",
+      "alt"
+    ],
+    "obraObligatorios": [
+      "titulo",
+      "descripcion",
+      "historia"
+    ]
+  }
 }
