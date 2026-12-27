@@ -26,7 +26,8 @@ export default defineConfig({
     // (después de `npx playwright install firefox webkit`).
     ...(process.env.CI || process.env.OTROS_NAVEGADORES
       ? [
-          { name: 'firefox', testMatch: OTROS_MOTORES, use: { ...devices['Desktop Firefox'] } },
+          // Sin GPU (runner de CI), Firefox desactiva WebGL y MapLibre no arranca; se fuerza el de software.
+          { name: 'firefox', testMatch: OTROS_MOTORES, use: { ...devices['Desktop Firefox'], launchOptions: { firefoxUserPrefs: { 'webgl.force-enabled': true, 'webgl.disabled': false } } } },
           { name: 'safari-movil', testMatch: OTROS_MOTORES, use: { ...devices['iPhone 14'] } },
         ]
       : []),
