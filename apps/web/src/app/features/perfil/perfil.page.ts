@@ -64,21 +64,22 @@ import { PProceso } from './secciones/proceso';
       <app-p-pie [vista]="v" />
 
       @if (tiene('contacto')) {
-        <aside class="p-cta-fijo" aria-label="Encargar un mural" [class.p-cta-fijo--premium]="pf.variante === 'premium'" [class.p-cta-fijo--oculto]="contactoVisible()" [class.p-cta-fijo--arriba]="cabeceraVisible()" [attr.inert]="contactoVisible() ? '' : null">
-          <a class="btn btn--acento" [routerLink]="[]" fragment="contacto">Encargar un mural</a>
+        <aside class="p-cta-fijo" [attr.aria-label]="t().comun.encargarMural" [class.p-cta-fijo--premium]="pf.variante === 'premium'" [class.p-cta-fijo--oculto]="contactoVisible()" [class.p-cta-fijo--arriba]="cabeceraVisible()" [attr.inert]="contactoVisible() ? '' : null">
+          <a class="btn btn--acento" [routerLink]="[]" fragment="contacto">{{ t().comun.encargarMural }}</a>
         </aside>
       }
     </div>
   `,
 })
 export class PerfilPage {
+  protected readonly t = inject(Idioma).textos;
   readonly datos = input.required<DatosPerfil>();
   private readonly seo = inject(SeoService);
   private readonly idioma = inject(Idioma);
   private readonly tema = inject(TemaService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
 
-  protected readonly vista = computed(() => vistaPerfil(this.datos()));
+  protected readonly vista = computed(() => vistaPerfil(this.datos(), this.t()));
   /** Standard o Premium, según artistas.json → portafolio (docs/ANIMURA-PORTAFOLIOS.md). */
   protected readonly portafolio = computed(() => {
     const { artista, murales, ilustraciones } = this.datos();
@@ -117,8 +118,8 @@ export class PerfilPage {
       const portada = this.portafolio().portada.obra;
       this.tema.aplicar(artista);
       this.seo.aplicar({
-        titulo: tituloPerfil(artista, this.vista().oficio),
-        descripcion: descripcionPerfil(artista, this.vista().oficio),
+        titulo: tituloPerfil(artista, this.vista().oficio, this.t()),
+        descripcion: descripcionPerfil(artista, this.vista().oficio, this.t()),
         ruta: this.idioma.url(artista.handle),
         imagen: portada ? portadaDe(portada) : artista.fotoId ? { id: artista.fotoId, alt: artista.nombre } : undefined,
         datosEstructurados: [

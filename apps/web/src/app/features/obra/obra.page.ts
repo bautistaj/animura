@@ -8,7 +8,6 @@ import { descripcionObra, tituloObra } from '../../core/seo/textos-seo';
 import { TemaService } from '../../core/tema/tema.service';
 import type { DatosObra } from '../../core/data/resolvers';
 import { Lightbox } from '../../shared/ui/lightbox';
-import { ETIQUETA_ETAPA } from '../../shared/texto';
 import { vistaFicha } from './ficha.vista';
 import { BarraAnimura } from '../../shared/ui/barra-animura';
 import { Saltar } from '../../shared/ui/saltar';
@@ -44,7 +43,7 @@ import { FVivo } from './secciones/vivo';
         <app-f-fotos [vista]="v" (ver)="ver($event)" />
       </div>
       <!-- En escritorio, panel fijo a la derecha; en el celular va después de la historia y las fotos -->
-      <aside class="f-lateral" aria-label="Datos de la obra">
+      <aside class="f-lateral" [attr.aria-label]="t().ficha.datosDeLaObra">
         <app-f-datos [vista]="v" />
         <app-f-ubicacion [ubicacion]="v.ubicacion" />
         <app-f-encargo [artista]="v.principal" />
@@ -53,22 +52,23 @@ import { FVivo } from './secciones/vivo';
     </main>
     <app-f-relacionadas [artista]="v.principal" [obras]="v.relacionadas" />
     <footer class="f-pie">
-      <a [routerLink]="idioma.ruta()">Animura</a> · murales de Hidalgo, por quienes los pintan
+      <a [routerLink]="idioma.ruta()">Animura</a>{{ t().ficha.pie }}
     </footer>
     <app-lightbox />
   `,
 })
 export class ObraPage {
+  protected readonly t = inject(Idioma).textos;
   protected readonly idioma = inject(Idioma);
   readonly datos = input.required<DatosObra>();
   private readonly seo = inject(SeoService);
   private readonly tema = inject(TemaService);
   private readonly lightbox = viewChild.required(Lightbox);
 
-  protected readonly vista = computed(() => vistaFicha(this.datos()));
+  protected readonly vista = computed(() => vistaFicha(this.datos(), this.t()));
 
   protected ver(m: Media): void {
-    this.lightbox().abrir({ src: imageUrl(m.id, 1600), alt: m.alt, pie: `${this.vista().obra.titulo} — ${ETIQUETA_ETAPA[m.etapa]}` });
+    this.lightbox().abrir({ src: imageUrl(m.id, 1600), alt: m.alt, pie: `${this.vista().obra.titulo} — ${this.t().etapas[m.etapa]}` });
   }
 
   constructor() {
@@ -77,8 +77,8 @@ export class ObraPage {
       // El tema del autor principal pinta la ficha; sin portafolio rige el tema fijo de Animura
       this.tema.aplicar(principal?.tienePortafolio ? principal : null);
       this.seo.aplicar({
-        titulo: tituloObra(obra, autores.map((a) => a.artista.nombre)),
-        descripcion: descripcionObra(obra, autores.map((a) => a.artista.nombre)),
+        titulo: tituloObra(obra, autores.map((a) => a.artista.nombre), this.t()),
+        descripcion: descripcionObra(obra, autores.map((a) => a.artista.nombre), this.t()),
         ruta: this.idioma.url('m', obra.slug),
         imagen: portada,
         datosEstructurados: [

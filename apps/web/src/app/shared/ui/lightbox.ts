@@ -1,4 +1,5 @@
-import { Component, ElementRef, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, signal, viewChild, inject } from '@angular/core';
+import { Idioma } from '../../core/i18n/idioma';
 import { Icono } from './icono';
 
 export interface FotoGrande {
@@ -12,11 +13,11 @@ export interface FotoGrande {
   selector: 'app-lightbox',
   imports: [Icono],
   template: `
-    <dialog #dialogo class="lightbox" aria-label="Foto en grande" (click)="alTocarFondo($event)" (close)="foto.set(null)">
+    <dialog #dialogo class="lightbox" [attr.aria-label]="t().comun.fotoEnGrande" (click)="alTocarFondo($event)" (close)="foto.set(null)">
       @if (foto(); as f) {
         <figure class="lightbox__marco">
           <img [src]="f.src" [alt]="f.alt" />
-          <button type="button" class="lightbox__cerrar" aria-label="Cerrar" (click)="cerrar()">
+          <button type="button" class="lightbox__cerrar" [attr.aria-label]="t().comun.cerrar" (click)="cerrar()">
             <app-icono nombre="cerrar" />
           </button>
           @if (f.pie) { <figcaption>{{ f.pie }}</figcaption> }
@@ -26,6 +27,7 @@ export interface FotoGrande {
   `,
 })
 export class Lightbox {
+  protected readonly t = inject(Idioma).textos;
   private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
   protected readonly foto = signal<FotoGrande | null>(null);
 

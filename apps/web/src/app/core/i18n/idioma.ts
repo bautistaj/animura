@@ -1,6 +1,7 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { CanMatchFn } from '@angular/router';
 import { IDIOMAS, esLocaleActivo, type Locale } from '@animura/shared';
+import { ES, MENSAJES, type Mensajes } from './mensajes';
 
 /**
  * Idioma de la página actual. La URL manda (/es/…): el guard `localeActivo` lo fija al hacer match
@@ -11,6 +12,8 @@ import { IDIOMAS, esLocaleActivo, type Locale } from '@animura/shared';
 export class Idioma {
   private readonly _actual = signal<Locale>(IDIOMAS.porDefecto);
   readonly actual = this._actual.asReadonly();
+  /** Textos de interfaz del idioma actual (core/i18n/mensajes.ts). Un idioma activo siempre tiene catálogo. */
+  readonly textos = computed<Mensajes>(() => MENSAJES[this._actual()] ?? ES);
 
   fijar(locale: Locale): void {
     this._actual.set(locale);

@@ -20,12 +20,13 @@ import type { VistaFicha } from '../ficha.vista';
         <img [src]="img(v.portada.id)" [srcset]="srcset(v.portada.id)" sizes="(min-width: 760px) 1180px, 100vw" [alt]="v.portada.alt" fetchpriority="high" />
       </button>
       <a class="f-flotante f-flotante--izq" [routerLink]="idioma.rutaDe(v.volverA.ruta)" [attr.aria-label]="v.volverA.etiqueta" (click)="volver($event)"><app-icono nombre="volver" /></a>
-      <button type="button" class="f-flotante f-flotante--der" aria-label="Compartir" (click)="compartir()"><app-icono nombre="compartir" /></button>
+      <button type="button" class="f-flotante f-flotante--der" [attr.aria-label]="t().ficha.compartir" (click)="compartir()"><app-icono nombre="compartir" /></button>
       @if (aviso()) { <span class="f-aviso" role="status">{{ aviso() }}</span> }
     </figure>
   `,
 })
 export class FFoto {
+  protected readonly t = inject(Idioma).textos;
   readonly vista = input.required<VistaFicha>();
   readonly ver = output<Media>();
   protected readonly idioma = inject(Idioma);
@@ -55,9 +56,9 @@ export class FFoto {
         return;
       }
       await navigator.clipboard.writeText(url);
-      this.avisar('Enlace copiado');
+      this.avisar(this.t().ficha.enlaceCopiado);
     } catch (e) {
-      if ((e as DOMException)?.name !== 'AbortError') this.avisar('No se pudo compartir');
+      if ((e as DOMException)?.name !== 'AbortError') this.avisar(this.t().ficha.noSePudoCompartir);
     }
   }
 

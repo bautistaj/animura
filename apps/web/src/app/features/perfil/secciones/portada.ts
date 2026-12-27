@@ -35,7 +35,7 @@ import type { VistaPerfil } from '../perfil.vista';
           </a>
           <figcaption class="wrap">
             <span><b>{{ d.titulo }}</b>@if (d.ubicacion; as u) { · {{ lugar(u) }} }</span>
-            @if (d.ar) { <a class="p-link" [href]="idioma.url('m', d.slug, 'vivo')"><app-icono nombre="vivo" [tamano]="18" /> Verla cobrar vida</a> }
+            @if (d.ar) { <a class="p-link" [href]="idioma.url('m', d.slug, 'vivo')"><app-icono nombre="vivo" [tamano]="18" /> {{ t().comun.verlaCobrarVida }}</a> }
           </figcaption>
         </figure>
       }
@@ -43,6 +43,7 @@ import type { VistaPerfil } from '../perfil.vista';
   `,
 })
 export class PPortada {
+  protected readonly t = inject(Idioma).textos;
   protected readonly idioma = inject(Idioma);
   readonly vista = input.required<VistaPerfil>();
   readonly obra = input<Obra | null>(null);

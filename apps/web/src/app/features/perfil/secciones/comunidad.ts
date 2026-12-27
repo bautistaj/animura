@@ -13,20 +13,21 @@ import type { VistaPerfil } from '../perfil.vista';
     <section class="p-seccion p-comunidad" id="artistas" aria-labelledby="t-comunidad">
       <div class="wrap">
         <div class="p-cabeza">
-          <h2 id="t-comunidad">Más artistas en Animura</h2>
-          <p>Animura es un mapa de murales hecho por artistas. Estamos en beta y sumando artistas poco a poco.</p>
+          <h2 id="t-comunidad">{{ t().perfil.masArtistas }}</h2>
+          <p>{{ t().perfil.comunidadTexto }}</p>
         </div>
         <ul class="p-otros" role="list">
           @for (o of vista().otros; track o.handle) {
             <li><a [routerLink]="idioma.ruta(o.handle)"><b>{{ o.nombre }}</b>@if (o.ciudad) { <span>{{ o.ciudad }}</span> }</a></li>
           }
         </ul>
-        <a class="p-link" [href]="unirseUrl" target="_blank" rel="noopener">Quiero unirme a la beta →</a>
+        <a class="p-link" [href]="unirseUrl" target="_blank" rel="noopener">{{ t().perfil.unirme }}</a>
       </div>
     </section>
   `,
 })
 export class PComunidad {
+  protected readonly t = inject(Idioma).textos;
   protected readonly idioma = inject(Idioma);
   readonly vista = input.required<VistaPerfil>();
   protected readonly unirseUrl = UNIRSE_URL;

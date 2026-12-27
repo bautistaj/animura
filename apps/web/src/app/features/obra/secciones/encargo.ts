@@ -12,15 +12,16 @@ import type { Artista } from '@animura/shared';
     @if (artista(); as a) {
       @if (a.tienePortafolio && a.pasosEncargo?.length) {
         <section class="f-encargo" aria-labelledby="t-encargo">
-          <h2 id="t-encargo">¿Tienes una barda?</h2>
-          <p>Murales para negocios, escuelas, festivales y eventos. El boceto va primero, sin compromiso.</p>
-          <a class="btn btn--acento" [routerLink]="idioma.ruta(a.handle)" fragment="contacto">Escribir a {{ a.nombre }}</a>
+          <h2 id="t-encargo">{{ t().ficha.tienesUnaBarda }}</h2>
+          <p>{{ t().ficha.encargoTexto }}</p>
+          <a class="btn btn--acento" [routerLink]="idioma.ruta(a.handle)" fragment="contacto">{{ t().ficha.escribirA(a.nombre) }}</a>
         </section>
       }
     }
   `,
 })
 export class FEncargo {
+  protected readonly t = inject(Idioma).textos;
   protected readonly idioma = inject(Idioma);
   readonly artista = input<Artista | null>(null);
 }

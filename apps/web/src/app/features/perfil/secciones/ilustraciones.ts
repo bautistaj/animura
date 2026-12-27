@@ -17,8 +17,8 @@ import { portadaDe } from '../../../shared/texto';
     <section class="p-seccion" id="ilustracion" aria-labelledby="t-ilus">
       <div class="wrap">
         <div class="p-cabeza">
-          <h2 id="t-ilus">Ilustración</h2>
-          <p>Cada ilustración puede quedarse en digital… o saltar a una barda.</p>
+          <h2 id="t-ilus">{{ t().perfil.ilustracion }}</h2>
+          <p>{{ t().perfil.ilustracionTexto }}</p>
         </div>
         @if (compacto()) {
           @for (o of obras(); track o.slug) {
@@ -46,6 +46,7 @@ import { portadaDe } from '../../../shared/texto';
   `,
 })
 export class PIlustraciones {
+  protected readonly t = inject(Idioma).textos;
   protected readonly idioma = inject(Idioma);
   readonly obras = input.required<Obra[]>();
   /** Su única obra es la de la portada: sin repetir la foto */

@@ -9,17 +9,18 @@ import { TemaService } from '../../core/tema/tema.service';
   imports: [RouterLink],
   template: `
     <main class="vacia">
-      <p class="kicker">Error 404</p>
-      <h1>Esta barda está vacía</h1>
-      <p>No encontramos esa página. Puede que la obra haya cambiado de dirección.</p>
-      <a class="btn btn--acento" [routerLink]="idioma.ruta()">Ver el mapa de murales</a>
+      <p class="kicker">{{ t().noEncontrado.kicker }}</p>
+      <h1>{{ t().noEncontrado.titulo }}</h1>
+      <p>{{ t().noEncontrado.texto }}</p>
+      <a class="btn btn--acento" [routerLink]="idioma.ruta()">{{ t().noEncontrado.volver }}</a>
     </main>
   `,
 })
 export class NoEncontradoPage {
+  protected readonly t = inject(Idioma).textos;
   protected readonly idioma = inject(Idioma);
   constructor() {
     inject(TemaService).aplicar(null);
-    inject(SeoService).aplicar({ titulo: 'No encontrado', descripcion: 'Página no encontrada.', ruta: '/404' });
+    inject(SeoService).aplicar({ titulo: this.t().noEncontrado.seoTitulo, descripcion: this.t().noEncontrado.seoDescripcion, ruta: '/404' });
   }
 }

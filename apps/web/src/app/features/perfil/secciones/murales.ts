@@ -4,7 +4,8 @@ import type { PresentacionGaleria } from '@animura/shared';
 import { RouterLink } from '@angular/router';
 import { imageUrl, type Obra } from '@animura/shared';
 import { srcsetDe } from '../../../shared/imagenes';
-import { lugarYMunicipio, numeroEnLetra, portadaDe, unirNombres } from '../../../shared/texto';
+import { lugarYMunicipio, portadaDe } from '../../../shared/texto';
+import { unirLista } from '../../../core/i18n/mensajes';
 import { creditos, type VistaPerfil } from '../perfil.vista';
 
 /**
@@ -21,7 +22,7 @@ import { creditos, type VistaPerfil } from '../perfil.vista';
     <section class="p-seccion" id="murales" aria-labelledby="t-murales">
       <div class="wrap">
         <div class="p-cabeza">
-          <h2 id="t-murales">Murales</h2>
+          <h2 id="t-murales">{{ t().perfil.murales }}</h2>
           <p>{{ resumen() }}</p>
         </div>
         @if (compacto()) {
@@ -31,8 +32,8 @@ import { creditos, type VistaPerfil } from '../perfil.vista';
               <h3><a [routerLink]="idioma.ruta('m', o.slug)">{{ o.titulo }}</a></h3>
               <p>
                 @if (o.ubicacion; as u) { {{ lugar(u) }}, {{ u.estado }} }
-                @if (o.autores.length > 1) { · con {{ conQuien(o) }} }
-                @if (o.ar) { · <a class="p-link" [href]="idioma.url('m', o.slug, 'vivo')">cobra vida</a> }
+                @if (o.autores.length > 1) { · {{ t().perfil.con(conQuien(o)) }} }
+                @if (o.ar) { · <a class="p-link" [href]="idioma.url('m', o.slug, 'vivo')">{{ t().comun.cobraVida }}</a> }
               </p>
             </article>
           }
@@ -49,8 +50,8 @@ import { creditos, type VistaPerfil } from '../perfil.vista';
               </a>
               <p>
                 @if (o.ubicacion; as u) { {{ lugar(u) }}, {{ u.estado }} }
-                @if (o.autores.length > 1) { · con {{ conQuien(o) }} }
-                @if (o.ar) { · <a class="p-link" [href]="idioma.url('m', o.slug, 'vivo')">cobra vida</a> }
+                @if (o.autores.length > 1) { · {{ t().perfil.con(conQuien(o)) }} }
+                @if (o.ar) { · <a class="p-link" [href]="idioma.url('m', o.slug, 'vivo')">{{ t().comun.cobraVida }}</a> }
               </p>
               @if (presentacion() === 'lista-grande' && o.descripcion) { <p class="p-mural__desc">{{ o.descripcion }}</p> }
             </article>
@@ -62,6 +63,7 @@ import { creditos, type VistaPerfil } from '../perfil.vista';
   `,
 })
 export class PMurales {
+  protected readonly t = inject(Idioma).textos;
   protected readonly idioma = inject(Idioma);
   readonly vista = input.required<VistaPerfil>();
   readonly obras = input.required<Obra[]>();
@@ -71,8 +73,8 @@ export class PMurales {
 
   protected readonly resumen = computed(() => {
     const m = this.obras();
-    const temas = unirNombres([...new Set(m.map((o) => o.categoria.toLowerCase()))]);
-    return m.length === 1 ? `Un mural en la calle: ${temas}.` : `${numeroEnLetra(m.length)} murales en la calle: ${temas}. Toca uno para ver su historia.`;
+    const temas = unirLista([...new Set(m.map((o) => o.categoria.toLowerCase()))], this.t());
+    return this.t().perfil.resumenMurales(m.length, temas);
   });
 
   protected readonly portada = portadaDe;
@@ -103,6 +105,6 @@ export class PMurales {
     return '(min-width: 860px) 580px, 92vw';
   }
   protected conQuien(o: Obra): string {
-    return creditos(o, this.vista(), false);
+    return creditos(o, this.vista(), false, this.t());
   }
 }

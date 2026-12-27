@@ -1,5 +1,6 @@
 import type { Artista, Locale, Obra } from '@animura/shared';
 import { IDIOMAS, ogImageUrl } from '@animura/shared';
+import { ES, MENSAJES } from '../i18n/mensajes';
 import { tienePin } from '../data/filtros';
 import { portadaDe } from '../../shared/texto';
 
@@ -10,7 +11,6 @@ import { portadaDe } from '../../shared/texto';
  */
 type Ld = Record<string, unknown>;
 
-const ARTFORM: Record<Obra['tipo'], string> = { mural: 'Mural', ilustracion: 'Ilustración', lienzo: 'Pintura sobre lienzo' };
 
 function persona(a: Artista, base: string, locale: Locale): Ld {
   return {
@@ -52,7 +52,7 @@ export function ldObra(o: Obra, autores: Artista[], base: string, locale: Locale
     url: `${base}/${locale}/m/${o.slug}`,
     description: o.descripcion,
     image: base + ogImageUrl(portadaDe(o).id),
-    artform: ARTFORM[o.tipo],
+    artform: (MENSAJES[locale] ?? ES).seo.artform[o.tipo],
     inLanguage: IDIOMAS.etiquetaBcp47[locale],
     creator: autores.map((a) => persona(a, base, locale)),
     ...(o.anio ? { dateCreated: String(o.anio) } : {}),

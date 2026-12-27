@@ -2,7 +2,6 @@ import { Component, computed, input, inject } from '@angular/core';
 import { Idioma } from '../../../core/i18n/idioma';
 import { RouterLink } from '@angular/router';
 import { Icono } from '../../../shared/ui/icono';
-import { numeroEnLetra } from '../../../shared/texto';
 import type { VistaPerfil } from '../perfil.vista';
 
 /** Franja que lleva al Explorer del artista. */
@@ -15,17 +14,18 @@ import type { VistaPerfil } from '../perfil.vista';
       <app-icono nombre="mapa" [tamano]="28" />
       <div>
         <h2 id="t-mapa">{{ titulo() }}</h2>
-        <p>Ve en el mapa dónde está cada barda y cómo llegar.</p>
+        <p>{{ t().perfil.mapaTexto }}</p>
       </div>
-      <a class="btn btn--contorno btn--chico" [routerLink]="idioma.ruta(vista().artista.handle, 'mapa')">Abrir el mapa</a>
+      <a class="btn btn--contorno btn--chico" [routerLink]="idioma.ruta(vista().artista.handle, 'mapa')">{{ t().perfil.abrirMapa }}</a>
     </section>
   `,
 })
 export class PMapa {
+  protected readonly t = inject(Idioma).textos;
   protected readonly idioma = inject(Idioma);
   readonly vista = input.required<VistaPerfil>();
   protected readonly titulo = computed(() => {
     const n = this.vista().municipios.length;
-    return n > 1 ? `${numeroEnLetra(n)} municipios, un mapa` : 'Encuéntralos en el mapa';
+    return this.t().perfil.mapaTitulo(n);
   });
 }

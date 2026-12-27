@@ -12,7 +12,7 @@ import type { UbicacionFicha } from '../ficha.vista';
   template: `
     @if (ubicacion(); as u) {
       <section class="f-lateral__bloque f-donde" aria-labelledby="t-donde">
-        <h2 id="t-donde">Dónde está</h2>
+        <h2 id="t-donde">{{ t().ficha.dondeEsta }}</h2>
         <address>
           <b>{{ u.lugar }}</b>
           @if (u.direccion) { <span>{{ u.direccion }}</span> }
@@ -20,8 +20,8 @@ import type { UbicacionFicha } from '../ficha.vista';
         </address>
         @if (u.comoLlegar || u.enMapa) {
           <div class="f-donde__acciones">
-            @if (u.comoLlegar) { <a class="btn btn--contorno btn--chico" [href]="u.comoLlegar" target="_blank" rel="noopener"><app-icono nombre="llegar" /> Cómo llegar</a> }
-            @if (u.enMapa) { <a class="btn btn--contorno btn--chico" [routerLink]="idioma.ruta()" [queryParams]="u.enMapa"><app-icono nombre="mapa" /> Ver en el mapa</a> }
+            @if (u.comoLlegar) { <a class="btn btn--contorno btn--chico" [href]="u.comoLlegar" target="_blank" rel="noopener"><app-icono nombre="llegar" /> {{ t().ficha.comoLlegar }}</a> }
+            @if (u.enMapa) { <a class="btn btn--contorno btn--chico" [routerLink]="idioma.ruta()" [queryParams]="u.enMapa"><app-icono nombre="mapa" /> {{ t().ficha.verEnElMapa }}</a> }
           </div>
         }
       </section>
@@ -29,6 +29,7 @@ import type { UbicacionFicha } from '../ficha.vista';
   `,
 })
 export class FUbicacion {
+  protected readonly t = inject(Idioma).textos;
   protected readonly idioma = inject(Idioma);
   readonly ubicacion = input<UbicacionFicha | null>(null);
 }

@@ -1,4 +1,5 @@
-import { Component, ElementRef, OnDestroy, afterNextRender, effect, input, output, signal, untracked, viewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, afterNextRender, effect, input, output, signal, untracked, viewChild, inject } from '@angular/core';
+import { Idioma } from '../../core/i18n/idioma';
 import type { Obra } from '@animura/shared';
 import { tienePin } from '../../core/data/filtros';
 
@@ -45,17 +46,18 @@ const ABANICO = 34;
   selector: 'app-mapa-murales',
   host: { style: 'display: block; position: relative; height: 100%' },
   template: `
-    <div #contenedor class="mapa" role="region" aria-label="Mapa de obras"></div>
+    <div #contenedor class="mapa" role="region" [attr.aria-label]="t().mapaMurales.region"></div>
     @switch (estado()) {
-      @case ('cargando') { <p class="mapa__estado" role="status">Cargando mapa…</p> }
-      @case ('error') { <p class="mapa__estado mapa__estado--error" role="status">No pudimos cargar el mapa. La lista sigue disponible.</p> }
+      @case ('cargando') { <p class="mapa__estado" role="status">{{ t().mapaMurales.cargando }}</p> }
+      @case ('error') { <p class="mapa__estado mapa__estado--error" role="status">{{ t().mapaMurales.error }}</p> }
     }
     @if (estado() === 'listo' && sinTeselas()) {
-      <p class="mapa__aviso" role="status">El fondo del mapa no cargó. Los pines y la lista siguen disponibles.</p>
+      <p class="mapa__aviso" role="status">{{ t().mapaMurales.sinTeselas }}</p>
     }
   `,
 })
 export class MapaMurales implements OnDestroy {
+  protected readonly t = inject(Idioma).textos;
   /** Obras del ámbito ya filtradas; solo las que cumplen tienePin() llevan pin. */
   readonly obras = input.required<Obra[]>();
   /** slug → distintivo del pin: color, inicial y nombre del artista */
