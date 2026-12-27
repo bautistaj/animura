@@ -137,6 +137,13 @@ Inspeccionar antes de cambiar:
 
 **Aceptación:** todas las fichas prerenderizadas y accesibles; AR existente sigue funcionando.
 
+**Implementado (diciembre 2026):**
+- `features/obra/ficha.vista.ts` (puro, con tests) deriva proceso, más fotos, autores con rol y enlace, datos técnicos, ubicación y obras relacionadas. Las secciones viven en `features/obra/secciones/`.
+- Barra de Animura arriba. En escritorio (>= 1024 px), dos columnas: historia y fotos a la izquierda; ficha técnica, «Dónde está» y encargo en un panel fijo. En el celular, una columna con el proceso como fila deslizable.
+- «Dónde está» solo con ubicación pública. «Cómo llegar» y «Ver en el mapa» (`/?obra=<slug>`), solo con pin. En ubicaciones privadas, el encabezado muestra solo el municipio.
+- «Más de [artista]»: hasta 3 obras del autor principal, cargadas en `obraResolver` para que salgan prerenderizadas.
+- Pruebas: `e2e/fichas.spec.ts` recorre todas las obras (prerender, accesibilidad básica, secciones según datos, botón AR) y `e2e/explorer.spec.ts` cubre `?obra=`.
+
 ### Fase 6 — Calidad y optimización
 - Probar Chrome, Safari móvil y Firefox cuando sea posible.
 - Revisar responsive en anchos pequeños y grandes.

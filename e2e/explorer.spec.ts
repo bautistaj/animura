@@ -142,6 +142,47 @@ test.describe('Explorer global', () => {
     await expect(page.getByRole('button', { name: new RegExp(`^${obra.titulo},`) })).toHaveAttribute('aria-pressed', 'true');
   });
 
+  test('?obra= abre el mapa con esa obra seleccionada y la conserva en la URL', async ({ page }) => {
+    const obra = OBRAS.filter(conPin).at(-1)!;
+    await abrirExplorer(page, `/?obra=${obra.slug}`);
+    const pin = page.getByRole('button', { name: new RegExp(`^${obra.titulo},`) });
+    await expect(pin).toHaveAttribute('aria-pressed', 'true');
+    await expect(pin).toBeInViewport();
+    await expect(page.locator(`#obra-${obra.slug} .m-tarjeta`)).toHaveClass(/m-tarjeta--activa/);
+    await expect(page.locator(`#obra-${obra.slug}`)).toBeInViewport();
+    await expect(page).toHaveURL(new RegExp(`\\?obra=${obra.slug}$`));
+  });
+
+  test('?obra= se combina con los filtros', async ({ page }) => {
+    const obra = OBRAS.find((o) => conPin(o) && o.tipo === 'mural')!;
+    await abrirExplorer(page, `/?tipo=mural&obra=${obra.slug}`);
+    await expect(page.locator(`#obra-${obra.slug} .m-tarjeta`)).toHaveClass(/m-tarjeta--activa/);
+    await expect(page).toHaveURL(new RegExp(`\\?tipo=mural&obra=${obra.slug}$`));
+  });
+
+  test('«Ver en el mapa» de la ficha lleva a esa obra en el mapa', async ({ page }) => {
+    const obra = OBRAS.find(conPin)!;
+    await page.goto(`/m/${obra.slug}`, { waitUntil: 'networkidle' });
+    const enlace = page.getByRole('link', { name: 'Ver en el mapa' });
+    await expect(enlace).toHaveAttribute('href', `/?obra=${obra.slug}`);
+    await enlace.click();
+    await expect(page.locator('.mapa__estado')).toHaveCount(0);
+    await expect(page.locator(`#obra-${obra.slug} .m-tarjeta`)).toHaveClass(/m-tarjeta--activa/);
+    await expect(page.getByRole('button', { name: new RegExp(`^${obra.titulo},`) })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  for (const [caso, slug] of [
+    ['no existe', 'obra-que-no-existe'],
+    ['no tiene pin', OBRAS.find((o) => !conPin(o))?.slug ?? 'sin-pin'],
+  ] as const) {
+    test(`?obra= de una obra que ${caso} abre el mapa como siempre`, async ({ page }) => {
+      await abrirExplorer(page, `/?obra=${slug}`);
+      await expect(page.locator('.m-tarjeta--activa')).toHaveCount(0);
+      await expect(tarjetas(page)).toHaveCount(OBRAS.length);
+      await expect(page).toHaveURL(/\/$/);
+    });
+  }
+
   test('la tarjeta abre la ficha y al volver se conservan los filtros', async ({ page }) => {
     await abrirExplorer(page, '/?tipo=ilustracion');
     const primera = OBRAS.find((o) => o.tipo === 'ilustracion')!;

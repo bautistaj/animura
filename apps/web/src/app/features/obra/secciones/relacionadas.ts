@@ -1,0 +1,46 @@
+import { Component, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { imageUrl, type Artista, type Obra } from '@animura/shared';
+import { lugarYMunicipio, portadaDe } from '../../../shared/texto';
+import { ETIQUETA_TIPO } from '../../../core/data/explorer';
+
+/** Más de [artista]: hasta 3 obras más del autor principal y su portafolio. */
+@Component({
+  selector: 'app-f-relacionadas',
+  imports: [RouterLink],
+  host: { style: 'display: contents' },
+  template: `
+    @if (artista(); as a) {
+      @if (obras().length) {
+        <section class="f-mas-obras" aria-labelledby="t-mas-obras">
+          <div class="f-mas-obras__cabeza">
+            <h2 id="t-mas-obras">Más de {{ a.nombre }}</h2>
+            @if (a.tienePortafolio) { <a class="f-mas" [routerLink]="['/', a.handle]">Ver su portafolio →</a> }
+          </div>
+          <ul role="list">
+            @for (o of obras(); track o.slug) {
+              @let p = portada(o);
+              <li>
+                <a [routerLink]="['/m', o.slug]">
+                  <img [src]="img(p.id)" [alt]="p.alt" loading="lazy" />
+                  <h3>{{ o.titulo }}</h3>
+                </a>
+                <p>{{ o.ubicacion?.publica ? lugar(o.ubicacion!) : tipo[o.tipo].una }}</p>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+    }
+  `,
+})
+export class FRelacionadas {
+  readonly artista = input<Artista | null>(null);
+  readonly obras = input<Obra[]>([]);
+  protected readonly portada = portadaDe;
+  protected readonly lugar = lugarYMunicipio;
+  protected readonly tipo = ETIQUETA_TIPO;
+  protected img(id: string): string {
+    return imageUrl(id, 480);
+  }
+}

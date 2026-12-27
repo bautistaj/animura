@@ -19,6 +19,8 @@ export interface DatosPerfil {
 export interface DatosObra {
   obra: Obra;
   artistas: Artista[];
+  /** Hasta 3 obras más del autor principal (el primero con portafolio), para «Más de…» */
+  relacionadas?: Obra[];
 }
 
 /**
@@ -61,5 +63,9 @@ export const obraResolver: ResolveFn<DatosObra | RedirectCommand> = async (route
   const router = inject(Router);
   const obra = await repo.porSlug(route.paramMap.get('slug') ?? '');
   if (!obra) return noEncontrado(router);
-  return { obra, artistas: await repo.artistas() };
+  const artistas = await repo.artistas();
+  // Autor principal: el primero con portafolio (la misma regla que vistaFicha)
+  const principal = obra.autores.map((au) => artistas.find((a) => a.handle === au.handle)).find((a) => a?.tienePortafolio);
+  const relacionadas = principal ? (await repo.listar({ artista: principal.handle })).filter((o) => o.slug !== obra.slug).slice(0, 3) : [];
+  return { obra, artistas, relacionadas };
 };
