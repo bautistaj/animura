@@ -1,7 +1,8 @@
 import { Component, computed, effect, inject, input, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { imageUrl, type Media } from '@animura/shared';
-import { SeoService } from '../../core/seo/seo.service';
+import { SeoService, absoluta } from '../../core/seo/seo.service';
+import { ldObra } from '../../core/seo/datos-estructurados';
 import { TemaService } from '../../core/tema/tema.service';
 import type { DatosObra } from '../../core/data/resolvers';
 import { Lightbox } from '../../shared/ui/lightbox';
@@ -72,7 +73,8 @@ export class ObraPage {
         titulo: `${obra.titulo} · ${unirNombres(autores.map((a) => a.artista.nombre))}`,
         descripcion: obra.descripcion,
         ruta: `/m/${obra.slug}`,
-        imagen: imageUrl(portada.id, 1600),
+        imagen: portada,
+        datosEstructurados: ldObra(obra, autores.map((a) => a.artista), absoluta('')),
       });
     });
   }

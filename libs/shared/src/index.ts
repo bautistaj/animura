@@ -199,6 +199,12 @@ export function imageUrl(id: string, tamano: TamanoImagen = 960): string {
   return `/media/${id}-${tamano}.webp`;
 }
 
+/** Imagen para compartir en redes (og:image): JPG 1200×630, solo portadas de obras y fotos de artistas. */
+export const OG_IMAGEN = { ancho: 1200, alto: 630, tipo: 'image/jpeg' } as const;
+export function ogImageUrl(id: string): string {
+  return `/media/${id}-og.jpg`;
+}
+
 export function autoresConPortafolio(obra: Obra, artistas: Artista[]): Artista[] {
   return obra.autores
     .map((a) => artistas.find((x) => x.handle === a.handle))

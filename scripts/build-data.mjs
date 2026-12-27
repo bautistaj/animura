@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Valida data/*.json y genera apps/ar/artworks.json para el visor AR.
+ * Valida data/*.json y genera apps/ar/artworks.json para el visor AR, y robots.txt y sitemap.xml
+ * en apps/web/public/ (Angular los copia a la raíz del sitio).
  *
  * data/obras.json es la fuente de verdad. apps/ar/artworks.json se genera
  * con la misma forma que el visor ya leía, así el visor no cambia.
@@ -8,10 +9,11 @@
  * Uso:  node scripts/build-data.mjs
  * Env:  PUBLIC_BASE_URL (por defecto https://animura.bautistaj.dev)
  */
-import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { validarPortafolio } from './lib/validar-portafolio.mjs';
+import { robotsTxt, rutasPublicas, sitemapXml } from './lib/sitemap.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = (process.env.PUBLIC_BASE_URL ?? 'https://animura.bautistaj.dev').replace(/\/$/, '');
@@ -130,3 +132,9 @@ const artworks = obras
 writeFileSync(join(root, 'apps/ar/artworks.json'), JSON.stringify({ artworks }, null, 2) + '\n');
 console.log(`✓ ${obras.length} obras y ${artistas.length} artistas válidos`);
 console.log(`✓ apps/ar/artworks.json con ${artworks.length} obras AR`);
+
+const rutas = rutasPublicas(artistas, obras);
+mkdirSync(join(root, 'apps/web/public'), { recursive: true }); // en un clon nuevo no existe (media/ va en .gitignore)
+writeFileSync(join(root, 'apps/web/public/sitemap.xml'), sitemapXml(BASE, rutas));
+writeFileSync(join(root, 'apps/web/public/robots.txt'), robotsTxt(BASE));
+console.log(`✓ sitemap.xml con ${rutas.length} rutas y robots.txt`);

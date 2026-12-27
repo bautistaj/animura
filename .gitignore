@@ -7,6 +7,8 @@ dist/
 # Generados (npm run data / npm run images)
 apps/ar/artworks.json
 apps/web/public/media/
+apps/web/public/robots.txt
+apps/web/public/sitemap.xml
 *.tsbuildinfo
 
 # Playwright (npm run test:e2e)

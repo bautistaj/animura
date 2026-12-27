@@ -35,6 +35,8 @@ revisar "/m/$SLUG/vivo sirve el visor" 200 "$(estado "/m/$SLUG/vivo")"
 revisar "/m/$SLUG sirve la ficha" 200 "$(estado "/m/$SLUG")"
 revisar "/ sirve el mapa" 200 "$(estado "/")"
 revisar "/esta-ruta-no-existe responde 404" 404 "$(estado "/esta-ruta-no-existe")"
+revisar "/robots.txt existe" 200 "$(estado /robots.txt)"
+revisar "/sitemap.xml existe" 200 "$(estado /sitemap.xml)"
 
 # Compresión: texto con gzip; las imágenes no (ya vienen comprimidas)
 cabecera() { curl -s -o /dev/null -D - -H 'Accept-Encoding: gzip' "$BASE$1" | tr -d '\r' | awk -v c="$2" 'tolower($1)==tolower(c)":"{sub(/^[^:]*: */,""); print}'; }
@@ -51,6 +53,8 @@ revisar "/$MAIN es inmutable (1 año)" "public, max-age=31536000, immutable" "$(
 revisar "$FOTO dura 7 días, sin immutable" "public, max-age=604800" "$(cabecera "$FOTO" Cache-Control)"
 revisar "/assets/js/ar-controller.js dura 7 días, sin immutable" "public, max-age=604800" "$(cabecera /assets/js/ar-controller.js Cache-Control)"
 revisar "/ no se guarda sin revalidar" "no-cache" "$(cabecera / Cache-Control)"
+revisar "/robots.txt es texto" "text/plain" "$(cabecera /robots.txt Content-Type)"
+revisar "/sitemap.xml es XML" "application/xml" "$(cabecera /sitemap.xml Content-Type)"
 
 [ "$fallas" -eq 0 ] || { echo "$fallas prueba(s) fallaron"; exit 1; }
 echo "nginx correcto: rutas, compresión y caché"

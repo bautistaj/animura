@@ -1,6 +1,6 @@
 import { Component, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, input, signal } from '@angular/core';
-import { imageUrl } from '@animura/shared';
-import { SeoService } from '../../core/seo/seo.service';
+import { SeoService, absoluta } from '../../core/seo/seo.service';
+import { ldPerfil } from '../../core/seo/datos-estructurados';
 import { TemaService } from '../../core/tema/tema.service';
 import type { DatosPerfil } from '../../core/data/resolvers';
 import { resolverPortafolio, type BloqueResuelto } from '../../core/portafolio/portafolio';
@@ -114,7 +114,8 @@ export class PerfilPage {
         titulo: artista.nombre,
         descripcion: artista.bioCorta ?? `Murales e ilustración de ${artista.nombre}.`,
         ruta: `/${artista.handle}`,
-        imagen: portada ? imageUrl(portadaDe(portada).id, 1600) : artista.fotoId ? imageUrl(artista.fotoId, 1600) : undefined,
+        imagen: portada ? portadaDe(portada) : artista.fotoId ? { id: artista.fotoId, alt: artista.nombre } : undefined,
+        datosEstructurados: ldPerfil(artista, absoluta('')),
       });
     });
   }

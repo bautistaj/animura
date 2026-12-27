@@ -3,7 +3,8 @@ import { Component, DOCUMENT, DestroyRef, ElementRef, afterNextRender, computed,
 import { Location } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { imageUrl, type Handle, type Obra, type TipoObra } from '@animura/shared';
-import { SeoService } from '../../core/seo/seo.service';
+import { SeoService, absoluta } from '../../core/seo/seo.service';
+import { ldSitio } from '../../core/seo/datos-estructurados';
 import { TemaService } from '../../core/tema/tema.service';
 import type { DatosMapa } from '../../core/data/resolvers';
 import { estadoUbicacion, nombresDeAutores, tienePin } from '../../core/data/filtros';
@@ -364,7 +365,9 @@ export class MapaPage {
           ? `Encuentra en el mapa las obras de ${a.nombre}, conoce su historia y ve cómo llegar.`
           : 'Mapa de murales, ilustraciones y obras de artistas de Hidalgo: encuéntralas, conoce su historia y velas cobrar vida.',
         ruta: a ? `/${a.handle}/mapa` : '/',
-        imagen: primera ? imageUrl(portadaDe(primera).id, 1600) : undefined,
+        imagen: primera ? portadaDe(primera) : undefined,
+        // WebSite en el mapa global; el del artista ya lo describe su perfil
+        datosEstructurados: a ? null : ldSitio(absoluta('')),
       });
     });
 
