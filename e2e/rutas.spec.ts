@@ -123,3 +123,16 @@ test.describe('no encontrado', () => {
     });
   }
 });
+
+/** maplibre-gl.css es una hoja aparte (/maplibre.css) que solo carga el componente del mapa. */
+test.describe('CSS de MapLibre', () => {
+  for (const [ruta, conMapa] of [['/', true], [`/${HANDLES[0]}`, false], [`/m/${OBRAS[0].slug}`, false]] as const) {
+    test(`${ruta} ${conMapa ? 'lo descarga con el mapa' : 'no lo descarga'}`, async ({ page }) => {
+      const hojas: string[] = [];
+      page.on('request', (r) => r.resourceType() === 'stylesheet' && hojas.push(new URL(r.url()).pathname));
+      await abrir(page, ruta);
+      if (conMapa) await expect(page.locator('.maplibregl-ctrl-group').first()).toBeVisible();
+      expect(hojas.includes('/maplibre.css')).toBe(conMapa);
+    });
+  }
+});

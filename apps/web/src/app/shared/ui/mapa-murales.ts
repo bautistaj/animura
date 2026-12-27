@@ -14,6 +14,22 @@ export interface MarcaPin {
 
 export type EstadoMapa = 'cargando' | 'listo' | 'error';
 
+/**
+ * maplibre-gl.css se publica aparte como /maplibre.css (angular.json → bundleName «maplibre», inject: false),
+ * así el perfil y las fichas no lo descargan. Se agrega una sola vez; si falla, el mapa sigue
+ * (solo pierden estilo los controles), por eso no rechaza.
+ */
+function cargarCssMapLibre(): Promise<void> {
+  const previo = document.getElementById('maplibre-css') as HTMLLinkElement | null;
+  if (previo?.sheet) return Promise.resolve();
+  return new Promise((listo) => {
+    const link = previo ?? Object.assign(document.createElement('link'), { id: 'maplibre-css', rel: 'stylesheet', href: '/maplibre.css' });
+    link.addEventListener('load', () => listo(), { once: true });
+    link.addEventListener('error', () => listo(), { once: true });
+    if (!previo) document.head.append(link);
+  });
+}
+
 /** Separación en px entre pines que comparten punto (abanico visual; las coordenadas no cambian). */
 const ABANICO = 34;
 
@@ -99,8 +115,9 @@ export class MapaMurales implements OnDestroy {
 
   private async iniciar(): Promise<void> {
     try {
+      // El JS y el CSS de MapLibre se descargan en paralelo, solo cuando hay un mapa que mostrar.
       // maplibre-gl es UMD: según el bundler, la API llega en el módulo o en .default.
-      const mod = await import('maplibre-gl');
+      const [mod] = await Promise.all([import('maplibre-gl'), cargarCssMapLibre()]);
       const lib = ((mod as unknown as { default?: MapLibre }).default ?? mod) as MapLibre;
       const mapa = new lib.Map({
         container: this.contenedor().nativeElement,
