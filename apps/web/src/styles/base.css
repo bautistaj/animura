@@ -134,7 +134,8 @@ dialog.lightbox::backdrop { background: color-mix(in srgb, var(--animura-carbon)
 .barra-animura__enlaces a { display: inline-flex; align-items: center; min-height: 44px; color: var(--texto-suave); text-decoration: none; }
 .barra-animura__enlaces a:hover { color: var(--texto); text-decoration: underline; text-underline-offset: 4px; }
 .barra-animura .modo:hover { background: color-mix(in srgb, var(--animura-crema) 10%, transparent); }
-@media (max-width: 620px) { .barra-animura__largo { display: none; } }
+/* .barra-animura delante: si no, «.barra-animura__enlaces a» (más específica) volvía a mostrar «Artistas» */
+@media (max-width: 620px) { .barra-animura .barra-animura__largo { display: none; } }
 
 /* «Saltar al contenido» (shared/ui/saltar): invisible hasta recibir el foco con el teclado */
 .saltar {
