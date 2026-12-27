@@ -88,6 +88,30 @@ export interface Artista {
   destacada?: Slug;
   /** Variante del portafolio; si falta, Standard */
   portafolio?: PortafolioArtista;
+  /** Textos en otros idiomas (los campos de arriba son el idioma por defecto). Ver localizarArtista(). */
+  traducciones?: Traducciones<TraduccionArtista>;
+}
+
+// ── Idiomas ──────────────────────────────────────────────
+// Fuente única en idiomas.json (también la leen scripts/*.mjs). La URL es la fuente de verdad del
+// idioma: /es/…; un idioma soportado solo se publica cuando está en `activos` (y tiene traducciones).
+import idiomas from './idiomas.json';
+
+export type Locale = 'es' | 'en';
+export interface ConfigIdiomas {
+  porDefecto: Locale;
+  soportados: readonly Locale[];
+  activos: readonly Locale[];
+  /** Para <html lang> e inLanguage */
+  etiquetaBcp47: Record<Locale, string>;
+  /** Para og:locale */
+  ogLocale: Record<Locale, string>;
+  camposTraducibles: { artista: readonly string[]; obra: readonly string[]; obraObligatorios: readonly string[] };
+}
+export const IDIOMAS = idiomas as ConfigIdiomas;
+
+export function esLocaleActivo(valor: string | null | undefined): valor is Locale {
+  return !!valor && (IDIOMAS.activos as readonly string[]).includes(valor);
 }
 
 export type TipoObra = 'mural' | 'ilustracion' | 'lienzo';
@@ -163,6 +187,8 @@ export interface Obra {
   ar?: ConfigAR;
   estado: EstadoObra;
   orden: number;
+  /** Textos en otros idiomas (los campos de arriba son el idioma por defecto). Ver localizarObra(). */
+  traducciones?: Traducciones<TraduccionObra>;
 }
 
 export interface FiltroObras {
@@ -188,7 +214,7 @@ export const ACENTO_POR_CATEGORIA: Record<string, string> = {
 };
 
 /** Handles que no pueden usarse porque chocan con rutas de la app. */
-export const HANDLES_RESERVADOS = ['m', 'ar', 'api', 'assets', 'media', 'panel'] as const;
+export const HANDLES_RESERVADOS = ['m', 'ar', 'api', 'assets', 'media', 'panel', 'es', 'en'] as const;
 
 /** Anchos que genera scripts/optimize-images.mjs (240: miniaturas y avatares). */
 export const TAMANOS_IMAGEN = [240, 480, 960, 1600] as const;
@@ -209,4 +235,58 @@ export function autoresConPortafolio(obra: Obra, artistas: Artista[]): Artista[]
   return obra.autores
     .map((a) => artistas.find((x) => x.handle === a.handle))
     .filter((a): a is Artista => !!a);
+}
+
+// ── Contenido traducido ──────────────────────────────────
+// Una sola entidad por artista u obra: lo que no depende del idioma (handle, slug, coordenadas, fechas,
+// media, autoría) no se repite. Solo los textos editoriales tienen versión por idioma, y la escribe una
+// persona (nunca traducción automática como contenido final).
+
+/** `null` o ausente = sin traducir a ese idioma: la página no existe en él (sin respaldo silencioso). */
+export type Traducciones<T> = Partial<Record<Locale, T | null>>;
+
+export interface TraduccionArtista {
+  ciudad?: string;
+  frase?: string;
+  bioCorta?: string;
+  bioLarga?: string;
+  pasosEncargo?: string[];
+  reconocimientos?: string[];
+}
+
+export interface TraduccionObra {
+  titulo: string;
+  descripcion: string;
+  historia: string;
+  cita?: string;
+  categoria?: string;
+  tema?: string;
+  tecnica?: string;
+  evento?: string;
+  /** Texto alternativo por id de media: { 'ixchel/terminado': 'Ixchel mural in…' } */
+  alt?: Record<string, string>;
+}
+
+/** Campos que se pueden traducir (idiomas.json; los valida scripts/lib/validar-traducciones.mjs). */
+export const CAMPOS_TRADUCIBLES = idiomas.camposTraducibles;
+
+/** ¿Existe la versión de esta entidad en ese idioma? El idioma por defecto siempre existe. */
+export function tieneTraduccion(e: { traducciones?: Traducciones<object> }, locale: Locale): boolean {
+  return locale === IDIOMAS.porDefecto || !!e.traducciones?.[locale];
+}
+
+/** La obra en ese idioma, o null si no está traducida (nunca el texto del idioma por defecto disfrazado). */
+export function localizarObra(o: Obra, locale: Locale): Obra | null {
+  if (locale === IDIOMAS.porDefecto) return o;
+  const t = o.traducciones?.[locale];
+  if (!t) return null;
+  const { alt, ...textos } = t;
+  return { ...o, ...textos, media: o.media.map((m) => (alt?.[m.id] ? { ...m, alt: alt[m.id] } : m)) };
+}
+
+/** El artista en ese idioma, o null si no está traducido. */
+export function localizarArtista(a: Artista, locale: Locale): Artista | null {
+  if (locale === IDIOMAS.porDefecto) return a;
+  const t = a.traducciones?.[locale];
+  return t ? { ...a, ...t } : null;
 }

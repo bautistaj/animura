@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Artista, Obra, Ubicacion } from '@animura/shared';
-import { ldObra, ldPerfil, ldSitio } from './datos-estructurados';
+import { ldMigas, ldObra, ldPerfil, ldSitio } from './datos-estructurados';
 
 const BASE = 'https://ejemplo.mx';
 const ana: Artista = { handle: 'ana', nombre: 'Ana', tienePortafolio: true, instagram: 'ana.pinta', bioCorta: 'Pinto bardas.', fotoId: 'artistas/ana', ciudad: 'Pachuca' };
@@ -28,20 +28,31 @@ const obra = (o: Partial<Obra> = {}): Obra => ({
 });
 
 describe('datos estructurados', () => {
+  it('migas de pan con posición y URL', () => {
+    expect(ldMigas([{ nombre: 'Animura', url: 'https://ejemplo.mx/es' }, { nombre: 'Ana', url: 'https://ejemplo.mx/es/ana' }])).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Animura', item: 'https://ejemplo.mx/es' },
+        { '@type': 'ListItem', position: 2, name: 'Ana', item: 'https://ejemplo.mx/es/ana' },
+      ],
+    });
+  });
+
   it('sitio', () => {
-    expect(ldSitio(BASE)).toMatchObject({ '@type': 'WebSite', name: 'Animura', url: 'https://ejemplo.mx/' });
+    expect(ldSitio(BASE)).toMatchObject({ '@type': 'WebSite', name: 'Animura', url: 'https://ejemplo.mx/es' });
   });
 
   it('perfil: persona con portafolio, Instagram, bio, foto y ciudad', () => {
     expect(ldPerfil(ana, BASE)).toEqual({
       '@context': 'https://schema.org',
       '@type': 'ProfilePage',
-      url: 'https://ejemplo.mx/ana',
+      url: 'https://ejemplo.mx/es/ana',
       inLanguage: 'es-MX',
       mainEntity: {
         '@type': 'Person',
         name: 'Ana',
-        url: 'https://ejemplo.mx/ana',
+        url: 'https://ejemplo.mx/es/ana',
         sameAs: ['https://www.instagram.com/ana.pinta/'],
         description: 'Pinto bardas.',
         image: 'https://ejemplo.mx/media/artistas/ana-og.jpg',
@@ -55,7 +66,7 @@ describe('datos estructurados', () => {
     expect(ld).toMatchObject({
       '@type': 'VisualArtwork',
       name: 'Mural',
-      url: 'https://ejemplo.mx/m/mural',
+      url: 'https://ejemplo.mx/es/m/mural',
       image: 'https://ejemplo.mx/media/mural/terminado-og.jpg',
       artform: 'Mural',
       dateCreated: '2026',

@@ -1,4 +1,5 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, inject } from '@angular/core';
+import { Idioma } from '../../../core/i18n/idioma';
 import { RouterLink } from '@angular/router';
 import { imageUrl, type EstiloPortada, type Obra } from '@animura/shared';
 import { Icono } from '../../../shared/ui/icono';
@@ -29,12 +30,12 @@ import type { VistaPerfil } from '../perfil.vista';
       @if (obra(); as d) {
         @let p = foto()!;
         <figure class="p-portada__foto">
-          <a [routerLink]="['/m', d.slug]">
+          <a [routerLink]="idioma.ruta('m', d.slug)">
             <img [src]="img(p.id)" [srcset]="srcset(p.id)" [attr.sizes]="estilo() === 'dividida' ? '(min-width: 900px) 50vw, 100vw' : '100vw'" [alt]="p.alt" fetchpriority="high" />
           </a>
           <figcaption class="wrap">
             <span><b>{{ d.titulo }}</b>@if (d.ubicacion; as u) { · {{ lugar(u) }} }</span>
-            @if (d.ar) { <a class="p-link" [href]="'/m/' + d.slug + '/vivo'"><app-icono nombre="vivo" [tamano]="18" /> Verla cobrar vida</a> }
+            @if (d.ar) { <a class="p-link" [href]="idioma.url('m', d.slug, 'vivo')"><app-icono nombre="vivo" [tamano]="18" /> {{ t().comun.verlaCobrarVida }}</a> }
           </figcaption>
         </figure>
       }
@@ -42,6 +43,8 @@ import type { VistaPerfil } from '../perfil.vista';
   `,
 })
 export class PPortada {
+  protected readonly t = inject(Idioma).textos;
+  protected readonly idioma = inject(Idioma);
   readonly vista = input.required<VistaPerfil>();
   readonly obra = input<Obra | null>(null);
   readonly estilo = input<EstiloPortada | 'standard'>('standard');

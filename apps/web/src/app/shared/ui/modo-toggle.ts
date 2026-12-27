@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { Idioma } from '../../core/i18n/idioma';
 import { ModoService } from '../../core/tema/modo.service';
 import { Icono } from './icono';
 
@@ -14,7 +15,7 @@ import { Icono } from './icono';
   template: `
     @if (modo.disponible()) {
       <button type="button" class="modo" [attr.aria-pressed]="modo.oscuro()"
-        aria-label="Modo oscuro" title="Cambiar entre modo claro y oscuro" (click)="modo.alternar()">
+        [attr.aria-label]="t().comun.modoOscuro" [title]="t().comun.cambiarModo" (click)="modo.alternar()">
         <span class="modo__luna"><app-icono nombre="luna" [tamano]="18" /></span>
         <span class="modo__sol"><app-icono nombre="sol" [tamano]="18" /></span>
       </button>
@@ -22,5 +23,6 @@ import { Icono } from './icono';
   `,
 })
 export class ModoToggle {
+  protected readonly t = inject(Idioma).textos;
   protected readonly modo = inject(ModoService);
 }

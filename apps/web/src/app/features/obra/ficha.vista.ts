@@ -1,5 +1,5 @@
 import type { Artista, EtapaMedia, Media, Obra, RolAutoria } from '@animura/shared';
-import { ETIQUETA_TIPO } from '../../core/data/explorer';
+import { ES, type Mensajes } from '../../core/i18n/mensajes';
 import { tienePin } from '../../core/data/filtros';
 import type { DatosObra } from '../../core/data/resolvers';
 import { instagramUrl, lugarYMunicipio, portadaDe } from '../../shared/texto';
@@ -9,12 +9,13 @@ export const ORDEN_ETAPAS: readonly EtapaMedia[] = ['boceto', 'trazo', 'proceso'
 /** Etapas que forman el proceso numerado («Del boceto al muro»). */
 const ETAPAS_PROCESO: ReadonlySet<EtapaMedia> = new Set(['boceto', 'trazo', 'proceso']);
 
-export const ETIQUETA_ROL: Record<RolAutoria, string> = { autor: 'Autor', coautor: 'Con', colaborador: 'Colaboración' };
+/** Etiquetas de rol en español (los componentes usan Idioma.textos().roles). */
+export const ETIQUETA_ROL: Record<RolAutoria, string> = ES.roles;
 
 export interface AutorFicha {
   artista: Artista;
   rol: RolAutoria;
-  /** Su portafolio en Animura… */
+  /** Su portafolio en Animura (partes de la ruta sin el idioma: ['btaj'])… */
   ruta: string[] | null;
   /** …o, si no tiene portafolio, su Instagram */
   url: string | null;
@@ -54,17 +55,18 @@ export interface VistaFicha {
   ubicacion: UbicacionFicha | null;
   /** Hasta 3 obras más del autor principal */
   relacionadas: Obra[];
-  /** Volver: al portafolio del autor principal o, si no tiene, al mapa */
+  /** Volver: al portafolio del autor principal o, si no tiene, al mapa (partes sin el idioma) */
   volverA: { ruta: string[]; etiqueta: string };
 }
 
-export function vistaFicha({ obra, artistas, relacionadas = [] }: DatosObra): VistaFicha {
+/** @param m textos de interfaz del idioma de la página (por defecto, español) */
+export function vistaFicha({ obra, artistas, relacionadas = [] }: DatosObra, m: Mensajes = ES): VistaFicha {
   const portada = portadaDe(obra);
   const fotos = obra.media.filter((m) => m !== portada).sort((a, b) => ORDEN_ETAPAS.indexOf(a.etapa) - ORDEN_ETAPAS.indexOf(b.etapa));
   const autores = obra.autores.flatMap((au): AutorFicha[] => {
     const artista = artistas.find((a) => a.handle === au.handle);
     if (!artista) return [];
-    const ruta = artista.tienePortafolio ? ['/', artista.handle] : null;
+    const ruta = artista.tienePortafolio ? [artista.handle] : null;
     const url = !ruta && artista.instagram ? instagramUrl(artista.instagram) : null;
     return [{ artista, rol: au.rol, ruta, url }];
   });
@@ -78,18 +80,18 @@ export function vistaFicha({ obra, artistas, relacionadas = [] }: DatosObra): Vi
     autores,
     principal,
     datosTecnicos: [
-      ...(obra.anio ? [{ etiqueta: 'Año', valor: String(obra.anio) }] : []),
-      { etiqueta: 'Tipo', valor: ETIQUETA_TIPO[obra.tipo]?.una + (obra.esFotomontaje ? ' (fotomontaje)' : '') },
-      ...(obra.tecnica ? [{ etiqueta: 'Técnica', valor: obra.tecnica }] : []),
-      ...(obra.tema ? [{ etiqueta: 'Tema', valor: obra.tema }] : []),
-      ...(obra.evento ? [{ etiqueta: 'Evento', valor: obra.evento }] : []),
+      ...(obra.anio ? [{ etiqueta: m.ficha.dato.anio, valor: String(obra.anio) }] : []),
+      { etiqueta: m.ficha.dato.tipo, valor: m.tipos[obra.tipo]?.una + (obra.esFotomontaje ? m.ficha.fotomontaje : '') },
+      ...(obra.tecnica ? [{ etiqueta: m.ficha.dato.tecnica, valor: obra.tecnica }] : []),
+      ...(obra.tema ? [{ etiqueta: m.ficha.dato.tema, valor: obra.tema }] : []),
+      ...(obra.evento ? [{ etiqueta: m.ficha.dato.evento, valor: obra.evento }] : []),
     ],
     lugarCorto: !u ? null : u.publica ? lugarYMunicipio(u) : u.municipio,
     ubicacion: u?.publica ? ubicacionDe(obra) : null,
     relacionadas: relacionadas.filter((o) => o.slug !== obra.slug).slice(0, 3),
     volverA: principal?.tienePortafolio
-      ? { ruta: ['/', principal.handle], etiqueta: `Ir al portafolio de ${principal.nombre}` }
-      : { ruta: ['/'], etiqueta: 'Ir al mapa de murales' },
+      ? { ruta: [principal.handle], etiqueta: m.ficha.irAlPortafolio(principal.nombre) }
+      : { ruta: [], etiqueta: m.ficha.irAlMapa },
   };
 }
 

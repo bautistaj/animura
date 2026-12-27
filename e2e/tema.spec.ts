@@ -29,7 +29,7 @@ async function tema(page: Page) {
 for (const esquema of ['light', 'dark'] as const) {
   test(`/ usa el tema fijo de Animura con el celular en ${esquema}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: esquema });
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/es', { waitUntil: 'networkidle' });
     const t = await tema(page);
     expect(t.preset).toBeNull();
     expect(t.acento).toBe('#ff6a2a');
@@ -40,14 +40,14 @@ for (const esquema of ['light', 'dark'] as const) {
 test('el modo elegido en un perfil no cambia el mapa global', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('animura-modo', 'claro'));
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.goto('/', { waitUntil: 'networkidle' });
+  await page.goto('/es', { waitUntil: 'networkidle' });
   await expect(page.locator('body')).toHaveCSS('background-color', CARBON);
   expect((await tema(page)).botonModo).toBe(0);
 });
 
 test('navegar de un perfil al mapa global limpia el tema del artista', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('/btaj', { waitUntil: 'networkidle' });
+  await page.goto('/es/btaj', { waitUntil: 'networkidle' });
   const enPerfil = await tema(page);
   expect(enPerfil.preset).toBe('papel');
   expect(enPerfil.acentoEnLinea).not.toBe('');
@@ -55,7 +55,7 @@ test('navegar de un perfil al mapa global limpia el tema del artista', async ({ 
 
   // Navegación del router (sin recargar), desde la barra de Animura
   await page.locator('.barra-animura__enlaces').getByRole('link', { name: /^Mapa/ }).click();
-  await page.waitForURL((u) => u.pathname === '/');
+  await page.waitForURL((u) => u.pathname === '/es');
   await expect(page.locator('h1')).toBeVisible();
   const enMapa = await tema(page);
   expect(enMapa.preset).toBeNull();
@@ -67,7 +67,7 @@ test('navegar de un perfil al mapa global limpia el tema del artista', async ({ 
 
 test('la barra de Animura conserva la identidad de la plataforma dentro del perfil', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('/btaj', { waitUntil: 'networkidle' });
+  await page.goto('/es/btaj', { waitUntil: 'networkidle' });
   await expect(page.locator('.barra-animura')).toHaveCSS('background-color', CARBON);
   await expect(page.locator('body')).not.toHaveCSS('background-color', CARBON);
 });

@@ -14,3 +14,4 @@ apps/web/public/sitemap.xml
 # Playwright (npm run test:e2e)
 test-results/
 playwright-report/
+docker/redirecciones.generadas.conf

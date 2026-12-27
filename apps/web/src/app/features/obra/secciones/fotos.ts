@@ -1,7 +1,7 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, output, inject } from '@angular/core';
+import { Idioma } from '../../../core/i18n/idioma';
 import { imageUrl, type Media } from '@animura/shared';
 import { srcsetDe } from '../../../shared/imagenes';
-import { ETIQUETA_ETAPA } from '../../../shared/texto';
 import type { VistaFicha } from '../ficha.vista';
 
 /*
@@ -20,8 +20,8 @@ import type { VistaFicha } from '../ficha.vista';
         <ol class="f-pasos">
           @for (m of v.proceso; track m.id; let i = $index) {
             <li>
-              <button type="button" (click)="ver.emit(m)" [attr.aria-label]="'Ampliar: ' + m.alt"><img [src]="img(m.id, 960)" [srcset]="srcset(m.id)" sizes="(min-width: 1024px) 230px, (min-width: 760px) 33vw, 80vw" [alt]="m.alt" loading="lazy" /></button>
-              <span><b>{{ i + 1 }}</b> {{ etiqueta[m.etapa] }}</span>
+              <button type="button" (click)="ver.emit(m)" [attr.aria-label]="t().ficha.ampliar(m.alt)"><img [src]="img(m.id, 960)" [srcset]="srcset(m.id)" sizes="(min-width: 1024px) 230px, (min-width: 760px) 33vw, 80vw" [alt]="m.alt" loading="lazy" /></button>
+              <span><b>{{ i + 1 }}</b> {{ t().etapas[m.etapa] }}</span>
             </li>
           }
         </ol>
@@ -29,12 +29,12 @@ import type { VistaFicha } from '../ficha.vista';
     }
     @if (v.masFotos.length) {
       <section class="f-bloque" aria-labelledby="t-fotos">
-        <h2 id="t-fotos">Más fotos</h2>
+        <h2 id="t-fotos">{{ t().ficha.masFotos }}</h2>
         <ul class="f-fotos" role="list">
           @for (m of v.masFotos; track m.id) {
             <li>
-              <button type="button" (click)="ver.emit(m)" [attr.aria-label]="'Ampliar: ' + m.alt"><img [src]="img(m.id, 480)" [srcset]="srcset(m.id)" sizes="(min-width: 1024px) 230px, (min-width: 421px) 31vw, 44vw" [alt]="m.alt" loading="lazy" /></button>
-              <span>{{ etiqueta[m.etapa] }}</span>
+              <button type="button" (click)="ver.emit(m)" [attr.aria-label]="t().ficha.ampliar(m.alt)"><img [src]="img(m.id, 480)" [srcset]="srcset(m.id)" sizes="(min-width: 1024px) 230px, (min-width: 421px) 31vw, 44vw" [alt]="m.alt" loading="lazy" /></button>
+              <span>{{ t().etapas[m.etapa] }}</span>
             </li>
           }
         </ul>
@@ -43,12 +43,12 @@ import type { VistaFicha } from '../ficha.vista';
   `,
 })
 export class FFotos {
+  protected readonly t = inject(Idioma).textos;
   readonly vista = input.required<VistaFicha>();
   readonly ver = output<Media>();
-  protected readonly etiqueta = ETIQUETA_ETAPA;
   protected readonly srcset = srcsetDe;
   protected readonly tituloProceso = computed(() =>
-    this.vista().proceso.some((m) => m.etapa === 'boceto' || m.etapa === 'trazo') ? 'Del boceto al muro' : 'Así se pintó',
+    this.vista().proceso.some((m) => m.etapa === 'boceto' || m.etapa === 'trazo') ? this.t().ficha.delBocetoAlMuro : this.t().ficha.asiSePinto,
   );
   protected img(id: string, w: 480 | 960): string {
     return imageUrl(id, w);

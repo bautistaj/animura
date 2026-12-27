@@ -1,4 +1,5 @@
 import { Component, DOCUMENT, inject } from '@angular/core';
+import { Idioma } from '../../core/i18n/idioma';
 import { RouterLink } from '@angular/router';
 
 /**
@@ -11,9 +12,10 @@ import { RouterLink } from '@angular/router';
   selector: 'app-saltar',
   imports: [RouterLink],
   host: { style: 'display: contents' },
-  template: `<a class="saltar" [routerLink]="[]" fragment="contenido" (click)="enfocar()">Saltar al contenido</a>`,
+  template: `<a class="saltar" [routerLink]="[]" fragment="contenido" (click)="enfocar()">{{ t().comun.saltar }}</a>`,
 })
 export class Saltar {
+  protected readonly t = inject(Idioma).textos;
   private readonly doc = inject(DOCUMENT);
   /** El router solo desplaza; el foco también debe moverse para que Tab siga desde el contenido. */
   protected enfocar(): void {

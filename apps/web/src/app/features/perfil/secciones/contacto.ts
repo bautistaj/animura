@@ -1,4 +1,5 @@
-import { Component, input } from '@angular/core';
+import { Component, input, inject } from '@angular/core';
+import { Idioma } from '../../../core/i18n/idioma';
 import type { VistaPerfil } from '../perfil.vista';
 
 /** ¿Tienes una barda?: canal principal, presentación en PDF, canales alternos y pasos del encargo. */
@@ -11,11 +12,11 @@ import type { VistaPerfil } from '../perfil.vista';
     <section class="p-seccion p-contacto" [class.p-contacto--destacado]="destacado()" id="contacto" aria-labelledby="t-contacto">
       <div class="wrap">
         <div>
-          <h2 id="t-contacto">¿Tienes una barda?</h2>
-          <p>Para negocios, escuelas, festivales y municipios. El boceto va primero en digital, sin compromiso hasta que te guste.</p>
+          <h2 id="t-contacto">{{ t().perfil.tienesUnaBarda }}</h2>
+          <p>{{ t().perfil.contactoTexto }}</p>
           <div class="fila-botones">
             @if (v.contacto; as c) { <a class="btn btn--acento" [href]="c.url" target="_blank" rel="noopener">{{ c.etiqueta }}</a> }
-            @if (a.dossierUrl) { <a class="btn btn--contorno" [href]="a.dossierUrl" target="_blank" rel="noopener">Descargar presentación (PDF)</a> }
+            @if (a.dossierUrl) { <a class="btn btn--contorno" [href]="a.dossierUrl" target="_blank" rel="noopener">{{ t().perfil.descargarPresentacion }}</a> }
           </div>
           <ul class="p-canales" role="list">
             @if (a.email) { <li><a [href]="'mailto:' + a.email">{{ a.email }}</a></li> }
@@ -32,6 +33,7 @@ import type { VistaPerfil } from '../perfil.vista';
   `,
 })
 export class PContacto {
+  protected readonly t = inject(Idioma).textos;
   readonly vista = input.required<VistaPerfil>();
   /** Premium: franja a lo ancho con el color de banda del tema */
   readonly destacado = input(false);

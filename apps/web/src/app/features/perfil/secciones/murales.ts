@@ -1,9 +1,11 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, computed, input, inject } from '@angular/core';
+import { Idioma } from '../../../core/i18n/idioma';
 import type { PresentacionGaleria } from '@animura/shared';
 import { RouterLink } from '@angular/router';
 import { imageUrl, type Obra } from '@animura/shared';
 import { srcsetDe } from '../../../shared/imagenes';
-import { lugarYMunicipio, numeroEnLetra, portadaDe, unirNombres } from '../../../shared/texto';
+import { lugarYMunicipio, portadaDe } from '../../../shared/texto';
+import { unirLista } from '../../../core/i18n/mensajes';
 import { creditos, type VistaPerfil } from '../perfil.vista';
 
 /**
@@ -20,18 +22,18 @@ import { creditos, type VistaPerfil } from '../perfil.vista';
     <section class="p-seccion" id="murales" aria-labelledby="t-murales">
       <div class="wrap">
         <div class="p-cabeza">
-          <h2 id="t-murales">Murales</h2>
+          <h2 id="t-murales">{{ t().perfil.murales }}</h2>
           <p>{{ resumen() }}</p>
         </div>
         @if (compacto()) {
           <!-- La foto ya está en la portada: aquí solo el dato, sin repetirla -->
           @for (o of obras(); track o.slug) {
             <article class="p-compacto">
-              <h3><a [routerLink]="['/m', o.slug]">{{ o.titulo }}</a></h3>
+              <h3><a [routerLink]="idioma.ruta('m', o.slug)">{{ o.titulo }}</a></h3>
               <p>
                 @if (o.ubicacion; as u) { {{ lugar(u) }}, {{ u.estado }} }
-                @if (o.autores.length > 1) { · con {{ conQuien(o) }} }
-                @if (o.ar) { · <a class="p-link" [href]="'/m/' + o.slug + '/vivo'">cobra vida</a> }
+                @if (o.autores.length > 1) { · {{ t().perfil.con(conQuien(o)) }} }
+                @if (o.ar) { · <a class="p-link" [href]="idioma.url('m', o.slug, 'vivo')">{{ t().comun.cobraVida }}</a> }
               </p>
             </article>
           }
@@ -41,15 +43,15 @@ import { creditos, type VistaPerfil } from '../perfil.vista';
             @let p = portada(o);
             @let ancho = esAncho(i, n);
             <article class="p-mural" [class.p-mural--ancho]="ancho" [class.p-mural--mayor]="esMayor(i, n)">
-              <a [routerLink]="['/m', o.slug]">
+              <a [routerLink]="idioma.ruta('m', o.slug)">
                 <img [src]="img(p.id, ancho || presentacion() === 'lista-grande' ? 1600 : 960)" [srcset]="srcset(p.id)"
                   [attr.sizes]="tamanos(ancho, esMayor(i, n))" [alt]="p.alt" loading="lazy" />
                 <h3>{{ o.titulo }}</h3>
               </a>
               <p>
                 @if (o.ubicacion; as u) { {{ lugar(u) }}, {{ u.estado }} }
-                @if (o.autores.length > 1) { · con {{ conQuien(o) }} }
-                @if (o.ar) { · <a class="p-link" [href]="'/m/' + o.slug + '/vivo'">cobra vida</a> }
+                @if (o.autores.length > 1) { · {{ t().perfil.con(conQuien(o)) }} }
+                @if (o.ar) { · <a class="p-link" [href]="idioma.url('m', o.slug, 'vivo')">{{ t().comun.cobraVida }}</a> }
               </p>
               @if (presentacion() === 'lista-grande' && o.descripcion) { <p class="p-mural__desc">{{ o.descripcion }}</p> }
             </article>
@@ -61,6 +63,8 @@ import { creditos, type VistaPerfil } from '../perfil.vista';
   `,
 })
 export class PMurales {
+  protected readonly t = inject(Idioma).textos;
+  protected readonly idioma = inject(Idioma);
   readonly vista = input.required<VistaPerfil>();
   readonly obras = input.required<Obra[]>();
   /** Su única obra es la de la portada: sin repetir la foto */
@@ -69,8 +73,8 @@ export class PMurales {
 
   protected readonly resumen = computed(() => {
     const m = this.obras();
-    const temas = unirNombres([...new Set(m.map((o) => o.categoria.toLowerCase()))]);
-    return m.length === 1 ? `Un mural en la calle: ${temas}.` : `${numeroEnLetra(m.length)} murales en la calle: ${temas}. Toca uno para ver su historia.`;
+    const temas = unirLista([...new Set(m.map((o) => o.categoria.toLowerCase()))], this.t());
+    return this.t().perfil.resumenMurales(m.length, temas);
   });
 
   protected readonly portada = portadaDe;
@@ -101,6 +105,6 @@ export class PMurales {
     return '(min-width: 860px) 580px, 92vw';
   }
   protected conQuien(o: Obra): string {
-    return creditos(o, this.vista(), false);
+    return creditos(o, this.vista(), false, this.t());
   }
 }

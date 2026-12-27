@@ -46,12 +46,12 @@ async function htmlPrerenderizado(page: Page, ruta: string): Promise<string> {
 }
 
 const RUTAS: { ruta: string; conImagen: boolean }[] = [
-  { ruta: '/', conImagen: true },
+  { ruta: '/es', conImagen: true },
   ...HANDLES.flatMap((h) => [
-    { ruta: `/${h}`, conImagen: true },
-    { ruta: `/${h}/mapa`, conImagen: true },
+    { ruta: `/es/${h}`, conImagen: true },
+    { ruta: `/es/${h}/mapa`, conImagen: true },
   ]),
-  ...OBRAS.map((o) => ({ ruta: `/m/${o.slug}`, conImagen: true })),
+  ...OBRAS.map((o) => ({ ruta: `/es/m/${o.slug}`, conImagen: true })),
 ];
 
 test.describe('rutas públicas', () => {
@@ -80,14 +80,14 @@ test.describe('rutas públicas', () => {
 
 test.describe('visor AR', () => {
   for (const obra of OBRAS.filter((o) => o.ar)) {
-    test(`/m/${obra.slug} enlaza al visor existente en /m/${obra.slug}/vivo`, async ({ page }) => {
-      await abrir(page, `/m/${obra.slug}`);
+    test(`/es/m/${obra.slug} enlaza al visor existente en /es/m/${obra.slug}/vivo`, async ({ page }) => {
+      await abrir(page, `/es/m/${obra.slug}`);
       const boton = page.locator('a.btn-vivo');
-      await expect(boton).toHaveAttribute('href', `/m/${obra.slug}/vivo`);
+      await expect(boton).toHaveAttribute('href', `/es/m/${obra.slug}/vivo`);
 
       // El visor lo sirve Nginx, no Angular: la navegación debe ser completa y llegar a viewer.html.
       await boton.click();
-      await page.waitForURL(`**/m/${obra.slug}/vivo`);
+      await page.waitForURL(`**/es/m/${obra.slug}/vivo`);
       await expect(page.locator('script[src="/assets/lib/mindar-image-aframe.prod.js"]')).toHaveCount(1);
     });
   }
@@ -95,25 +95,26 @@ test.describe('visor AR', () => {
   test('las obras sin AR no muestran el botón', async ({ page }) => {
     const sinAr = OBRAS.find((o) => !o.ar);
     test.skip(!sinAr, 'todas las obras tienen AR');
-    await abrir(page, `/m/${sinAr!.slug}`);
+    await abrir(page, `/es/m/${sinAr!.slug}`);
     await expect(page.locator('a.btn-vivo')).toHaveCount(0);
   });
 
-  test('/ar/:slug/ redirige con 301 a /m/:slug/vivo', async ({ request }) => {
+  test('/ar/:slug/ redirige con 301 directo a /es/m/:slug/vivo', async ({ request }) => {
     const slug = OBRAS.find((o) => o.ar)?.slug ?? 'cualquiera';
     const r = await request.get(`/ar/${slug}/`, { maxRedirects: 0 });
     expect(r.status()).toBe(301);
-    expect(r.headers()['location']).toBe(`/m/${slug}/vivo`);
+    expect(r.headers()['location']).toBe(`/es/m/${slug}/vivo`);
   });
 });
 
 /**
  * Un QR o enlace roto debe quedarse en su URL con la página 404 de Animura. Cubre el caso que
  * dejaba la página en blanco y saltaba a / (NG0203: inject() después de un await en los resolvers).
- * `/esta-ruta-no-existe` pasa por el resolver de /:artista; `/m/…` por el de la ficha.
+ * `/es/esta-ruta-no-existe` pasa por el resolver de /:artista; `/es/m/…` por el de la ficha;
+ * `/en/…` no hace match (idioma no activo) y una ruta sin idioma que nunca existió tampoco se redirige.
  */
 test.describe('no encontrado', () => {
-  for (const ruta of ['/esta-ruta-no-existe', '/m/obra-que-no-existe', '/esta-ruta-no-existe/mapa']) {
+  for (const ruta of ['/es/esta-ruta-no-existe', '/es/m/obra-que-no-existe', '/es/esta-ruta-no-existe/mapa', '/esta-ruta-no-existe', '/en', '/en/btaj']) {
     test(`${ruta} responde 404 y muestra la página de Animura sin cambiar la URL`, async ({ page }) => {
       const { respuesta, errores } = await abrir(page, ruta);
       expect(respuesta?.status()).toBe(404);
@@ -127,7 +128,7 @@ test.describe('no encontrado', () => {
 
 /** maplibre-gl.css es una hoja aparte (/maplibre.css) que solo carga el componente del mapa. */
 test.describe('CSS de MapLibre', () => {
-  for (const [ruta, conMapa] of [['/', true], [`/${HANDLES[0]}`, false], [`/m/${OBRAS[0].slug}`, false]] as const) {
+  for (const [ruta, conMapa] of [['/es', true], [`/es/${HANDLES[0]}`, false], [`/es/m/${OBRAS[0].slug}`, false]] as const) {
     test(`${ruta} ${conMapa ? 'lo descarga con el mapa' : 'no lo descarga'}`, async ({ page }) => {
       const hojas: string[] = [];
       page.on('request', (r) => r.resourceType() === 'stylesheet' && hojas.push(new URL(r.url()).pathname));
@@ -141,7 +142,7 @@ test.describe('CSS de MapLibre', () => {
 
 /** SEO en el HTML prerenderizado: imagen para compartir, datos estructurados, sitemap y robots. */
 test.describe('SEO', () => {
-  const tipoLd = (ruta: string) => (ruta === '/' ? 'WebSite' : ruta.startsWith('/m/') ? 'VisualArtwork' : ruta.endsWith('/mapa') ? null : 'ProfilePage');
+  const tipoLd = (ruta: string) => (ruta === '/es' ? 'WebSite' : ruta.startsWith('/es/m/') ? 'VisualArtwork' : ruta.endsWith('/mapa') ? null : 'ProfilePage');
   const atributo = (html: string, prop: string) => html.match(new RegExp(`<meta property="${prop}" content="([^"]*)"`))?.[1] ?? null;
 
   for (const { ruta } of RUTAS) {
@@ -162,9 +163,16 @@ test.describe('SEO', () => {
         expect(ld).toBeUndefined();
         return;
       }
-      const datos = JSON.parse(ld!);
-      expect(datos['@context']).toBe('https://schema.org');
-      expect(datos['@type']).toBe(tipo);
+      // Uno o varios bloques (la entidad y, en perfil y ficha, sus migas de pan)
+      const datos = ([] as Record<string, unknown>[]).concat(JSON.parse(ld!));
+      expect(datos.every((d) => d['@context'] === 'https://schema.org')).toBe(true);
+      expect(datos.map((d) => d['@type'])).toContain(tipo);
+      if (tipo !== 'WebSite') {
+        const migas = datos.find((d) => d['@type'] === 'BreadcrumbList') as { itemListElement: { item: string }[] } | undefined;
+        expect(migas, 'migas de pan').toBeDefined();
+        // La última miga es la propia página
+        expect(new URL(migas!.itemListElement.at(-1)!.item).pathname).toBe(ruta);
+      }
     });
   }
 
@@ -174,7 +182,7 @@ test.describe('SEO', () => {
     expect(rutas.sort()).toEqual(RUTAS.map((r) => r.ruta).sort());
     const robots = await (await request.get('/robots.txt')).text();
     expect(robots).toMatch(/^Sitemap: https?:\/\/.+\/sitemap\.xml$/m);
-    expect(robots).toContain('Disallow: /m/*/vivo');
+    expect(robots).toContain('Disallow: /*/m/*/vivo');
   });
 
   test('la página 404 no lleva imagen ni datos estructurados', async ({ request }) => {

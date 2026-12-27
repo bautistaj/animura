@@ -39,9 +39,9 @@ const relacionadas = (o: ObraDatos) => {
 };
 
 for (const o of OBRAS) {
-  test.describe(`/m/${o.slug}`, () => {
+  test.describe(`/es/m/${o.slug}`, () => {
     test('está prerenderizada con su título', async ({ request }) => {
-      const r = await request.get(`/m/${o.slug}`);
+      const r = await request.get(`/es/m/${o.slug}`);
       expect(r.status()).toBe(200);
       const html = await r.text();
       expect(html).toMatch(/<h1[^>]*>/);
@@ -50,7 +50,7 @@ for (const o of OBRAS) {
     });
 
     test('accesible: un solo h1, imágenes con alt y botones con nombre', async ({ page }) => {
-      await page.goto(`/m/${o.slug}`, { waitUntil: 'networkidle' });
+      await page.goto(`/es/m/${o.slug}`, { waitUntil: 'networkidle' });
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('h1')).toHaveText(o.titulo);
       expect(await page.locator('img:not([alt])').count(), 'imágenes sin atributo alt').toBe(0);
@@ -63,7 +63,7 @@ for (const o of OBRAS) {
     });
 
     test('muestra cada sección solo si hay datos', async ({ page }) => {
-      await page.goto(`/m/${o.slug}`, { waitUntil: 'networkidle' });
+      await page.goto(`/es/m/${o.slug}`, { waitUntil: 'networkidle' });
       const fotos = o.media.filter((m) => m !== portada(o));
       const proceso = fotos.filter((m) => PROCESO.has(m.etapa));
 
@@ -96,9 +96,9 @@ for (const o of OBRAS) {
     });
 
     test(o.ar ? 'enlaza al visor AR existente' : 'no muestra el botón AR', async ({ page }) => {
-      await page.goto(`/m/${o.slug}`, { waitUntil: 'networkidle' });
+      await page.goto(`/es/m/${o.slug}`, { waitUntil: 'networkidle' });
       const boton = page.locator('a.btn-vivo');
-      if (o.ar) await expect(boton).toHaveAttribute('href', `/m/${o.slug}/vivo`);
+      if (o.ar) await expect(boton).toHaveAttribute('href', `/es/m/${o.slug}/vivo`);
       else await expect(boton).toHaveCount(0);
     });
   });
@@ -106,7 +106,7 @@ for (const o of OBRAS) {
 
 test('las fotos se abren en grande', async ({ page }) => {
   const o = OBRAS.find((x) => x.media.filter((m) => PROCESO.has(m.etapa)).length)!;
-  await page.goto(`/m/${o.slug}`, { waitUntil: 'networkidle' });
+  await page.goto(`/es/m/${o.slug}`, { waitUntil: 'networkidle' });
   await page.locator('.f-pasos button').first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');

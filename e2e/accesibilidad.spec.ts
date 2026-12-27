@@ -12,7 +12,7 @@ interface ArtistaDatos { handle: string; tienePortafolio: boolean }
 const leer = <T>(ruta: string): T => JSON.parse(readFileSync(ruta, 'utf8')) as T;
 const OBRAS = leer<{ obras: ObraDatos[] }>('data/obras.json').obras.filter((o) => o.estado !== 'borrador');
 const HANDLES = leer<{ artistas: ArtistaDatos[] }>('data/artistas.json').artistas.filter((a) => a.tienePortafolio).map((a) => a.handle);
-const RUTAS = ['/', ...HANDLES.flatMap((h) => [`/${h}`, `/${h}/mapa`]), ...OBRAS.map((o) => `/m/${o.slug}`), '/404/'];
+const RUTAS = ['/es', ...HANDLES.flatMap((h) => [`/es/${h}`, `/es/${h}/mapa`]), ...OBRAS.map((o) => `/es/m/${o.slug}`), '/404/'];
 
 const TESELA = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
 test.beforeEach(async ({ page }) => {
@@ -37,7 +37,7 @@ for (const esquema of ['light', 'dark'] as const) {
 }
 
 test.describe('teclado', () => {
-  for (const ruta of ['/', `/${HANDLES[0]}`, `/m/${OBRAS[0].slug}`]) {
+  for (const ruta of ['/es', `/es/${HANDLES[0]}`, `/es/m/${OBRAS[0].slug}`]) {
     test(`${ruta}: «Saltar al contenido» es lo primero y lleva el foco al contenido`, async ({ page, browserName }) => {
       await page.goto(ruta, { waitUntil: 'networkidle' });
       // En Safari, Tab solo recorre campos de formulario; los enlaces se alcanzan con Opción+Tab.
@@ -45,7 +45,7 @@ test.describe('teclado', () => {
       const saltar = page.getByRole('link', { name: 'Saltar al contenido' });
       await expect(saltar).toBeFocused();
       await expect(saltar).toBeInViewport();
-      await expect(saltar).toHaveAttribute('href', `${ruta === '/' ? '/' : ruta}#contenido`);
+      await expect(saltar).toHaveAttribute('href', `${ruta}#contenido`);
       await page.keyboard.press('Enter');
       await expect(page.locator('#contenido')).toBeFocused();
       expect(new URL(page.url()).pathname).toBe(ruta);
@@ -53,7 +53,7 @@ test.describe('teclado', () => {
   }
 
   test('los enlaces internos del perfil llevan a su sección sin salir del perfil', async ({ page, isMobile }) => {
-    const ruta = `/${HANDLES[0]}`;
+    const ruta = `/es/${HANDLES[0]}`;
     await page.goto(ruta, { waitUntil: 'networkidle' });
     // En el celular «Contacto» de la cabecera se oculta; el botón fijo de encargar hace lo mismo
     const enlace = isMobile ? page.locator('.p-cta-fijo a') : page.locator('.p-barra a', { hasText: 'Contacto' });

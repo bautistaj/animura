@@ -13,7 +13,9 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { validarPortafolio } from './lib/validar-portafolio.mjs';
-import { robotsTxt, rutasPublicas, sitemapXml } from './lib/sitemap.mjs';
+import { alternosPorRuta, imagenesPorRuta, robotsTxt, rutasPublicas, sitemapXml } from './lib/sitemap.mjs';
+import { IDIOMAS, nginxRedirecciones } from './lib/redirecciones.mjs';
+import { validarTraducciones } from './lib/validar-traducciones.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = (process.env.PUBLIC_BASE_URL ?? 'https://animura.bautistaj.dev').replace(/\/$/, '');
@@ -25,7 +27,8 @@ const ACENTO_POR_CATEGORIA = {
   Identidad: '#178F82',
   'Día de Muertos': '#E87820',
 };
-const HANDLES_RESERVADOS = ['m', 'ar', 'api', 'assets', 'media', 'panel'];
+// Los códigos de idioma también: /es y /en son prefijos de ruta
+const HANDLES_RESERVADOS = ['m', 'ar', 'api', 'assets', 'media', 'panel', ...IDIOMAS.soportados];
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 const { artistas } = JSON.parse(readFileSync(join(root, 'data/artistas.json'), 'utf8'));
@@ -95,6 +98,8 @@ for (const a of artistas) {
 
 // Portafolio Standard / Premium (docs/ANIMURA-PORTAFOLIOS.md)
 for (const a of artistas) errores.push(...validarPortafolio(a, obras));
+for (const a of artistas) errores.push(...validarTraducciones(a, 'artista'));
+for (const o of obras) errores.push(...validarTraducciones(o, 'obra'));
 
 if (avisos.length) console.warn(avisos.map((a) => `⚠ ${a}`).join('\n'));
 if (errores.length) {
@@ -123,7 +128,7 @@ const artworks = obras
       ...o.ar,
       cta: {
         instagram: ig,
-        commissions: autor.tienePortafolio ? `${BASE}/${autor.handle}#contacto` : BASE,
+        commissions: autor.tienePortafolio ? `${BASE}/${IDIOMAS.porDefecto}/${autor.handle}#contacto` : `${BASE}/${IDIOMAS.porDefecto}`,
         label: 'Ver más en Instagram',
       },
     };
@@ -133,8 +138,12 @@ writeFileSync(join(root, 'apps/ar/artworks.json'), JSON.stringify({ artworks }, 
 console.log(`✓ ${obras.length} obras y ${artistas.length} artistas válidos`);
 console.log(`✓ apps/ar/artworks.json con ${artworks.length} obras AR`);
 
-const rutas = rutasPublicas(artistas, obras);
+const rutas = rutasPublicas(artistas, obras, IDIOMAS.activos);
 mkdirSync(join(root, 'apps/web/public'), { recursive: true }); // en un clon nuevo no existe (media/ va en .gitignore)
-writeFileSync(join(root, 'apps/web/public/sitemap.xml'), sitemapXml(BASE, rutas));
+writeFileSync(join(root, 'apps/web/public/sitemap.xml'), sitemapXml(BASE, rutas, imagenesPorRuta(obras, BASE, IDIOMAS.activos), alternosPorRuta(artistas, obras, IDIOMAS.activos)));
 writeFileSync(join(root, 'apps/web/public/robots.txt'), robotsTxt(BASE));
 console.log(`✓ sitemap.xml con ${rutas.length} rutas y robots.txt`);
+
+// Redirecciones 301 de las URLs anteriores (sin idioma) para Nginx; el Dockerfile la copia junto a nginx.conf
+writeFileSync(join(root, 'docker/redirecciones.generadas.conf'), nginxRedirecciones(artistas));
+console.log('✓ docker/redirecciones.generadas.conf');

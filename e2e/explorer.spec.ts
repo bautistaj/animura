@@ -29,7 +29,7 @@ test.beforeEach(async ({ page }) => {
 const tarjetas = (page: Page) => page.locator('.m-lista > li');
 const pines = (page: Page) => page.locator('.mapa__pin');
 
-async function abrirExplorer(page: Page, url = '/') {
+async function abrirExplorer(page: Page, url = '/es') {
   await page.goto(url, { waitUntil: 'networkidle' });
   await requiereWebgl(page);
   await expect(page.locator('.mapa__estado')).toHaveCount(0); // mapa listo
@@ -53,7 +53,7 @@ test.describe('Explorer global', () => {
   });
 
   test('el prerender trae la lista y no inicializa el mapa', async ({ request }) => {
-    const html = await (await request.get('/')).text();
+    const html = await (await request.get('/es')).text();
     for (const o of OBRAS) expect(html).toContain(`id="obra-${o.slug}"`);
     expect(html).not.toContain('maplibregl-canvas');
     expect(html).not.toContain('mapa__pin');
@@ -102,7 +102,7 @@ test.describe('Explorer global', () => {
   });
 
   test('quitar un filtro desde su chip', async ({ page }) => {
-    await abrirExplorer(page, '/?categoria=Día de Muertos');
+    await abrirExplorer(page, '/es?categoria=Día de Muertos');
     await expect(tarjetas(page)).toHaveCount(OBRAS.filter((o) => o.categoria === 'Día de Muertos').length);
     await page.getByRole('button', { name: 'Quitar filtro Día de Muertos' }).click();
     await expect(tarjetas(page)).toHaveCount(OBRAS.length);
@@ -115,14 +115,14 @@ test.describe('Explorer global', () => {
     await filtros.getByRole('button', { name: 'En el mapa' }).click();
     await expect(page).toHaveURL(/\?tipo=mural&ubicacion=1$/);
 
-    await abrirExplorer(page, '/?categoria=D%C3%ADa%20de%20Muertos&ar=1');
+    await abrirExplorer(page, '/es?categoria=D%C3%ADa%20de%20Muertos&ar=1');
     const esperadas = OBRAS.filter((o) => o.categoria === 'Día de Muertos' && o.ar);
     await expect(tarjetas(page)).toHaveCount(esperadas.length);
     await expect(page.getByRole('list', { name: 'Filtros aplicados' })).toContainText('Día de Muertos');
   });
 
   test('ignora parámetros desconocidos o inválidos', async ({ page }) => {
-    await abrirExplorer(page, '/?tipo=escultura&artista=nadie&ar=si&otro=1');
+    await abrirExplorer(page, '/es?tipo=escultura&artista=nadie&ar=si&otro=1');
     await expect(tarjetas(page)).toHaveCount(OBRAS.length);
     await expect(page.getByRole('list', { name: 'Filtros aplicados' })).toHaveCount(0);
   });
@@ -146,7 +146,7 @@ test.describe('Explorer global', () => {
 
   test('?obra= abre el mapa con esa obra seleccionada y la conserva en la URL', async ({ page }) => {
     const obra = OBRAS.filter(conPin).at(-1)!;
-    await abrirExplorer(page, `/?obra=${obra.slug}`);
+    await abrirExplorer(page, `/es?obra=${obra.slug}`);
     const pin = page.getByRole('button', { name: new RegExp(`^${obra.titulo},`) });
     await expect(pin).toHaveAttribute('aria-pressed', 'true');
     await expect(pin).toBeInViewport();
@@ -157,16 +157,16 @@ test.describe('Explorer global', () => {
 
   test('?obra= se combina con los filtros', async ({ page }) => {
     const obra = OBRAS.find((o) => conPin(o) && o.tipo === 'mural')!;
-    await abrirExplorer(page, `/?tipo=mural&obra=${obra.slug}`);
+    await abrirExplorer(page, `/es?tipo=mural&obra=${obra.slug}`);
     await expect(page.locator(`#obra-${obra.slug} .m-tarjeta`)).toHaveClass(/m-tarjeta--activa/);
     await expect(page).toHaveURL(new RegExp(`\\?tipo=mural&obra=${obra.slug}$`));
   });
 
   test('«Ver en el mapa» de la ficha lleva a esa obra en el mapa', async ({ page }) => {
     const obra = OBRAS.find(conPin)!;
-    await page.goto(`/m/${obra.slug}`, { waitUntil: 'networkidle' });
+    await page.goto(`/es/m/${obra.slug}`, { waitUntil: 'networkidle' });
     const enlace = page.getByRole('link', { name: 'Ver en el mapa' });
-    await expect(enlace).toHaveAttribute('href', `/?obra=${obra.slug}`);
+    await expect(enlace).toHaveAttribute('href', `/es?obra=${obra.slug}`);
     await enlace.click();
     await page.waitForURL(/\?obra=/);
     await requiereWebgl(page);
@@ -180,18 +180,18 @@ test.describe('Explorer global', () => {
     ['no tiene pin', OBRAS.find((o) => !conPin(o))?.slug ?? 'sin-pin'],
   ] as const) {
     test(`?obra= de una obra que ${caso} abre el mapa como siempre`, async ({ page }) => {
-      await abrirExplorer(page, `/?obra=${slug}`);
+      await abrirExplorer(page, `/es?obra=${slug}`);
       await expect(page.locator('.m-tarjeta--activa')).toHaveCount(0);
       await expect(tarjetas(page)).toHaveCount(OBRAS.length);
-      await expect(page).toHaveURL(/\/$/);
+      await expect(page).toHaveURL(/\/es$/);
     });
   }
 
   test('la tarjeta abre la ficha y al volver se conservan los filtros', async ({ page }) => {
-    await abrirExplorer(page, '/?tipo=ilustracion');
+    await abrirExplorer(page, '/es?tipo=ilustracion');
     const primera = OBRAS.find((o) => o.tipo === 'ilustracion')!;
     await page.locator(`#obra-${primera.slug} a`).click();
-    await page.waitForURL(`**/m/${primera.slug}`);
+    await page.waitForURL(`**/es/m/${primera.slug}`);
     await page.goBack();
     await expect(page).toHaveURL(/\?tipo=ilustracion$/);
     await expect(tarjetas(page)).toHaveCount(OBRAS.filter((o) => o.tipo === 'ilustracion').length);
@@ -205,7 +205,7 @@ test.describe('Explorer global', () => {
         return /webgl/.test(tipo) ? null : (original as (...a: unknown[]) => unknown).call(this, tipo, ...resto);
       } as typeof original;
     });
-    await page.goto('/', { waitUntil: 'networkidle' });
+    await page.goto('/es', { waitUntil: 'networkidle' });
     await expect(page.getByText('No pudimos cargar el mapa. La lista sigue disponible.')).toBeVisible();
     await expect(tarjetas(page)).toHaveCount(OBRAS.length);
     await expect(page.getByRole('button', { name: /en el mapa$/ })).toHaveCount(0);
@@ -233,14 +233,14 @@ test.describe('Explorer del artista', () => {
   const deBtaj = OBRAS.filter((o) => o.autores.some((a) => a.handle === HANDLE));
 
   test('solo muestra obras vinculadas al artista, incluidas coautorías', async ({ page }) => {
-    await abrirExplorer(page, `/${HANDLE}/mapa`);
+    await abrirExplorer(page, `/es/${HANDLE}/mapa`);
     await expect(tarjetas(page)).toHaveCount(deBtaj.length);
     await expect(pines(page)).toHaveCount(deBtaj.filter(conPin).length);
     for (const o of OBRAS.filter((x) => !deBtaj.includes(x))) await expect(page.locator(`#obra-${o.slug}`)).toHaveCount(0);
   });
 
   test('no ofrece filtro de artista y enlaza al portafolio', async ({ page }) => {
-    await abrirExplorer(page, `/${HANDLE}/mapa`);
+    await abrirExplorer(page, `/es/${HANDLE}/mapa`);
     const filtros = await abrirFiltros(page);
     await expect(filtros.getByRole('group', { name: 'Artista' })).toHaveCount(0);
     await expect(filtros.locator('legend', { hasText: 'Artista' })).toHaveCount(0);
@@ -250,12 +250,12 @@ test.describe('Explorer del artista', () => {
 
   test('un artista con una sola obra', async ({ page }) => {
     const solo = OBRAS.filter((o) => o.autores.some((a) => a.handle === 'lacalledelcafe'));
-    await abrirExplorer(page, '/lacalledelcafe/mapa');
+    await abrirExplorer(page, '/es/lacalledelcafe/mapa');
     await expect(tarjetas(page)).toHaveCount(solo.length);
   });
 
   test('un coautor sin portafolio no tiene Explorer propio', async ({ page }) => {
-    const r = await page.goto('/eva/mapa');
+    const r = await page.goto('/es/eva/mapa');
     expect(r?.status()).toBe(404);
   });
 });

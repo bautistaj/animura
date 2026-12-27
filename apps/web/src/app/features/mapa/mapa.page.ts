@@ -1,15 +1,16 @@
 import { srcsetDe } from '../../shared/imagenes';
 import { Component, DOCUMENT, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, input, signal, viewChild } from '@angular/core';
+import { Idioma, alternativasDe } from '../../core/i18n/idioma';
 import { Location } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { imageUrl, type Handle, type Obra, type TipoObra } from '@animura/shared';
 import { SeoService, absoluta } from '../../core/seo/seo.service';
 import { ldSitio } from '../../core/seo/datos-estructurados';
+import { tituloMapa } from '../../core/seo/textos-seo';
 import { TemaService } from '../../core/tema/tema.service';
 import type { DatosMapa } from '../../core/data/resolvers';
 import { estadoUbicacion, nombresDeAutores, tienePin } from '../../core/data/filtros';
 import {
-  ETIQUETA_TIPO,
   FILTROS_VACIOS,
   filtrarObras,
   filtrosActivos,
@@ -22,7 +23,8 @@ import {
 import { Icono } from '../../shared/ui/icono';
 import { Saltar } from '../../shared/ui/saltar';
 import { MapaMurales, type EstadoMapa, type MarcaPin } from '../../shared/ui/mapa-murales';
-import { portadaDe, unirNombres } from '../../shared/texto';
+import { portadaDe } from '../../shared/texto';
+import { unirLista } from '../../core/i18n/mensajes';
 
 type EstadoHoja = 'contraido' | 'medio' | 'expandido';
 
@@ -48,33 +50,33 @@ type EstadoHoja = 'contraido' | 'medio' | 'expandido';
       <header class="m-cabeza">
         <div class="m-buscador">
           @if (a) {
-            <a class="m-volver" [routerLink]="['/', a.handle]" [attr.aria-label]="'Volver al portafolio de ' + a.nombre"><app-icono nombre="volver" /></a>
+            <a class="m-volver" [routerLink]="idioma.ruta(a.handle)" [attr.aria-label]="t().mapa.volverAlPortafolio(a.nombre)"><app-icono nombre="volver" /></a>
           }
-          <a class="marca" routerLink="/" aria-label="Animura, mapa de obras">Ani<em>mura</em></a>
-          <label for="buscar" class="solo-lector">Buscar por obra, artista, categoría o municipio</label>
-          <input id="buscar" type="search" placeholder="Buscar obras" autocomplete="off" enterkeyhint="search"
+          <a class="marca" [routerLink]="idioma.ruta()" [attr.aria-label]="t().comun.animuraMapaDeObras">Ani<em>mura</em></a>
+          <label for="buscar" class="solo-lector">{{ t().mapa.buscarEtiqueta }}</label>
+          <input id="buscar" type="search" [placeholder]="t().mapa.buscarPlaceholder" autocomplete="off" enterkeyhint="search"
             [value]="filtros().q" (input)="cambiar({ q: $any($event.target).value })" />
           @if (hayOpciones()) {
             <button type="button" class="m-boton-filtros" aria-controls="m-filtros" [attr.aria-expanded]="filtrosAbiertos()"
               (click)="filtrosAbiertos.set(!filtrosAbiertos())">
-              Filtros@if (activos()) { <span class="m-boton-filtros__n">{{ activos() }}<span class="solo-lector"> activos</span></span> }
+              {{ t().mapa.filtros }}@if (activos()) { <span class="m-boton-filtros__n">{{ activos() }}<span class="solo-lector">{{ t().mapa.activos }}</span></span> }
             </button>
           }
         </div>
 
         @if (activos()) {
-          <ul class="m-activos" role="list" aria-label="Filtros aplicados">
+          <ul class="m-activos" role="list" [attr.aria-label]="t().mapa.filtrosAplicados">
             @for (c of chipsActivos(); track c.clave) {
-              <li><button type="button" class="m-chip m-chip--quitar" (click)="cambiar(c.quitar)" [attr.aria-label]="'Quitar filtro ' + c.texto">{{ c.texto }} <app-icono nombre="cerrar" [tamano]="14" /></button></li>
+              <li><button type="button" class="m-chip m-chip--quitar" (click)="cambiar(c.quitar)" [attr.aria-label]="t().mapa.quitarFiltro(c.texto)">{{ c.texto }} <app-icono nombre="cerrar" [tamano]="14" /></button></li>
             }
-            <li><button type="button" class="m-limpiar" (click)="limpiar()">Limpiar</button></li>
+            <li><button type="button" class="m-limpiar" (click)="limpiar()">{{ t().mapa.limpiar }}</button></li>
           </ul>
         }
 
-        <div id="m-filtros" class="m-filtros" [class.m-filtros--abierto]="filtrosAbiertos()" role="group" aria-label="Filtros">
+        <div id="m-filtros" class="m-filtros" [class.m-filtros--abierto]="filtrosAbiertos()" role="group" [attr.aria-label]="t().mapa.filtros">
           @if (!a && op.artistas.length > 1) {
             <fieldset>
-              <legend>Artista</legend>
+              <legend>{{ t().mapa.artista }}</legend>
               @for (x of op.artistas; track x.handle) {
                 <button type="button" class="m-chip" [attr.aria-pressed]="filtros().artista === x.handle" (click)="alternar('artista', x.handle)">
                   @if (x.tema) { <span class="m-chip__punto" aria-hidden="true" [style.background]="x.tema.acento">{{ inicial(x.nombre) }}</span> }
@@ -85,15 +87,15 @@ type EstadoHoja = 'contraido' | 'medio' | 'expandido';
           }
           @if (op.tipos.length > 1) {
             <fieldset>
-              <legend>Tipo</legend>
-              @for (t of op.tipos; track t) {
-                <button type="button" class="m-chip" [attr.aria-pressed]="filtros().tipo === t" (click)="alternar('tipo', t)">{{ etiquetaTipo[t].varias }}</button>
+              <legend>{{ t().mapa.tipo }}</legend>
+              @for (tipo of op.tipos; track tipo) {
+                <button type="button" class="m-chip" [attr.aria-pressed]="filtros().tipo === tipo" (click)="alternar('tipo', tipo)">{{ t().tipos[tipo].varias }}</button>
               }
             </fieldset>
           }
           @if (op.categorias.length > 1) {
             <fieldset>
-              <legend>Categoría</legend>
+              <legend>{{ t().mapa.categoria }}</legend>
               @for (c of op.categorias; track c) {
                 <button type="button" class="m-chip" [attr.aria-pressed]="filtros().categoria === c" (click)="alternar('categoria', c)">{{ c }}</button>
               }
@@ -101,22 +103,22 @@ type EstadoHoja = 'contraido' | 'medio' | 'expandido';
           }
           @if (op.hayUbicaciones || op.hayAr) {
             <fieldset>
-              <legend>Mostrar solo</legend>
+              <legend>{{ t().mapa.mostrarSolo }}</legend>
               @if (op.hayUbicaciones) {
                 <button type="button" class="m-chip" [attr.aria-pressed]="filtros().conUbicacion" (click)="cambiar({ conUbicacion: !filtros().conUbicacion })">
-                  <app-icono nombre="llegar" [tamano]="16" /> En el mapa
+                  <app-icono nombre="llegar" [tamano]="16" /> {{ t().mapa.enElMapa }}
                 </button>
               }
               @if (op.hayAr) {
                 <button type="button" class="m-chip" [attr.aria-pressed]="filtros().conAr" (click)="cambiar({ conAr: !filtros().conAr })">
-                  <app-icono nombre="vivo" [tamano]="16" /> Con realidad aumentada
+                  <app-icono nombre="vivo" [tamano]="16" /> {{ t().mapa.conRealidadAumentada }}
                 </button>
               }
             </fieldset>
           }
           <div class="m-filtros__pie">
-            @if (activos()) { <button type="button" class="btn btn--contorno btn--chico" (click)="limpiar()">Limpiar filtros</button> }
-            <button type="button" class="btn btn--acento btn--chico m-filtros__ver" (click)="filtrosAbiertos.set(false)">Ver {{ conteo(visibles().length) }}</button>
+            @if (activos()) { <button type="button" class="btn btn--contorno btn--chico" (click)="limpiar()">{{ t().mapa.limpiarFiltros }}</button> }
+            <button type="button" class="btn btn--acento btn--chico m-filtros__ver" (click)="filtrosAbiertos.set(false)">{{ t().mapa.ver(conteo(visibles().length)) }}</button>
           </div>
         </div>
       </header>
@@ -125,15 +127,15 @@ type EstadoHoja = 'contraido' | 'medio' | 'expandido';
         <button type="button" class="m-hoja__asa" aria-controls="m-lista" [attr.aria-expanded]="hoja() === 'expandido'"
           (click)="alternarHoja()" (pointerdown)="arrastrarInicio($event)" (pointermove)="arrastrar($event)"
           (pointerup)="arrastrarFin($event)" (pointercancel)="arrastrarFin($event)">
-          <span class="solo-lector">{{ hoja() === 'expandido' ? 'Ver más mapa' : 'Ver la lista completa' }}</span>
+          <span class="solo-lector">{{ hoja() === 'expandido' ? t().mapa.verMasMapa : t().mapa.verListaCompleta }}</span>
         </button>
         <div class="m-hoja__cabeza">
           <h1 id="t-mapa">{{ titulo() }}</h1>
           <p class="m-hoja__resumen" aria-live="polite">{{ resumen() }}</p>
           @if (a) {
-            <a class="m-portafolio" [routerLink]="['/', a.handle]">Ver el portafolio de {{ a.nombre }} →</a>
+            <a class="m-portafolio" [routerLink]="idioma.ruta(a.handle)">{{ t().mapa.verPortafolio(a.nombre) }}</a>
           } @else if (artistaFiltrado(); as af) {
-            <a class="m-portafolio" [routerLink]="['/', af.handle]">Ver el portafolio de {{ af.nombre }} →</a>
+            <a class="m-portafolio" [routerLink]="idioma.ruta(af.handle)">{{ t().mapa.verPortafolio(af.nombre) }}</a>
           }
         </div>
         @if (visibles().length) {
@@ -144,21 +146,21 @@ type EstadoHoja = 'contraido' | 'medio' | 'expandido';
               <li [id]="'obra-' + o.slug" (mouseenter)="resaltada.set(o.slug)" (mouseleave)="resaltada.set(null)"
                 (focusin)="resaltada.set(o.slug)" (focusout)="resaltada.set(null)">
                 <article class="m-tarjeta" [class.m-tarjeta--activa]="seleccionada() === o.slug">
-                  <a class="m-tarjeta__enlace" [routerLink]="['/m', o.slug]">
+                  <a class="m-tarjeta__enlace" [routerLink]="idioma.ruta('m', o.slug)">
                     @if (p) { <img [src]="img(p.id)" [srcset]="srcset(p.id)" sizes="84px" alt="" loading="lazy" width="84" height="84" /> }
                     @else { <span class="m-tarjeta__sin-foto" aria-hidden="true">{{ inicial(o.titulo) }}</span> }
                     <span class="m-tarjeta__texto">
                       <strong>{{ o.titulo }}</strong>
                       <span>{{ autoresDe(o) }}@if (o.ubicacion?.municipio && !ubic) { · {{ o.ubicacion!.municipio }} }</span>
                       <span class="m-tarjeta__meta">
-                        @if (o.tipo !== 'mural') { <span>{{ etiquetaTipo[o.tipo].una }}</span> }
-                        @if (ubic) { <span class="m-tarjeta__nota">{{ ubic === 'privada' ? 'Ubicación privada' : (o.tipo === 'mural' ? 'Ubicación por confirmar' : 'Sin ubicación en el mapa') }}</span> }
+                        @if (o.tipo !== 'mural') { <span>{{ t().tipos[o.tipo].una }}</span> }
+                        @if (ubic) { <span class="m-tarjeta__nota">{{ ubic === 'privada' ? t().mapa.ubicacionPrivada : (o.tipo === 'mural' ? t().mapa.ubicacionPorConfirmar : t().mapa.sinUbicacion) }}</span> }
                       </span>
-                      @if (o.ar) { <span class="chip chip--acento"><app-icono nombre="vivo" [tamano]="14" /> Cobra vida con Animura</span> }
+                      @if (o.ar) { <span class="chip chip--acento"><app-icono nombre="vivo" [tamano]="14" /> {{ t().comun.cobraVidaConAnimura }}</span> }
                     </span>
                   </a>
                   @if (!ubic && mapaListo()) {
-                    <button type="button" class="m-tarjeta__ver" [attr.aria-label]="'Ver ' + o.titulo + ' en el mapa'"
+                    <button type="button" class="m-tarjeta__ver" [attr.aria-label]="t().mapa.verEnElMapa(o.titulo)"
                       [attr.aria-pressed]="seleccionada() === o.slug" (click)="verEnMapa(o.slug)">
                       <app-icono nombre="llegar" />
                     </button>
@@ -169,8 +171,8 @@ type EstadoHoja = 'contraido' | 'medio' | 'expandido';
           </ul>
         } @else {
           <div class="m-vacio" id="m-lista">
-            <p>No hay obras con {{ hayFiltros_() ? 'esos filtros' : 'esa búsqueda' }}@if (hayFiltros_() && filtros().q.trim()) { ni con «{{ filtros().q.trim() }}» }.</p>
-            <button type="button" class="btn btn--contorno btn--chico" (click)="limpiar()">Limpiar búsqueda y filtros</button>
+            <p>{{ t().mapa.sinResultados(hayFiltros_(), filtros().q.trim() || null) }}</p>
+            <button type="button" class="btn btn--contorno btn--chico" (click)="limpiar()">{{ t().mapa.limpiarBusquedaYFiltros }}</button>
           </div>
         }
       </main>
@@ -178,6 +180,8 @@ type EstadoHoja = 'contraido' | 'medio' | 'expandido';
   `,
 })
 export class MapaPage {
+  protected readonly t = inject(Idioma).textos;
+  protected readonly idioma = inject(Idioma);
   readonly datos = input.required<DatosMapa>();
   private readonly seo = inject(SeoService);
   private readonly tema = inject(TemaService);
@@ -189,7 +193,6 @@ export class MapaPage {
 
   protected readonly portada = (o: Obra) => (o.media.length ? portadaDe(o) : null);
   protected readonly estadoUbicacion = estadoUbicacion;
-  protected readonly etiquetaTipo = ETIQUETA_TIPO;
 
   protected readonly filtros = signal<FiltrosExplorer>(FILTROS_VACIOS);
   protected readonly filtrosAbiertos = signal(false);
@@ -213,16 +216,16 @@ export class MapaPage {
     const f = this.filtros();
     const chips: { clave: string; texto: string; quitar: Partial<FiltrosExplorer> }[] = [];
     if (f.artista) chips.push({ clave: 'artista', texto: this.artistaFiltrado()?.nombre ?? f.artista, quitar: { artista: null } });
-    if (f.tipo) chips.push({ clave: 'tipo', texto: ETIQUETA_TIPO[f.tipo].varias, quitar: { tipo: null } });
+    if (f.tipo) chips.push({ clave: 'tipo', texto: this.t().tipos[f.tipo].varias, quitar: { tipo: null } });
     if (f.categoria) chips.push({ clave: 'categoria', texto: f.categoria, quitar: { categoria: null } });
-    if (f.conUbicacion) chips.push({ clave: 'ubicacion', texto: 'En el mapa', quitar: { conUbicacion: false } });
-    if (f.conAr) chips.push({ clave: 'ar', texto: 'Con realidad aumentada', quitar: { conAr: false } });
+    if (f.conUbicacion) chips.push({ clave: 'ubicacion', texto: this.t().mapa.enElMapa, quitar: { conUbicacion: false } });
+    if (f.conAr) chips.push({ clave: 'ar', texto: this.t().mapa.conRealidadAumentada, quitar: { conAr: false } });
     return chips;
   });
 
   protected readonly titulo = computed(() => {
     const a = this.datos().artista;
-    return a ? `Las obras de ${a.nombre}` : 'Murales y obras';
+    return this.t().mapa.titulo(a?.nombre ?? null);
   });
 
   /** Alcance real de los datos: cuántas obras, cuántas en el mapa y dónde. */
@@ -232,10 +235,14 @@ export class MapaPage {
     const enMapa = vis.filter(tienePin);
     const municipios = [...new Set(enMapa.map((o) => o.ubicacion!.municipio))];
     const estados = [...new Set(enMapa.map((o) => o.ubicacion!.estado))];
-    const donde = municipios.length ? ` en ${unirNombres(municipios)}${estados.length === 1 ? ` (${estados[0]})` : ''}` : '';
-    const mapa = enMapa.length ? `${enMapa.length === vis.length ? 'Todas' : enMapa.length} en el mapa${donde}.` : 'Ninguna tiene ubicación en el mapa.';
-    if (hayFiltros(this.filtros())) return `${vis.length} de ${this.conteo(todas.length)}. ${vis.length ? mapa : ''}`.trim();
-    return `${this.conteo(todas.length)}. ${mapa}${enMapa.length ? ' Toca un pin para encontrarla en la lista.' : ''}`;
+    return this.t().mapa.resumen({
+      total: todas.length,
+      visibles: vis.length,
+      enMapa: enMapa.length,
+      municipios: unirLista(municipios, this.t()),
+      estado: estados.length === 1 ? estados[0] : null,
+      conFiltros: hayFiltros(this.filtros()),
+    });
   });
 
   /** Cada pin con el acento y la inicial de su autor principal (el primero con portafolio). */
@@ -250,7 +257,7 @@ export class MapaPage {
   });
 
   protected conteo(n: number): string {
-    return `${n} ${n === 1 ? 'obra' : 'obras'}`;
+    return this.t().mapa.conteo(n);
   }
 
   protected inicial(nombre: string): string {
@@ -258,7 +265,7 @@ export class MapaPage {
   }
 
   protected autoresDe(o: Obra): string {
-    return unirNombres(nombresDeAutores(o, this.datos().artistas));
+    return unirLista(nombresDeAutores(o, this.datos().artistas), this.t());
   }
 
   protected img(id: string): string {
@@ -362,14 +369,13 @@ export class MapaPage {
       const primera = this.datos().obras.find((o) => tienePin(o) && o.media.length) ?? this.datos().obras.find((o) => o.media.length);
       this.tema.aplicar(a);
       this.seo.aplicar({
-        titulo: this.titulo(),
-        descripcion: a
-          ? `Encuentra en el mapa las obras de ${a.nombre}, conoce su historia y ve cómo llegar.`
-          : 'Mapa de murales, ilustraciones y obras de artistas de Hidalgo: encuéntralas, conoce su historia y velas cobrar vida.',
-        ruta: a ? `/${a.handle}/mapa` : '/',
+        titulo: tituloMapa(this.datos().obras, a, this.t()),
+        descripcion: this.t().mapa.descripcion(a?.nombre ?? null),
+        ruta: a ? this.idioma.url(a.handle, 'mapa') : this.idioma.url(),
+        alternativas: a ? alternativasDe([a.handle, 'mapa'], a) : alternativasDe([]),
         imagen: primera ? portadaDe(primera) : undefined,
         // WebSite en el mapa global; el del artista ya lo describe su perfil
-        datosEstructurados: a ? null : ldSitio(absoluta('')),
+        datosEstructurados: a ? null : ldSitio(absoluta(''), this.idioma.actual()),
       });
     });
 

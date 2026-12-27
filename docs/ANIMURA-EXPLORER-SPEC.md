@@ -12,6 +12,8 @@ Explorer permite descubrir murales y obras de Animura en un mapa y en una lista 
 ## 2. Rutas
 
 Conservar las rutas públicas actuales:
+> **Desde el 27 de diciembre de 2026** todas las rutas públicas llevan el idioma: `/es`, `/es/:artista`, `/es/:artista/mapa`, `/es/m/:slug`, `/es/m/:slug/vivo` (y `/es?obra=<slug>` en el mapa). Las URLs sin idioma redirigen con 301. Ver `docs/INTERNATIONALIZATION-SEO-ROADMAP.md` §13.
+
 - `/` — Explorer global.
 - `/:artista/mapa` — Explorer individual.
 - `/:artista` — portafolio.

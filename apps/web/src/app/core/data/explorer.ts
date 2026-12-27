@@ -1,3 +1,4 @@
+import { ES } from '../i18n/mensajes';
 import type { Artista, Handle, Obra, TipoObra } from '@animura/shared';
 import { coincideBusqueda, esDeArtista, tienePin } from './filtros';
 
@@ -36,11 +37,8 @@ export interface OpcionesExplorer {
 
 const ORDEN_TIPOS: TipoObra[] = ['mural', 'ilustracion', 'lienzo'];
 
-export const ETIQUETA_TIPO: Record<TipoObra, { una: string; varias: string }> = {
-  mural: { una: 'Mural', varias: 'Murales' },
-  ilustracion: { una: 'Ilustración', varias: 'Ilustraciones' },
-  lienzo: { una: 'Lienzo', varias: 'Lienzos' },
-};
+/** Etiquetas de tipo en español (los componentes usan Idioma.textos().tipos). */
+export const ETIQUETA_TIPO: Record<TipoObra, { una: string; varias: string }> = ES.tipos;
 
 export function opcionesExplorer(obras: readonly Obra[], artistas: readonly Artista[]): OpcionesExplorer {
   const tipos = new Set(obras.map((o) => o.tipo));

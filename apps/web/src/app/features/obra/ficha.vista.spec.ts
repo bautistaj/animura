@@ -53,7 +53,7 @@ describe('vistaFicha', () => {
   it('enlace de cada autor: su portafolio; si no tiene, su Instagram; si tampoco, ninguno', () => {
     const conIg: Artista = { ...eva, instagram: 'bta.eva' };
     const v = vista(obra(), [ana, conIg]);
-    expect(v.autores.find((a) => a.artista.handle === 'ana')).toMatchObject({ ruta: ['/', 'ana'], url: null });
+    expect(v.autores.find((a) => a.artista.handle === 'ana')).toMatchObject({ ruta: ['ana'], url: null });
     expect(v.autores.find((a) => a.artista.handle === 'eva')).toMatchObject({ ruta: null, url: 'https://www.instagram.com/bta.eva/' });
     expect(vista(obra()).autores.find((a) => a.artista.handle === 'eva')).toMatchObject({ ruta: null, url: null });
   });
@@ -61,13 +61,13 @@ describe('vistaFicha', () => {
   it('el principal es el primer autor con portafolio; volver lleva a su portafolio', () => {
     const v = vista(obra());
     expect(v.principal?.handle).toBe('ana');
-    expect(v.volverA.ruta).toEqual(['/', 'ana']);
+    expect(v.volverA.ruta).toEqual(['ana']);
   });
 
   it('sin autores con portafolio: principal es el primero y volver lleva al mapa', () => {
     const v = vista(obra({ autores: [{ handle: 'eva', rol: 'autor' }] }));
     expect(v.principal?.handle).toBe('eva');
-    expect(v.volverA.ruta).toEqual(['/']);
+    expect(v.volverA.ruta).toEqual([]);
     expect(vista(obra({ autores: [] })).principal).toBeNull();
   });
 

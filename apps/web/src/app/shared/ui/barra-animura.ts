@@ -1,4 +1,5 @@
-import { Component, input } from '@angular/core';
+import { Component, input, inject } from '@angular/core';
+import { Idioma } from '../../core/i18n/idioma';
 import { RouterLink } from '@angular/router';
 import { UNIRSE_URL } from '../../core/plataforma';
 import { ModoToggle } from './modo-toggle';
@@ -14,11 +15,11 @@ import { ModoToggle } from './modo-toggle';
   template: `
     <nav class="barra-animura" aria-label="Animura">
       <div class="wrap">
-        <a routerLink="/" class="barra-animura__marca">Animura <span>Beta</span></a>
+        <a [routerLink]="idioma.ruta()" class="barra-animura__marca">Animura <span>{{ t().comun.beta }}</span></a>
         <div class="barra-animura__enlaces">
-          <a routerLink="/"><span>Mapa<span class="barra-animura__largo"> de murales</span></span></a>
-          @if (conArtistas()) { <a [routerLink]="[]" fragment="artistas" class="barra-animura__largo">Artistas</a> }
-          <a [href]="unirseUrl" target="_blank" rel="noopener">Soy artista</a>
+          <a [routerLink]="idioma.ruta()"><span>{{ t().comun.mapa }}<span class="barra-animura__largo">{{ t().comun.deMurales }}</span></span></a>
+          @if (conArtistas()) { <a [routerLink]="[]" fragment="artistas" class="barra-animura__largo">{{ t().comun.artistas }}</a> }
+          <a [href]="unirseUrl" target="_blank" rel="noopener">{{ t().comun.soyArtista }}</a>
           <app-modo-toggle />
         </div>
       </div>
@@ -26,6 +27,8 @@ import { ModoToggle } from './modo-toggle';
   `,
 })
 export class BarraAnimura {
+  protected readonly t = inject(Idioma).textos;
+  protected readonly idioma = inject(Idioma);
   /** Muestra el enlace a la sección "Más artistas" de la página. */
   readonly conArtistas = input(false);
   protected readonly unirseUrl = UNIRSE_URL;

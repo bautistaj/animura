@@ -2,6 +2,7 @@ import type { Artista, Obra } from '@animura/shared';
 import type { DatosPerfil } from '../../core/data/resolvers';
 import { hayContacto } from '../../core/portafolio/portafolio';
 import { coautores, instagramUrl, partirNombre, unirNombres } from '../../shared/texto';
+import { ES, type Mensajes } from '../../core/i18n/mensajes';
 
 /** Canal principal para pedir un mural y, si hay, uno alterno. */
 export interface Contacto {
@@ -47,16 +48,17 @@ function lema(bio: string | undefined): [string, string] | null {
  * Cómo pedir un mural: WhatsApp con mensaje listo si el artista tiene número;
  * si no, el DM de Instagram directo (ig.me/m), no el perfil.
  */
-function contactoDe(a: Artista): Contacto | null {
-  const dm = a.instagram ? { url: `https://ig.me/m/${a.instagram}`, etiqueta: 'Escríbeme por DM' } : null;
+function contactoDe(a: Artista, m: Mensajes): Contacto | null {
+  const dm = a.instagram ? { url: `https://ig.me/m/${a.instagram}`, etiqueta: m.perfil.escribemeDm } : null;
   if (a.whatsapp) {
-    const texto = encodeURIComponent(`Hola ${a.nombre}, vi tu portafolio en Animura y me interesa un mural.`);
-    return { url: `https://wa.me/${a.whatsapp}?text=${texto}`, etiqueta: 'Escríbeme por WhatsApp', canal: 'WhatsApp', alterno: dm };
+    const texto = encodeURIComponent(m.perfil.mensajeWhatsapp(a.nombre));
+    return { url: `https://wa.me/${a.whatsapp}?text=${texto}`, etiqueta: m.perfil.escribemeWhatsapp, canal: 'WhatsApp', alterno: dm };
   }
   return dm ? { ...dm, canal: 'DM', alterno: null } : null;
 }
 
-export function vistaPerfil({ artista, artistas, murales, ilustraciones }: DatosPerfil): VistaPerfil {
+/** @param m textos de interfaz del idioma de la página (por defecto, español) */
+export function vistaPerfil({ artista, artistas, murales, ilustraciones }: DatosPerfil, m: Mensajes = ES): VistaPerfil {
   const l = lema(artista.bioCorta);
   return {
     artista,
@@ -64,7 +66,7 @@ export function vistaPerfil({ artista, artistas, murales, ilustraciones }: Datos
     murales,
     ilustraciones,
     nombre: partirNombre(artista.nombre),
-    oficio: murales.length && ilustraciones.length ? 'Murales e ilustración' : murales.length ? 'Murales' : 'Ilustración',
+    oficio: m.perfil.oficio(murales.length > 0, ilustraciones.length > 0),
     instagram: artista.instagram ? instagramUrl(artista.instagram) : null,
     frase: artista.frase ?? l?.[0] ?? artista.nombre,
     subtitulo: artista.frase ? '' : (l?.[1] ?? ''),
@@ -72,15 +74,16 @@ export function vistaPerfil({ artista, artistas, murales, ilustraciones }: Datos
     municipios: [...new Set(murales.map((o) => o.ubicacion?.municipio).filter((m): m is string => !!m))],
     eventos: [...new Set([...murales, ...ilustraciones].map((o) => o.evento).filter((e): e is string => !!e))],
     hayContacto: hayContacto(artista),
-    contacto: contactoDe(artista),
+    contacto: contactoDe(artista, m),
     otros: artistas.filter((x) => x.tienePortafolio && x.handle !== artista.handle),
   };
 }
 
 /** Créditos iguales en todo el sitio: 'BTAJ MX y Eva (@bta.eva)'. Sin el dueño si `conDuenio` es false. */
-export function creditos(o: Obra, v: Pick<VistaPerfil, 'artista' | 'artistas'>, conDuenio = true): string {
+export function creditos(o: Obra, v: Pick<VistaPerfil, 'artista' | 'artistas'>, conDuenio = true, m: Mensajes = ES): string {
   const duenio = conDuenio ? undefined : v.artista.handle;
   return unirNombres(
     coautores(o, v.artistas, duenio).map((c) => (c.instagram && c.handle !== v.artista.handle ? `${c.nombre} (@${c.instagram})` : c.nombre)),
+    m,
   );
 }
