@@ -76,4 +76,6 @@ Antes de implementar cambios de producto, diseño o Explorer, leer:
 - `docs/ANIMURA-EXPLORER-SPEC.md`
 - `docs/ANIMURA-IMPLEMENTATION.md`
 
+Estado de calidad (checklist de QA, mediciones y pendientes conocidos): `docs/ANIMURA-QA.md`.
+
 `ANIMURA-IMPLEMENTATION.md` define el flujo de trabajo, fases, restricciones y criterios de aceptación. Estas especificaciones complementan este archivo y `PLAN.md`; si detectas contradicciones, no elijas silenciosamente: informa la contradicción y solicita decisión. Las reglas técnicas y de preservación de este `CLAUDE.md` siguen siendo obligatorias.
