@@ -54,7 +54,7 @@ test('navegar de un perfil al mapa global limpia el tema del artista', async ({ 
   expect(enPerfil.botonModo).toBe(1);
 
   // Navegación del router (sin recargar), desde la barra de Animura
-  await page.locator('.barra-animura nav').getByRole('link', { name: /^Mapa/ }).click();
+  await page.locator('.barra-animura__enlaces').getByRole('link', { name: /^Mapa/ }).click();
   await page.waitForURL((u) => u.pathname === '/');
   await expect(page.locator('h1')).toBeVisible();
   const enMapa = await tema(page);

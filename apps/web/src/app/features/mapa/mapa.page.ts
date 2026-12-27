@@ -20,6 +20,7 @@ import {
   type FiltrosExplorer,
 } from '../../core/data/explorer';
 import { Icono } from '../../shared/ui/icono';
+import { Saltar } from '../../shared/ui/saltar';
 import { MapaMurales, type EstadoMapa, type MarcaPin } from '../../shared/ui/mapa-murales';
 import { portadaDe, unirNombres } from '../../shared/texto';
 
@@ -32,11 +33,12 @@ type EstadoHoja = 'contraido' | 'medio' | 'expandido';
  */
 @Component({
   selector: 'app-mapa-page',
-  imports: [MapaMurales, RouterLink, Icono],
+  imports: [MapaMurales, RouterLink, Icono, Saltar],
   host: { '(document:keydown.escape)': 'filtrosAbiertos.set(false)' },
   template: `
     @let a = datos().artista;
     @let op = opciones();
+    <app-saltar />
     <div class="m-pantalla" #pantalla [attr.data-hoja]="hoja()" [class.m-pantalla--con-activos]="activos() > 0">
       <div class="m-mapa">
         <app-mapa-murales #mapa [obras]="visibles()" [marcas]="marcas()" [seleccionada]="seleccionada()" [resaltada]="resaltada()"
@@ -119,7 +121,7 @@ type EstadoHoja = 'contraido' | 'medio' | 'expandido';
         </div>
       </header>
 
-      <section class="m-hoja" aria-labelledby="t-mapa">
+      <main class="m-hoja" id="contenido" tabindex="-1" aria-labelledby="t-mapa">
         <button type="button" class="m-hoja__asa" aria-controls="m-lista" [attr.aria-expanded]="hoja() === 'expandido'"
           (click)="alternarHoja()" (pointerdown)="arrastrarInicio($event)" (pointermove)="arrastrar($event)"
           (pointerup)="arrastrarFin($event)" (pointercancel)="arrastrarFin($event)">
@@ -171,7 +173,7 @@ type EstadoHoja = 'contraido' | 'medio' | 'expandido';
             <button type="button" class="btn btn--contorno btn--chico" (click)="limpiar()">Limpiar búsqueda y filtros</button>
           </div>
         }
-      </section>
+      </main>
     </div>
   `,
 })
