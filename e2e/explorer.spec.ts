@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { requiereWebgl } from './webgl';
 
 /**
  * Explorer global (/) y del artista (/:artista/mapa): criterios de ANIMURA-EXPLORER-SPEC §10.
@@ -30,6 +31,7 @@ const pines = (page: Page) => page.locator('.mapa__pin');
 
 async function abrirExplorer(page: Page, url = '/') {
   await page.goto(url, { waitUntil: 'networkidle' });
+  await requiereWebgl(page);
   await expect(page.locator('.mapa__estado')).toHaveCount(0); // mapa listo
 }
 
@@ -166,6 +168,8 @@ test.describe('Explorer global', () => {
     const enlace = page.getByRole('link', { name: 'Ver en el mapa' });
     await expect(enlace).toHaveAttribute('href', `/?obra=${obra.slug}`);
     await enlace.click();
+    await page.waitForURL(/\?obra=/);
+    await requiereWebgl(page);
     await expect(page.locator('.mapa__estado')).toHaveCount(0);
     await expect(page.locator(`#obra-${obra.slug} .m-tarjeta`)).toHaveClass(/m-tarjeta--activa/);
     await expect(page.getByRole('button', { name: new RegExp(`^${obra.titulo},`) })).toHaveAttribute('aria-pressed', 'true');

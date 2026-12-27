@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { requiereWebgl } from './webgl';
 
 /**
  * Prueba de humo de las rutas públicas (los QR dependen de ellas). Corre contra el HTML
@@ -131,6 +132,7 @@ test.describe('CSS de MapLibre', () => {
       const hojas: string[] = [];
       page.on('request', (r) => r.resourceType() === 'stylesheet' && hojas.push(new URL(r.url()).pathname));
       await abrir(page, ruta);
+      if (conMapa) await requiereWebgl(page);
       if (conMapa) await expect(page.locator('.maplibregl-ctrl-group').first()).toBeVisible();
       expect(hojas.includes('/maplibre.css')).toBe(conMapa);
     });
