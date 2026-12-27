@@ -190,7 +190,8 @@ export const ACENTO_POR_CATEGORIA: Record<string, string> = {
 /** Handles que no pueden usarse porque chocan con rutas de la app. */
 export const HANDLES_RESERVADOS = ['m', 'ar', 'api', 'assets', 'media', 'panel'] as const;
 
-export const TAMANOS_IMAGEN = [480, 960, 1600] as const;
+/** Anchos que genera scripts/optimize-images.mjs (240: miniaturas y avatares). */
+export const TAMANOS_IMAGEN = [240, 480, 960, 1600] as const;
 export type TamanoImagen = (typeof TAMANOS_IMAGEN)[number];
 
 /** Única forma de construir la URL de una imagen. */

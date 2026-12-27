@@ -17,7 +17,7 @@ data/
   media-src/<slug>/*.jpg      fotos originales
 scripts/
   build-data.mjs        valida data/*.json y GENERA apps/ar/artworks.json (no editarlo a mano)
-  optimize-images.mjs   media-src → apps/web/public/media/<id>-<480|960|1600>.webp (sin EXIF)
+  optimize-images.mjs   media-src → apps/web/public/media/<id>-<240|480|960|1600>.webp (sin EXIF)
   compile-target.mjs, stacked-alpha.sh, compress-video.sh, generate-qr-plate.mjs   (AR)
 ```
 

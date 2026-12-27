@@ -43,7 +43,7 @@ import { creditos, type VistaPerfil } from '../perfil.vista';
             <article class="p-mural" [class.p-mural--ancho]="ancho" [class.p-mural--mayor]="esMayor(i, n)">
               <a [routerLink]="['/m', o.slug]">
                 <img [src]="img(p.id, ancho || presentacion() === 'lista-grande' ? 1600 : 960)" [srcset]="srcset(p.id)"
-                  [attr.sizes]="tamanos(ancho)" [alt]="p.alt" loading="lazy" />
+                  [attr.sizes]="tamanos(ancho, esMayor(i, n))" [alt]="p.alt" loading="lazy" />
                 <h3>{{ o.titulo }}</h3>
               </a>
               <p>
@@ -94,9 +94,11 @@ export class PMurales {
   protected esMayor(i: number, n: number): boolean {
     return this.presentacion() === 'mosaico' && !this.esAncho(i, n) && (i % 4 === 0 || i % 4 === 3);
   }
-  protected tamanos(ancho: boolean): string {
-    if (ancho || this.presentacion() === 'lista-grande') return '(min-width: 1220px) 1180px, 92vw';
-    return this.presentacion() === 'mosaico' ? '(min-width: 860px) 690px, 92vw' : '(min-width: 860px) 580px, 92vw';
+  protected tamanos(ancho: boolean, mayor: boolean): string {
+    if (ancho) return '(min-width: 1220px) 1180px, 92vw';
+    if (this.presentacion() === 'lista-grande') return '(min-width: 860px) 700px, 92vw';
+    if (this.presentacion() === 'mosaico') return mayor ? '(min-width: 860px) 690px, 92vw' : '(min-width: 860px) 480px, 92vw';
+    return '(min-width: 860px) 580px, 92vw';
   }
   protected conQuien(o: Obra): string {
     return creditos(o, this.vista(), false);

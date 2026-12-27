@@ -1,3 +1,4 @@
+import { srcsetDe } from '../../shared/imagenes';
 import { Component, DOCUMENT, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, input, signal, viewChild } from '@angular/core';
 import { Location } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -141,7 +142,7 @@ type EstadoHoja = 'contraido' | 'medio' | 'expandido';
                 (focusin)="resaltada.set(o.slug)" (focusout)="resaltada.set(null)">
                 <article class="m-tarjeta" [class.m-tarjeta--activa]="seleccionada() === o.slug">
                   <a class="m-tarjeta__enlace" [routerLink]="['/m', o.slug]">
-                    @if (p) { <img [src]="img(p.id)" alt="" loading="lazy" width="84" height="84" /> }
+                    @if (p) { <img [src]="img(p.id)" [srcset]="srcset(p.id)" sizes="84px" alt="" loading="lazy" width="84" height="84" /> }
                     @else { <span class="m-tarjeta__sin-foto" aria-hidden="true">{{ inicial(o.titulo) }}</span> }
                     <span class="m-tarjeta__texto">
                       <strong>{{ o.titulo }}</strong>
@@ -258,8 +259,9 @@ export class MapaPage {
   }
 
   protected img(id: string): string {
-    return imageUrl(id, 480);
+    return imageUrl(id, 240);
   }
+  protected readonly srcset = srcsetDe;
 
   // ---------- filtros ----------
 

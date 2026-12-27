@@ -44,6 +44,6 @@ export class FTitulo {
   readonly vista = input.required<VistaFicha>();
   protected readonly rol = ETIQUETA_ROL;
   protected img(id: string): string {
-    return imageUrl(id, 480);
+    return imageUrl(id, 240); // avatar de 40 px
   }
 }
