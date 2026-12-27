@@ -27,8 +27,8 @@ export interface UbicacionFicha {
   estado: string;
   /** Ruta de Google Maps; solo si la obra tiene pin (pública, confirmada y con coordenadas) */
   comoLlegar: string | null;
-  /** La obra en el mapa de la comunidad; solo si tiene pin */
-  enMapa: string | null;
+  /** Query de «Ver en el mapa»: abre / con la obra seleccionada (?obra=slug); solo si tiene pin */
+  enMapa: { obra: string } | null;
 }
 
 /**
@@ -103,6 +103,6 @@ function ubicacionDe(obra: Obra): UbicacionFicha {
     municipio: u.municipio,
     estado: u.estado,
     comoLlegar: pin ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}` : null,
-    enMapa: pin ? '/' : null,
+    enMapa: pin ? { obra: obra.slug } : null,
   };
 }

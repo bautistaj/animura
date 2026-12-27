@@ -194,6 +194,7 @@ Si el componente actual acumula responsabilidades, se puede separar en component
 - **Cámara**: encuadre automático una sola vez al cargar; después solo se mueve con «Ver en el mapa» (respeta `prefers-reduced-motion`).
 - **Filtros**: artista (solo global), tipo, categoría, «En el mapa» y «Con realidad aumentada»; solo se ofrecen los que existen en el ámbito. Panel desplegable (celular y escritorio), chips de filtros aplicados con botón para quitar cada uno y «Limpiar». Conteo en `aria-live`.
 - **URL**: `q`, `artista`, `tipo`, `categoria`, `ubicacion=1`, `ar=1`. Se lee después de hidratar (el HTML prerenderizado no tiene query) y se actualiza con `Location.replaceState` (sin navegación ni historial extra). Valores desconocidos se ignoran.
+- **`obra=<slug>`** (Fase 5): la obra seleccionada. Lo usa «Ver en el mapa» de la ficha: abre el mapa con su tarjeta marcada y su pin centrado en cuanto el mapa carga. Solo aplica si la obra existe, tiene pin y pasa los filtros; si no, se ignora. La selección también se escribe en la URL (no son coordenadas, solo el slug público).
 - **Hoja inferior (celular)**: contraída, intermedia y expandida; flota sobre el mapa sin redimensionarlo. Se abre con el botón del asa (accesible) o arrastrándola desde el asa; el arrastre no captura gestos del mapa.
 - **Errores**: si MapLibre no inicia (p. ej. sin WebGL) se muestra un aviso y la hoja se expande; si las teselas no cargan, un aviso discreto. La lista funciona en ambos casos.
 - **Pruebas**: `e2e/explorer.spec.ts` cubre los criterios de §10.

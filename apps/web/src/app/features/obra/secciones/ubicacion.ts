@@ -20,7 +20,7 @@ import type { UbicacionFicha } from '../ficha.vista';
         @if (u.comoLlegar || u.enMapa) {
           <div class="f-donde__acciones">
             @if (u.comoLlegar) { <a class="btn btn--contorno btn--chico" [href]="u.comoLlegar" target="_blank" rel="noopener"><app-icono nombre="llegar" /> Cómo llegar</a> }
-            @if (u.enMapa) { <a class="btn btn--contorno btn--chico" [routerLink]="u.enMapa"><app-icono nombre="mapa" /> Ver en el mapa</a> }
+            @if (u.enMapa) { <a class="btn btn--contorno btn--chico" routerLink="/" [queryParams]="u.enMapa"><app-icono nombre="mapa" /> Ver en el mapa</a> }
           </div>
         }
       </section>

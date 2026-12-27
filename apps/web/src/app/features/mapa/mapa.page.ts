@@ -294,8 +294,15 @@ export class MapaPage {
     this.mapa()?.enfocar(slug);
   }
 
+  /** Obra pedida con ?obra=: se centra cuando el mapa termina de cargar. */
+  private porEnfocar: string | null = null;
+
   protected alCambiarMapa(estado: EstadoMapa): void {
     this.estadoMapa.set(estado);
+    if (estado === 'listo' && this.porEnfocar) {
+      this.mapa()?.enfocar(this.porEnfocar);
+      this.porEnfocar = null;
+    }
     // Sin mapa, la lista es la vista principal.
     if (estado === 'error') this.hoja.set('expandido');
   }
@@ -373,10 +380,20 @@ export class MapaPage {
       const params = this.ruta.snapshot.queryParamMap;
       const crudos = Object.fromEntries(params.keys.map((k) => [k, params.get(k)]));
       this.filtros.set(filtrosDesdeQuery(crudos, this.opciones()));
+      // ?obra=<slug> (desde «Ver en el mapa» de la ficha): selecciona su tarjeta y centra su pin.
+      // Solo si existe, tiene pin y pasa los filtros; si no, el mapa se abre como siempre.
+      const pedida = params.get('obra');
+      const obra = pedida ? this.visibles().find((o) => o.slug === pedida && tienePin(o)) : undefined;
+      if (obra) {
+        this.elegirDesdeMapa(obra.slug);
+        if (this.mapaListo()) this.mapa()?.enfocar(obra.slug);
+        else this.porEnfocar = obra.slug;
+      }
       urlLista = true;
     });
     effect(() => {
-      const query = queryDesdeFiltros(this.filtros());
+      const sel = this.seleccionada();
+      const query = [queryDesdeFiltros(this.filtros()), sel ? `obra=${encodeURIComponent(sel)}` : ''].filter(Boolean).join('&');
       if (!urlLista) return;
       clearTimeout(espera);
       espera = setTimeout(() => {

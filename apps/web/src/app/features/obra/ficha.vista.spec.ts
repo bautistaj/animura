@@ -87,7 +87,7 @@ describe('vistaFicha', () => {
       municipio: 'Pachuca',
       estado: 'Hidalgo',
       comoLlegar: 'https://www.google.com/maps/dir/?api=1&destination=20.1,-98.7',
-      enMapa: '/',
+      enMapa: { obra: 'mural' },
     });
   });
 
