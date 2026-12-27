@@ -38,9 +38,10 @@ for (const esquema of ['light', 'dark'] as const) {
 
 test.describe('teclado', () => {
   for (const ruta of ['/', `/${HANDLES[0]}`, `/m/${OBRAS[0].slug}`]) {
-    test(`${ruta}: «Saltar al contenido» es lo primero y lleva el foco al contenido`, async ({ page }) => {
+    test(`${ruta}: «Saltar al contenido» es lo primero y lleva el foco al contenido`, async ({ page, browserName }) => {
       await page.goto(ruta, { waitUntil: 'networkidle' });
-      await page.keyboard.press('Tab');
+      // En Safari, Tab solo recorre campos de formulario; los enlaces se alcanzan con Opción+Tab.
+      await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
       const saltar = page.getByRole('link', { name: 'Saltar al contenido' });
       await expect(saltar).toBeFocused();
       await expect(saltar).toBeInViewport();

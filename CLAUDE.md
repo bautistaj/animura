@@ -47,7 +47,7 @@ npm run images         # genera las imágenes públicas
 npm run dev:web        # Angular en http://localhost:4200
 npm run dev:ar         # visor AR en http://localhost:3000/m/<slug>/vivo
 npm test               # tests de datos (node --test), web y api
-npm run test:e2e       # prueba de humo y Explorer con Playwright (después de npm run build)
+npm run test:e2e       # e2e con Playwright en Chromium (después de npm run build); OTROS_NAVEGADORES=1 suma Firefox y WebKit, como en CI
 npm run build          # build de web (prerender) y api
 npm run ar:setup       # instala mind-ar y canvas para compilar targets
 npm run ar:target -- foto-del-mural.jpg
