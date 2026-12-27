@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
-# Prueba las rutas que sirve nginx dentro de la imagen real (los QR dependen de ellas).
+# Prueba lo que sirve nginx dentro de la imagen real: rutas y redirecciones (los QR dependen de ellas),
+# compresión y caché.
 # El servidor de Playwright (e2e/servidor.mjs) replica las reglas, pero no el comportamiento
 # propio de nginx: por ejemplo, las redirecciones absolutas con su puerto interno (3000).
 #
-# Uso: docker/probar-redirecciones.sh [imagen]   (por defecto animura:ci; correr desde la raíz del repo)
+# Uso: docker/probar-nginx.sh [imagen]   (por defecto animura:ci; correr desde la raíz del repo)
 set -euo pipefail
 
 IMAGEN="${1:-animura:ci}"
@@ -35,5 +36,21 @@ revisar "/m/$SLUG sirve la ficha" 200 "$(estado "/m/$SLUG")"
 revisar "/ sirve el mapa" 200 "$(estado "/")"
 revisar "/esta-ruta-no-existe responde 404" 404 "$(estado "/esta-ruta-no-existe")"
 
+# Compresión: texto con gzip; las imágenes no (ya vienen comprimidas)
+cabecera() { curl -s -o /dev/null -D - -H 'Accept-Encoding: gzip' "$BASE$1" | tr -d '\r' | awk -v c="$2" 'tolower($1)==tolower(c)":"{sub(/^[^:]*: */,""); print}'; }
+MAIN="$(curl -s "$BASE/" | grep -oE 'main-[A-Za-z0-9_-]{8}\.js' | head -1)"
+CSS="$(curl -s "$BASE/" | grep -oE 'styles-[A-Za-z0-9_-]{8}\.css' | head -1)"
+FOTO="/media/$SLUG/$(ls "apps/web/public/media/$SLUG" 2>/dev/null | grep -m1 -- '-960.webp' || echo terminado-960.webp)"
+revisar "/ viaja con gzip" gzip "$(cabecera / Content-Encoding)"
+revisar "/$MAIN viaja con gzip" gzip "$(cabecera "/$MAIN" Content-Encoding)"
+revisar "/$CSS viaja con gzip" gzip "$(cabecera "/$CSS" Content-Encoding)"
+revisar "$FOTO no se recomprime" "" "$(cabecera "$FOTO" Content-Encoding)"
+
+# Caché: inmutable solo con hash en el nombre
+revisar "/$MAIN es inmutable (1 año)" "public, max-age=31536000, immutable" "$(cabecera "/$MAIN" Cache-Control)"
+revisar "$FOTO dura 7 días, sin immutable" "public, max-age=604800" "$(cabecera "$FOTO" Cache-Control)"
+revisar "/assets/js/ar-controller.js dura 7 días, sin immutable" "public, max-age=604800" "$(cabecera /assets/js/ar-controller.js Cache-Control)"
+revisar "/ no se guarda sin revalidar" "no-cache" "$(cabecera / Cache-Control)"
+
 [ "$fallas" -eq 0 ] || { echo "$fallas prueba(s) fallaron"; exit 1; }
-echo "Rutas de nginx correctas"
+echo "nginx correcto: rutas, compresión y caché"
