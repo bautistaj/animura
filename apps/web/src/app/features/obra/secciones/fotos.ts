@@ -1,21 +1,34 @@
-import { Component, input, output } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
 import { imageUrl, type Media } from '@animura/shared';
 import { ETIQUETA_ETAPA } from '../../../shared/texto';
 import type { VistaFicha } from '../ficha.vista';
 
-/** Las demás fotos de la obra; cada una se abre en el lightbox. */
+/** El proceso numerado (boceto, trazo, en proceso) y, aparte, las demás fotos. Cada una abre el lightbox. */
 @Component({
   selector: 'app-f-fotos',
   host: { style: 'display: contents' },
   template: `
     @let v = vista();
-    @if (v.fotos.length) {
-      <section class="f-bloque" aria-labelledby="t-fotos">
-        <h2 id="t-fotos">{{ v.hayProceso ? 'Del boceto al muro' : 'Más fotos' }}</h2>
-        <ul class="f-fotos" role="list">
-          @for (m of v.fotos; track m.id) {
+    @if (v.proceso.length) {
+      <section class="f-bloque" aria-labelledby="t-proceso">
+        <h2 id="t-proceso">{{ tituloProceso() }}</h2>
+        <ol class="f-pasos">
+          @for (m of v.proceso; track m.id; let i = $index) {
             <li>
-              <button type="button" (click)="ver.emit(m)"><img [src]="img(m.id)" [alt]="m.alt" loading="lazy" /></button>
+              <button type="button" (click)="ver.emit(m)" [attr.aria-label]="'Ampliar: ' + m.alt"><img [src]="img(m.id, 960)" [alt]="m.alt" loading="lazy" /></button>
+              <span><b>{{ i + 1 }}</b> {{ etiqueta[m.etapa] }}</span>
+            </li>
+          }
+        </ol>
+      </section>
+    }
+    @if (v.masFotos.length) {
+      <section class="f-bloque" aria-labelledby="t-fotos">
+        <h2 id="t-fotos">Más fotos</h2>
+        <ul class="f-fotos" role="list">
+          @for (m of v.masFotos; track m.id) {
+            <li>
+              <button type="button" (click)="ver.emit(m)" [attr.aria-label]="'Ampliar: ' + m.alt"><img [src]="img(m.id, 480)" [alt]="m.alt" loading="lazy" /></button>
               <span>{{ etiqueta[m.etapa] }}</span>
             </li>
           }
@@ -28,7 +41,10 @@ export class FFotos {
   readonly vista = input.required<VistaFicha>();
   readonly ver = output<Media>();
   protected readonly etiqueta = ETIQUETA_ETAPA;
-  protected img(id: string): string {
-    return imageUrl(id, 480);
+  protected readonly tituloProceso = computed(() =>
+    this.vista().proceso.some((m) => m.etapa === 'boceto' || m.etapa === 'trazo') ? 'Del boceto al muro' : 'Así se pintó',
+  );
+  protected img(id: string, w: 480 | 960): string {
+    return imageUrl(id, w);
   }
 }

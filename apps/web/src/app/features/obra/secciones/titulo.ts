@@ -1,41 +1,48 @@
 import { Component, input } from '@angular/core';
+import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { imageUrl } from '@animura/shared';
-import { lugarYMunicipio } from '../../../shared/texto';
-import type { VistaFicha } from '../ficha.vista';
+import { ETIQUETA_ROL, type VistaFicha } from '../ficha.vista';
 
-/** Categoría y lugar, título y autores. */
+/** Categoría y lugar, título y autoría con el rol de cada quien. */
 @Component({
   selector: 'app-f-titulo',
-  imports: [RouterLink],
+  imports: [RouterLink, NgTemplateOutlet],
   host: { style: 'display: contents' },
   template: `
-    @let o = vista().obra;
+    @let v = vista();
+    @let o = v.obra;
     <div class="f-titulo">
       <p class="kicker">
-        {{ o.categoria }}@if (o.ubicacion; as u) { · {{ lugar(u) }} }@if (o.esFotomontaje) { · Fotomontaje }
+        {{ o.categoria }}@if (v.lugarCorto) { · {{ v.lugarCorto }} }@if (o.esFotomontaje) { · Fotomontaje }
       </p>
       <h1>{{ o.titulo }}</h1>
-      <div class="f-autores">
-        @for (au of vista().autores; track au.artista.handle) {
-          @let a = au.artista;
-          @if (a.tienePortafolio) {
-            <a class="f-autor" [routerLink]="['/', a.handle]">
-              @if (a.fotoId) { <img [src]="img(a.fotoId)" alt="" /> } @else { <span class="f-autor__inicial" aria-hidden="true">{{ a.nombre.charAt(0) }}</span> }
-              <span>{{ a.nombre }}</span>
-            </a>
-          } @else {
-            <span class="f-autor"><span class="f-autor__inicial" aria-hidden="true">{{ a.nombre.charAt(0) }}</span><span>{{ a.nombre }}</span></span>
+      @if (v.autores.length) {
+        <ul class="f-autores" role="list" aria-label="Autoría">
+          @for (au of v.autores; track au.artista.handle) {
+            @let a = au.artista;
+            <li>
+              <ng-template #contenido>
+                @if (a.fotoId) { <img [src]="img(a.fotoId)" alt="" /> } @else { <span class="f-autor__inicial" aria-hidden="true">{{ a.nombre.charAt(0) }}</span> }
+                <span class="f-autor__texto"><b>{{ a.nombre }}</b><small>{{ rol[au.rol] }}</small></span>
+              </ng-template>
+              @if (au.ruta) {
+                <a class="f-autor" [routerLink]="au.ruta"><ng-container *ngTemplateOutlet="contenido" /></a>
+              } @else if (au.url) {
+                <a class="f-autor" [href]="au.url" target="_blank" rel="noopener"><ng-container *ngTemplateOutlet="contenido" /></a>
+              } @else {
+                <span class="f-autor"><ng-container *ngTemplateOutlet="contenido" /></span>
+              }
+            </li>
           }
-        }
-        @if (o.anio) { <span class="f-anio">{{ o.anio }}</span> }
-      </div>
+        </ul>
+      }
     </div>
   `,
 })
 export class FTitulo {
   readonly vista = input.required<VistaFicha>();
-  protected readonly lugar = lugarYMunicipio;
+  protected readonly rol = ETIQUETA_ROL;
   protected img(id: string): string {
     return imageUrl(id, 480);
   }

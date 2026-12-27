@@ -7,12 +7,16 @@ import type { DatosObra } from '../../core/data/resolvers';
 import { Lightbox } from '../../shared/ui/lightbox';
 import { ETIQUETA_ETAPA, unirNombres } from '../../shared/texto';
 import { vistaFicha } from './ficha.vista';
-import { FAcciones } from './secciones/acciones';
+import { BarraAnimura } from '../../shared/ui/barra-animura';
+import { FDatos } from './secciones/datos';
 import { FEncargo } from './secciones/encargo';
 import { FFoto } from './secciones/foto';
 import { FFotos } from './secciones/fotos';
 import { FHistoria } from './secciones/historia';
+import { FRelacionadas } from './secciones/relacionadas';
 import { FTitulo } from './secciones/titulo';
+import { FUbicacion } from './secciones/ubicacion';
+import { FVivo } from './secciones/vivo';
 
 /**
  * Ruta /m/:slug — la página a la que lleva el QR de cada barda.
@@ -20,21 +24,27 @@ import { FTitulo } from './secciones/titulo';
  */
 @Component({
   selector: 'app-obra-page',
-  imports: [RouterLink, Lightbox, FFoto, FTitulo, FAcciones, FHistoria, FFotos, FEncargo],
+  imports: [RouterLink, Lightbox, BarraAnimura, FFoto, FTitulo, FVivo, FHistoria, FFotos, FDatos, FUbicacion, FEncargo, FRelacionadas],
   template: `
     @let v = vista();
+    <app-barra-animura />
     <app-f-foto [vista]="v" (ver)="ver($event)" />
 
     <main class="f-cuerpo">
-      <app-f-titulo [vista]="v" />
-      <app-f-acciones [vista]="v" />
-      <app-f-historia [obra]="v.obra" />
-      <app-f-fotos [vista]="v" (ver)="ver($event)" />
-      <app-f-encargo [artista]="v.principal" />
-      @if (v.obra.ubicacion?.punto) {
-        <a class="f-mas" routerLink="/">Ver más murales en el mapa de la comunidad</a>
-      }
+      <div class="f-columna">
+        <app-f-titulo [vista]="v" />
+        <app-f-vivo [obra]="v.obra" />
+        <app-f-historia [obra]="v.obra" />
+        <app-f-fotos [vista]="v" (ver)="ver($event)" />
+      </div>
+      <!-- En escritorio, panel fijo a la derecha; en el celular va después de la historia y las fotos -->
+      <aside class="f-lateral" aria-label="Datos de la obra">
+        <app-f-datos [vista]="v" />
+        <app-f-ubicacion [ubicacion]="v.ubicacion" />
+        <app-f-encargo [artista]="v.principal" />
+      </aside>
     </main>
+    <app-f-relacionadas [artista]="v.principal" [obras]="v.relacionadas" />
     <footer class="f-pie">
       <a routerLink="/">Animura</a> · murales de Hidalgo, por quienes los pintan
     </footer>

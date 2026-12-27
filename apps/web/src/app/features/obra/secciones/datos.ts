@@ -3,27 +3,25 @@ import { Icono } from '../../../shared/ui/icono';
 import { instagramUrl } from '../../../shared/texto';
 import type { VistaFicha } from '../ficha.vista';
 
-/** «Verlo cobrar vida» (si la obra tiene AR), cómo llegar y seguir al artista. */
+/** Ficha técnica: solo los datos que existen, y seguir al autor principal. */
 @Component({
-  selector: 'app-f-acciones',
+  selector: 'app-f-datos',
   imports: [Icono],
   host: { style: 'display: contents' },
   template: `
     @let v = vista();
-    @if (v.obra.ar) {
-      <a class="btn-vivo" [href]="'/m/' + v.obra.slug + '/vivo'"><app-icono nombre="vivo" [tamano]="26" /> Verlo cobrar vida</a>
-    }
-    <div class="f-acciones">
-      @if (v.comoLlegar; as url) {
-        <a class="btn btn--contorno btn--chico" [href]="url" target="_blank" rel="noopener"><app-icono nombre="llegar" /> Cómo llegar</a>
-      }
+    <section class="f-lateral__bloque" aria-labelledby="t-ficha">
+      <h2 id="t-ficha">Ficha</h2>
+      <dl class="f-datos">
+        @for (d of v.datosTecnicos; track d.etiqueta) { <dt>{{ d.etiqueta }}</dt><dd>{{ d.valor }}</dd> }
+      </dl>
       @if (v.principal?.instagram; as ig) {
         <a class="btn btn--contorno btn--chico" [href]="igUrl(ig)" target="_blank" rel="noopener"><app-icono nombre="instagram" /> Seguir &#64;{{ ig }}</a>
       }
-    </div>
+    </section>
   `,
 })
-export class FAcciones {
+export class FDatos {
   readonly vista = input.required<VistaFicha>();
   protected readonly igUrl = instagramUrl;
 }
